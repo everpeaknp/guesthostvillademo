@@ -1,12 +1,11 @@
 'use client'
 
 import Link from 'next/link'
+import FooterWater from './FooterWater.jsx'
 import { Phone, MessageCircle } from 'lucide-react'
 import Icon from './Icons.jsx'
 import { altTelLink, directionsLink, navLinks, site, telLink, waLink } from '../data/site.js'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
-
-const wordmarkLetters = [..."G'HOST VILLA"]
 
 export default function Footer() {
   const backend = useBackendData()
@@ -27,8 +26,9 @@ export default function Footer() {
   ]
 
   return (
-    <footer className="on-dark overflow-hidden bg-[#07120f] text-cream">
-      <section className="relative isolate min-h-[28rem] overflow-hidden border-b border-white/10 sm:min-h-[28rem]">
+    <footer className="footer-water on-dark overflow-hidden bg-[#07120f] text-cream">
+      <FooterWater imageSrc={backendMediaUrl(footer.heroImage || '/images/night-aerial.webp')} wordmark={footer.wordmark || "G'HOST VILLA"} />
+      <section data-water-hero className="relative isolate min-h-[28rem] overflow-hidden border-b border-white/10 sm:min-h-[28rem]">
         <img src={backendMediaUrl(footer.heroImage || '/images/night-aerial.webp')} alt={footer.heroImageAlt || "G'Host Villa glowing above Pokhara after dusk"} className="absolute inset-0 -z-20 h-full w-full object-cover object-center" loading="lazy" />
         <div className="absolute inset-0 -z-10 bg-[#07120f]/70" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#07120f]/85 via-[#07120f]/35 to-[#07120f]/70" />
@@ -103,7 +103,7 @@ export default function Footer() {
       </section>
 
       <div className="border-t border-white/10 px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-8 text-center sm:px-8 md:pb-0">
-        <p aria-label={currentSite.name || "G'Host Villa"} className="whitespace-nowrap font-display text-[15vw] font-semibold leading-[0.72] tracking-[-0.075em] text-white sm:text-[12vw]">
+        <p data-water-wordmark aria-label={currentSite.name || "G'Host Villa"} className="whitespace-nowrap font-display text-[15vw] font-semibold leading-[0.72] tracking-[-0.075em] text-white sm:text-[12vw]">
           {letters.map((letter, index) => (
             <span key={`${letter}-${index}`} aria-hidden="true" className="inline-block cursor-default transition-[color,text-shadow] duration-300 hover:text-[#F3D6A4] hover:[text-shadow:0_0_14px_rgba(246,217,166,0.24)]">
               {letter === ' ' ? '\u00a0' : letter}
