@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import Icon from './Icons.jsx'
 import HeroBookingBar from './HeroBookingBar.jsx'
 import { backendMediaUrl, useBackendData } from '../lib/backend.jsx'
 
@@ -90,19 +89,13 @@ export default function Hero() {
       <div className="absolute inset-0 -z-10 bg-sun/[0.06]" />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-forest-dark/45 via-transparent to-transparent" />
 
-      <div className="absolute inset-x-2 top-[35%] z-20 flex -translate-y-1/2 justify-between sm:inset-x-5 md:top-1/2">
-        <button type="button" aria-label="Previous hero slide" onPointerDown={(event) => event.stopPropagation()} onClick={previousSlide} className="grid h-9 w-9 place-items-center rounded-full border border-white/50 bg-forest-dark/35 text-white backdrop-blur transition hover:bg-sun hover:text-forest sm:h-12 sm:w-12"><Icon name="chevronL" className="h-4 w-4 sm:h-5 sm:w-5" /></button>
-        <button type="button" aria-label="Next hero slide" onPointerDown={(event) => event.stopPropagation()} onClick={nextSlide} className="grid h-9 w-9 place-items-center rounded-full border border-white/50 bg-forest-dark/35 text-white backdrop-blur transition hover:bg-sun hover:text-forest sm:h-12 sm:w-12"><Icon name="chevronR" className="h-4 w-4 sm:h-5 sm:w-5" /></button>
-      </div>
-
       <div className="hero-stay-content relative z-[2] mx-auto w-full max-w-[1240px] px-5 text-center sm:px-10 lg:px-16">
           <div className="mx-auto w-full max-w-5xl">
-            <p className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-sun sm:text-[0.68rem]">{heroContent?.eyebrow || 'Sarangkot, Pokhara · Nepal'}</p>
             <motion.h1
               className="hero-stay-title mx-auto mt-5 max-w-[1000px] font-display font-semibold text-white"
               style={{ letterSpacing: '-0.045em' }}
             >
-              {heroContent?.headlineLine1 || 'A private stay experience'}<br />{heroContent?.headlineLine2 || 'in the heart of nature.'}
+              A private stay experience in the heart of nature
             </motion.h1>
             <p className="mb-5 mt-7 text-sm font-medium tracking-[0.08em] text-white/85 sm:mb-6 sm:mt-8 sm:text-base">{heroContent?.bookingPrompt || 'Choose your option.'}</p>
             <div onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}>

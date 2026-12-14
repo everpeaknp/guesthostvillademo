@@ -5,7 +5,7 @@ import { Button, Reveal } from './ui.jsx'
 import { backendMediaUrl } from '../lib/backend.jsx'
 
 const highlights = [
-  '1 BHK, 4 BHK & 7 BHK layouts (up to 24 guests)',
+  '1 BHK, 4 BHK & 7 BHK layouts (up to 15 guests)',
   'Attached hot-water bath & air conditioning',
   'Private balconies with Annapurna mountain views',
   'Pyramid-roof restaurant & classy bottle bar',
@@ -43,7 +43,7 @@ export default function Story() {
             Wrapped in lush forest, ferns, and fresh mountain air, the property blends Japanese-inspired architecture with warm Nepalese hospitality.
           </p>
           <p className="mt-2.5 text-base text-ink/90 md:text-lg">
-            Choose from peaceful 1 BHK Couple Deluxe suites or host your family and group in 4-BHK wings and 7-BHK full private villa buyouts (hosting up to 24 guests).
+            Choose from peaceful 1 BHK Couple Deluxe suites or host your family and group in 4-BHK wings and 7-BHK full private villa buyouts (hosting up to 15 guests).
             Dine under the iconic pyramid-roof restaurant, sip handcrafted drinks at the bottle bar, or unwind around an evening BBQ and bonfire.
           </p>
           <ul className="mt-4 grid gap-x-5 gap-y-2.5 sm:grid-cols-2">

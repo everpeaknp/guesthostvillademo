@@ -20,7 +20,7 @@ function monthCells(year, month) {
  * Inline range calendar. Click a check-in date, then a check-out date.
  * `blocked` is a Set of taken nights; they are crossed out and cannot be part of a stay.
  */
-export default function DateRangePicker({ checkIn, checkOut, onChange, blocked = new Set(), months = 1, maxNights = MAX_NIGHTS }) {
+export default function DateRangePicker({ checkIn, checkOut, onChange, blocked = new Set(), months = 1, maxNights = MAX_NIGHTS, selectionMode = 'range' }) {
   const today = todayISO()
   const start = parseISO(checkIn) ?? new Date()
   const [cursor, setCursor] = useState({ y: start.getFullYear(), m: start.getMonth() })
@@ -30,6 +30,8 @@ export default function DateRangePicker({ checkIn, checkOut, onChange, blocked =
   const shift = (delta) => setCursor(({ y, m }) => { const d = new Date(y, m + delta, 1); return { y: d.getFullYear(), m: d.getMonth() } })
 
   const pick = (iso) => {
+    if (selectionMode === 'in') { onChange(iso, checkOut > iso ? checkOut : ''); setHover(''); return }
+    if (selectionMode === 'out' && checkIn) { onChange(checkIn, iso); setHover(''); return }
     const choosingEnd = checkIn && !checkOut && iso > checkIn
     if (choosingEnd && !rangeBlocked(blocked, checkIn, iso) && nightsBetween(checkIn, iso) <= maxNights) onChange(checkIn, iso)
     else onChange(iso, '')
@@ -38,6 +40,9 @@ export default function DateRangePicker({ checkIn, checkOut, onChange, blocked =
 
   const isDisabled = (iso) => {
     if (iso < today) return true
+    if (selectionMode === 'in') return blocked.has(iso)
+    if (selectionMode === 'out' && checkIn && iso <= checkIn) return true
+    if (selectionMode === 'out' && checkIn) return rangeBlocked(blocked, checkIn, iso) || nightsBetween(checkIn, iso) > maxNights
     if (checkIn && !checkOut && iso > checkIn) return rangeBlocked(blocked, checkIn, iso) || nightsBetween(checkIn, iso) > maxNights
     return blocked.has(iso)
   }

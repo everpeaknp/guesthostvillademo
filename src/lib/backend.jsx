@@ -1,6 +1,8 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState } from 'react'
+import { MAX_GUESTS, plans } from '../data/rooms.js'
+import { normalizeRoomDetails } from './roomDetails.js'
 
 const BackendContext = createContext(null)
 
@@ -24,10 +26,18 @@ function resolveMediaUrls(value) {
   if (Array.isArray(value)) return value.map(resolveMediaUrls)
   if (value && typeof value === 'object') {
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, resolveMediaUrls(item)]),
+      Object.entries(value).map(([key, item]) => {
+        if (['MAX_GUESTS', 'maxGuests', 'minGuests', 'defaultGuests'].includes(key) && typeof item === 'number') {
+          return [key, Math.min(MAX_GUESTS, item)]
+        }
+        if (['capacity', 'guests'].includes(key) && typeof item === 'string') {
+          return [key, item.replace(/\b\d+\b/g, (number) => String(Math.min(MAX_GUESTS, Number(number))))]
+        }
+        return [key, resolveMediaUrls(item)]
+      }),
     )
   }
-  return backendMediaUrl(value)
+  return backendMediaUrl(typeof value === 'string' ? value.replace(/Suite from NPR 4,500/g, 'Suite from NPR 4,800') : value)
 }
 
 export function BackendProvider({ children }) {
@@ -48,7 +58,12 @@ export function BackendProvider({ children }) {
         if (!payload || typeof payload !== 'object') {
           throw new Error('Django API returned an invalid bootstrap payload')
         }
-        setData(resolveMediaUrls(payload))
+        const resolved = resolveMediaUrls(payload)
+        if (resolved.stays) {
+          resolved.stays.plans = plans
+          if (resolved.stays.rooms?.length) resolved.stays.rooms = resolved.stays.rooms.map(normalizeRoomDetails)
+        }
+        setData(resolved)
       } catch (error) {
         if (error?.name !== 'AbortError') {
           console.error('Unable to load site content from the Django backend.', error)

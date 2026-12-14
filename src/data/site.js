@@ -46,13 +46,12 @@ export const navLinks = [
   { to: '/packages', label: 'Packages' },
   { to: '/menu', label: 'Menu' },
   { to: '/about', label: 'About' },
-  { to: '/faq', label: 'FAQ' },
 ]
 
 // Stats row.
 export const stats = [
   { value: 4.5, suffix: '★', label: 'Google rating (379+ reviews)' },
-  { value: 24, suffix: ' max', label: 'guests for whole-villa stays' },
-  { value: 1550, suffix: ' pp', label: 'NPR group packages from' },
+  { value: 15, suffix: ' max', label: 'guests for whole-villa stays' },
+  { value: 1500, suffix: ' pp', label: 'NPR group packages from' },
   { value: 20, suffix: ' mins', label: 'scenic drive from Lakeside' },
 ]

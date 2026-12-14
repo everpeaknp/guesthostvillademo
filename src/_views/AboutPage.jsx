@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import { PageHeader } from '../components/ui.jsx'
 import KineticNumber from '../components/KineticNumber.jsx'
+import FaqContent from '../components/FaqContent.jsx'
 import { altTelLink, directionsLink, site, telLink, waLink } from '../data/site.js'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
 import { useKitchenStatus } from '../lib/kitchen.js'
@@ -15,7 +16,7 @@ const stats = [
   { value: 20, suffix: ' min', label: 'from Lakeside' },
   { value: 2, label: 'buildings on the ridge' },
   { value: 7, suffix: ' BHK', label: 'Main Villa' },
-  { value: 24, label: 'guests, whole villa' },
+  { value: 15, label: 'guests, whole villa' },
 ]
 
 /** Fades and lifts into place once, when it scrolls into view. */
@@ -92,7 +93,7 @@ const estateZones = [
     specs: [
       { label: 'Layout', value: 'Suite (2 rooms + mini single) · 3-bed Group Wing' },
       { label: 'Group size', value: '2–4 in Suite · 4–8 in Group · up to 24 whole villa' },
-      { label: 'Starting rate', value: 'Suite from NPR 4,500 · Group NPR 1,550 pp' },
+      { label: 'Starting rate', value: 'Suite from NPR 4,800 · Group NPR 1,500 pp' },
     ],
     links: [
       { label: 'Suite', href: '/rooms/suite' },
@@ -131,8 +132,8 @@ const hostingLedger = [
   {
     number: '02',
     title: 'Private spaces that scale',
-    text: 'Modular buildings and separate entrances let a couple enjoy complete quiet in the dome, or let 24 guests take over the entire 7BHK estate together.',
-    tags: ['2 to 24 guests', 'Modular layouts'],
+    text: 'Modular buildings and separate entrances let a couple enjoy complete quiet in the dome, or let 15 guests take over the entire 7BHK estate together.',
+    tags: ['2 to 15 guests', 'Modular layouts'],
   },
   {
     number: '03',
@@ -235,6 +236,7 @@ const card = 'rounded-2xl border border-forest/15 bg-white shadow-soft'
           >
             <Link href="/rooms" className={solid}>Explore rooms</Link>
             <Link href="/packages" className={link}>View packages</Link>
+            <a href="#faq" className={link}>FAQs</a>
           </motion.div>
 
           <figure ref={figRef} className="mt-12 md:mt-16">
@@ -482,6 +484,7 @@ const card = 'rounded-2xl border border-forest/15 bg-white shadow-soft'
           </div>
         </div>
       </section>
+      <FaqContent embedded />
     </div>
   )
 }

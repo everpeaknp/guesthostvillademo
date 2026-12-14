@@ -12,7 +12,7 @@
 // ─────────────────────────────────────────────────────────────
 
 export const MAP_ADD = 550 // NPR per person, added to the BB rate when MAP is chosen
-export const MAX_GUESTS = 20
+export const MAX_GUESTS = 15
 
 export const buildings = [
   {
@@ -34,14 +34,14 @@ export const buildings = [
 ]
 
 export const plans = [
-  { id: 'BB', short: 'BB', label: 'Bed & Breakfast', note: 'Breakfast included' },
-  { id: 'MAP', short: 'MAP', label: 'Meal plan', note: `+ NPR ${MAP_ADD} per person` },
+  { id: 'BB', short: 'BB', label: 'Bed & Breakfast', note: 'Room + one breakfast plate per guest every morning' },
+  { id: 'MAP', short: 'MAP', label: 'Modified American Plan', note: 'Room + breakfast + lunch or dinner every day' },
 ]
 
 const COMMON_FEATURES = [
-  'Free high-speed Wi-Fi',
-  'Attached bathroom with hot water',
-  'Breakfast included on the BB plan',
+  'Free Wi-Fi',
+  'Attached bathroom with geyser hot water',
+  'Breakfast included every morning: one plate per guest',
   'Access to the pyramid restro & bottle bar',
 ]
 
@@ -130,8 +130,8 @@ const RAW_ROOMS = [
     bed: '2 rooms + mini single bedroom',
     capacity: '2 guests · up to 4',
     minGuests: 2, maxGuests: 4, defaultGuests: 2,
-    pricing: { type: 'base+extra', base: 4500, included: 2, extra: 1500 },
-    price: 4500, rateType: 'per night',
+    pricing: { type: 'base+extra', base: 4800, included: 2, extra: 1500 },
+    price: 4800, rateType: 'per night',
     badge: 'Lowest price',
     image: '/images/garden.webp',
     gallery: ['/images/garden.webp', '/images/hero.webp', '/images/day-aerial.webp', '/images/room-deluxe.webp'],
@@ -153,15 +153,15 @@ const RAW_ROOMS = [
     bed: '3 bedrooms, 2 guests each',
     capacity: '4 – 8 guests',
     minGuests: 4, maxGuests: 8, defaultGuests: 4,
-    pricing: { type: 'perPerson', rate: 1550 },
-    price: 1550, rateType: 'per person',
+    pricing: { type: 'perPerson', rate: 1500 },
+    price: 1500, rateType: 'per person',
     badge: 'Priced per person',
     image: '/images/day-aerial.webp',
     gallery: ['/images/day-aerial.webp', '/images/garden.webp', '/images/hero.webp', '/images/night-aerial.webp'],
     alt: 'Aerial view of the Main Villa and pyramid building among the trees',
-    blurb: 'A private section of the Main Villa for friends and family. Pay per person: take any 2 bedrooms for 4 guests (NPR 6,200) or all 3 bedrooms for 5–8 guests (NPR 1,550 pp).',
+    blurb: 'A private section of the Main Villa for friends and family. Pay per person: take any 2 bedrooms for 4 guests (NPR 6,200) or all 3 bedrooms for 5–8 guests (NPR 1,500 pp).',
     bestFor: 'Friends and families of 4 to 8 who want to split the cost.',
-    features: [...COMMON_FEATURES, '4 guests: any 2 bedrooms (NPR 6,200)', '5–8 guests: all 3 bedrooms (NPR 1,550 pp / NPR 3,100 per room)', 'Comfortable for 6 to 7, up to 8 guests max'],
+    features: [...COMMON_FEATURES, '4 guests: any 2 bedrooms (NPR 6,200)', '5–8 guests: all 3 bedrooms (NPR 1,500 pp / NPR 3,100 per room)', 'Comfortable for 6 to 7, up to 8 guests max'],
   },
   {
     id: 'villa-top-floor',
@@ -273,8 +273,8 @@ const RAW_ROOMS = [
     viewText: '',
     bhk: '7BHK + 1 mini single bedroom · Main Villa',
     bed: '7 bedrooms + 1 mini single bedroom',
-    capacity: '12 – 24 guests',
-    minGuests: 12, maxGuests: 24, defaultGuests: 12,
+    capacity: '12 – 15 guests',
+    minGuests: 12, maxGuests: 15, defaultGuests: 12,
     pricing: { type: 'ask' },
     price: null, rateType: 'on WhatsApp',
     badge: 'Exclusive use',
@@ -298,8 +298,8 @@ const RAW_ROOMS = [
     viewText: 'Mountain & city view (MV + CV)',
     bhk: 'Whole villa + both dome-house rooms',
     bed: 'Whole villa + MV room + CV room',
-    capacity: '15 – 30 guests',
-    minGuests: 15, maxGuests: 30, defaultGuests: 15,
+    capacity: '15 guests',
+    minGuests: 15, maxGuests: 15, defaultGuests: 15,
     pricing: { type: 'ask' },
     price: null, rateType: 'on WhatsApp',
     badge: 'The whole property',
@@ -316,7 +316,6 @@ const RAW_ROOMS = [
 const DEFAULT_POLICIES = {
   checkIn: '2:00 PM',
   checkOut: '10:00 AM',
-  cancellation: 'Free cancellation within 48 hours of booking (at least 24 hours before check-in).',
 }
 
 export const buildingOf = (room) => (room.building === 'both' ? null : buildings.find((item) => item.id === room.building))
@@ -347,17 +346,17 @@ export const formatNpr = (value) => `NPR ${Math.round(value).toLocaleString('en-
 // ── Which stays to suggest for each group size (from the owner's notes) ──
 export const GROUP_RULES = [
   { min: 1, max: 2, ids: ['mountain-view-room', 'city-view-room', 'suite'], hint: 'A couple: choose the Mountain View, City View or the Suite. Minimum 2 guests per booking.' },
-  { min: 3, max: 3, ids: ['mountain-view-room', 'city-view-room', 'suite'], hint: 'Group of 3: Mountain View, City View or the Suite, with one extra guest at NPR 1,500.' },
-  { min: 4, max: 4, ids: ['pyramid-dome-house', 'mountain-view-room', 'city-view-room', 'suite', 'group-section'], hint: 'Two couples or a group of 4: MV + CV (popular), a single room, the suite or the group section.' },
+  { min: 3, max: 3, ids: ['mountain-view-room', 'city-view-room', 'suite'], hint: '3 guests: choose 2 rooms, or share 1 room as a couple plus 1 extra adult (NPR 1,500 extra per night on BB).' },
+  { min: 4, max: 4, ids: ['pyramid-dome-house', 'mountain-view-room', 'city-view-room', 'suite', 'group-section'], hint: '4 guests = 2 couple rooms. Group rooms and room-sharing options are also available.' },
   { min: 5, max: 5, ids: ['pyramid-dome-house', 'group-section', 'villa-top-floor'], hint: 'Group of 5: MV + CV (popular), the group section or the entire 2BHK top floor.' },
-  { min: 6, max: 6, ids: ['pyramid-dome-house', 'group-section', 'villa-top-floor', 'villa-top-plus-suite'], hint: 'Group of 6: as for 5, or Villa Top + Suite.' },
+  { min: 6, max: 6, ids: ['pyramid-dome-house', 'group-section', 'villa-top-floor', 'villa-top-plus-suite'], hint: '6 guests = 3 couple rooms. You can also ask for group rooms or Villa Top.' },
   { min: 7, max: 7, ids: ['pyramid-dome-house', 'group-section', 'villa-top-plus-suite'], hint: 'Group of 7: MV + CV, the group section or Villa Top + Suite.' },
   { min: 8, max: 8, ids: ['villa-top-plus-suite', 'ground-floor', 'villa-top-plus-group-section'], hint: 'Group of 8: Villa Top + Suite, the entire ground floor (suite + private group section) or the 2BHK + private 4-bedroom group section.' },
   { min: 9, max: 10, ids: ['villa-top-plus-suite', 'ground-floor'], hint: 'Groups of 9-10: Villa Top + Suite with an extra floor bed/mattress, or the entire ground floor with an extra bed.' },
   { min: 11, max: 11, ids: ['ground-floor', 'villa-top-plus-group-section'], hint: 'Group of 11: the entire ground floor, or Villa Top (2 beds + 1 hall bed) + private group section.' },
   { min: 12, max: 12, ids: ['villa-top-plus-group-section', 'ground-floor', 'whole-villa'], hint: 'Group of 12: Villa Top + private group section, the entire ground floor or the whole villa.' },
-  { min: 13, max: 15, ids: ['whole-villa'], hint: 'Groups of 13-15: the whole villa (7BHK, one mini single bedroom per person).' },
-  { min: 16, max: 99, ids: ['whole-villa', 'whole-villa-plus-pyramid'], hint: 'Groups of 15+: the whole villa with extra floor mattresses, or the whole villa + Mountain View + City View rooms.' },
+  { min: 13, max: 13, ids: ['whole-villa'], hint: '13 guests: ask for a whole-villa room allocation.' },
+  { min: 14, max: 15, ids: ['whole-villa', 'whole-villa-plus-pyramid'], hint: 'More than 13 guests: shared rooms with hall floor beds/mattresses. Breakfast is included every morning, one plate per guest. The host confirms the layout and price.' },
 ]
 
 const ruleFor = (guests) => GROUP_RULES.find((r) => guests >= r.min && guests <= r.max)

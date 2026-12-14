@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { ArrowRight, Bath, BedDouble, Coffee, Mountain, Users, Wifi } from 'lucide-react'
 import { backendMediaUrl, useBackendData } from '../lib/backend.jsx'
 import { lucideByName } from '../lib/lucideByName'
+import { roomAmenityText } from '../lib/roomDetails.js'
 
 /**
  * Full-bleed rounded portrait photo card with a soft bottom gradient,
@@ -31,7 +32,7 @@ export default function RoomCard({
   const amenityIcons = customCardIcons?.length
     ? customCardIcons.map((it) => ({
         icon: lucideByName(it.icon, Wifi),
-        label: plan === 'MAP' && /breakfast/i.test(it.label) ? 'Meals included' : it.label,
+        label: plan === 'MAP' && /breakfast/i.test(it.label) ? 'Meals included' : roomAmenityText(it.label),
       }))
     : [
         { icon: Wifi, label: 'Free Wi-Fi' },

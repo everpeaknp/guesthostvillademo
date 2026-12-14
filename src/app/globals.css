@@ -6,10 +6,10 @@
 .hero-stay { min-height: max(740px, 100svh); }
 .hero-stay-content { padding-top: 9rem; padding-bottom: clamp(11rem, 19vw, 18rem); }
 .hero-stay-title { font-size: clamp(2.5rem, 5.5vw, 5rem); line-height: 1.08; text-wrap: balance; }
-.hero-booking-bar { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) auto auto; gap: 1px; border: 1px solid rgba(255,255,255,.3); border-radius: 1rem; background: #dce2dc; box-shadow: 0 20px 60px -18px rgba(0,0,0,.5); }
-.hero-booking-field { display: flex; min-width: 0; align-items: center; gap: .7rem; padding: 1rem 1.1rem; background: #fff; }
-.hero-booking-search { border-radius: 0 1rem 1rem 0; }
-.hero-booking-field:first-child { border-radius: 1rem 0 0 1rem; }
+.hero-booking-bar { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr) minmax(125px,.95fr) auto; gap: 1px; border: 1px solid rgba(255,255,255,.3); border-radius: 2rem; background: #dce2dc; box-shadow: 0 20px 60px -18px rgba(0,0,0,.5); }
+.hero-booking-field { display: flex; min-width: 0; align-items: center; gap: .5rem; padding: .7rem .75rem; background: #fff; }
+.hero-booking-search { border-radius: 0 2rem 2rem 0; }
+.hero-booking-field:first-child { border-radius: 2rem 0 0 2rem; }
 .hero-room-select [role="listbox"], .hero-guest-menu {
   border: 1px solid rgba(143,166,138,.4);
   background: #fffef9;
@@ -22,16 +22,21 @@
 .hero-room-select [role="option"][aria-selected="true"] svg { color: #e5a924; }
 .hero-room-select [role="option"][aria-selected="false"] button:hover { background: #edf1e9; color: #1f3d2b; }
 .hero-room-select button:focus-visible, .hero-guest-menu button:focus-visible { outline: 2px solid #8a5d00; outline-offset: 2px; }
+.hero-date-trigger { min-height: 64px; cursor: pointer; }
+.hero-date-active { box-shadow: inset 0 -3px 0 #e5a924; }
+.hero-calendar { position: fixed; z-index: 100; max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid rgba(143,166,138,.4); border-radius: 1rem; padding: 1.15rem; background: #fffef9; color: #1f3d2b; box-shadow: 0 20px 60px -12px rgba(7,18,15,.45), inset 0 2px 0 rgba(229,169,36,.5); }
+.hero-calendar button:focus-visible, .hero-date-trigger:focus-visible, .hero-booking-guests > button:focus-visible { outline: 2px solid #8a5d00; outline-offset: 2px; }
+.hero-calendar .grid-cols-7 button { height: 2.25rem; width: 2.25rem; }
 @media (max-width: 1023px) {
   .hero-stay { min-height: max(800px, 100svh); }
   .hero-stay-content { padding-top: 8rem; padding-bottom: 9rem; }
   .hero-stay-title { padding-inline: 1.25rem; font-size: clamp(2.1rem, 6.5vw, 3.3rem); }
-  .hero-booking-bar { max-width: 32rem; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
-  .hero-booking-field { padding: .9rem .85rem; gap: .5rem; }
-  .hero-booking-field:first-child { border-radius: 1rem 0 0 0; }
-  .hero-booking-field:nth-child(2) { border-radius: 0 1rem 0 0; }
-  .hero-booking-guests > button { min-height: 70px; }
-  .hero-booking-search { grid-column: 1 / -1; min-height: 54px; border-radius: 0 0 1rem 1rem; }
+  .hero-booking-bar { max-width: 27rem; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .hero-booking-field { padding: .65rem .75rem; gap: .5rem; }
+  .hero-booking-field:first-child { border-radius: 2rem 0 0 0; }
+  .hero-booking-field:nth-child(2) { border-radius: 0 2rem 0 0; }
+  .hero-booking-guests > button { min-height: 64px; }
+  .hero-booking-search { grid-column: 1 / -1; min-height: 48px; border-radius: 0 0 2rem 2rem; }
 }
 
 /* Original HTML remains the static fallback. */

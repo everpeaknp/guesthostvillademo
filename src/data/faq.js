@@ -5,12 +5,12 @@ export const faqs = [
   {
     topic: 'stays',
     q: 'What room types and BHK configurations are available?',
-    a: "We offer both individual 1 BHK Couple Deluxe suites (~260–280 sq.ft) with private balconies, as well as multi-bedroom configurations including 4-BHK villa wings (~1,450 sq.ft) and a 7-BHK full private villa buyout (~2,800 sq.ft, up to 9 rooms) accommodating 20 to 24 guests.",
+    a: "We offer both individual 1 BHK Couple Deluxe suites (~260–280 sq.ft) with private balconies, as well as multi-bedroom configurations including 4-BHK villa wings (~1,450 sq.ft) and a 7-BHK full private villa buyout (~2,800 sq.ft, up to 9 rooms) accommodating up to 15 guests.",
   },
   {
     topic: 'stays',
     q: 'What are the room rates and group packages?',
-    a: 'Couple Deluxe Rooms are priced around NPR 6,800 to NPR 7,200 per night (including breakfast). For groups of 4 or more, we offer shared packages starting at NPR 1,550 per person including welcome drinks and breakfast.',
+    a: 'Couple Deluxe Rooms are priced around NPR 6,800 to NPR 7,200 per night (including breakfast). For groups of 4 or more, we offer shared packages starting at NPR 1,500 per person including welcome drinks and breakfast.',
   },
   {
     topic: 'checkin',
@@ -35,7 +35,7 @@ export const faqs = [
   {
     topic: 'stays',
     q: 'Can we book the entire villa for private parties or retreats?',
-    a: 'Yes, our 7-BHK / full villa estate can be booked exclusively for family vacations, reunions, weddings, or corporate retreats hosting up to 24 guests, with full access to our lawns, pyramid restaurant, natural pool area, and BBQ setup.',
+    a: 'Yes, our 7-BHK / full villa estate can be booked exclusively for family vacations, reunions, weddings, or corporate retreats hosting up to 15 guests, with full access to our lawns, pyramid restaurant, natural pool area, and BBQ setup.',
   },
   {
     topic: 'checkin',

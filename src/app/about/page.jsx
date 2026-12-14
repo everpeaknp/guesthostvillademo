@@ -2,7 +2,7 @@ import AboutPage from '../../_views/AboutPage.jsx'
 
 export const metadata = {
   title: 'About',
-  description: "The story behind G'Host Villa Restro and Bar in Sarangkot, Pokhara — two hilltop buildings, pyramid restaurant, and warm Nepalese hospitality.",
+  description: "About G'Host Villa in Sarangkot, Pokhara: the property, rooms, restaurant, frequently asked questions and careers.",
 }
 
 export default function Page() {

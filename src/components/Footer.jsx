@@ -12,7 +12,7 @@ export default function Footer() {
   const currentSite = backend?.site ?? site
   const footer = backend?.footer ?? {}
   const allNavLinks = backend?.navLinks ?? navLinks
-  const currentNavLinks = allNavLinks.filter((link) => link.showInFooter !== false)
+  const currentNavLinks = allNavLinks.filter((link) => link.showInFooter !== false && !/^\/faq\/?(?:[?#]|$)/.test(link.to))
   const currentTelLink = currentSite.phoneTel ? `tel:${currentSite.phoneTel}` : telLink
   const currentAltTelLink = currentSite.altPhoneTel ? `tel:${currentSite.altPhoneTel}` : altTelLink
   const currentDirectionsLink = currentSite.directionsLink ?? directionsLink

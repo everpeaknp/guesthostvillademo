@@ -57,7 +57,7 @@ export default function Navbar() {
   const backend = useBackendData()
   const currentSite = backend?.site ?? site
   const allNavLinks = backend?.navLinks ?? navLinks
-  const currentNavLinks = allNavLinks.filter((link) => link.showInHeader !== false)
+  const currentNavLinks = allNavLinks.filter((link) => link.showInHeader !== false && !/^\/faq\/?(?:[?#]|$)/.test(link.to))
   const currentTelLink = currentSite.phoneTel ? `tel:${currentSite.phoneTel}` : telLink
   const currentDirectionsLink = currentSite.directionsLink ?? directionsLink
   const ctaText = currentSite.navbarCtaWhatsappText || "Hello G'Host Villa! I'd like to book a stay."

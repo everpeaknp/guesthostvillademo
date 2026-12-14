@@ -1,8 +1,8 @@
 import PackagesPage from '../../_views/PackagesPage.jsx'
 
 export const metadata = {
-  title: 'Packages & Experiences',
-  description: 'Choose a G’Host Villa package for couple stays, family weekends, celebrations and full-villa buyouts in Pokhara.',
+  title: 'BB & MAP Room Packages',
+  description: 'Compare BB (Bed & Breakfast) and MAP (Modified American Plan), room rates, guest allocations and date availability at G’Host Villa.',
 }
 
 export default function Page() {

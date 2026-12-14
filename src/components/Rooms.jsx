@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, ArrowUpDown, Bath, BedDouble, ChevronDown, Coffee, Minus, Mountain, Plus, RotateCcw, Search, SlidersHorizontal, Sparkles, Users, Wifi, X } from 'lucide-react'
+import { ArrowRight, ArrowUpDown, Bath, BedDouble, ChevronDown, Coffee, Minus, Mountain, Plus, RotateCcw, Search, SlidersHorizontal, Users, Wifi, X } from 'lucide-react'
 import RangeSlider from './RangeSlider.jsx'
 import RoomCard from './RoomCard.jsx'
 import { Button, CustomSelect, Reveal } from './ui.jsx'
@@ -256,7 +256,7 @@ export default function Rooms() {
   const currentRooms = staysData?.rooms?.length ? staysData.rooms : rooms
   const currentBuildings = staysData?.buildings?.length ? staysData.buildings : buildings
   const currentPlans = staysData?.plans?.length ? staysData.plans : plans
-  const maxGuests = Math.min(20, staysData?.MAX_GUESTS ?? MAX_GUESTS)
+  const maxGuests = Math.min(MAX_GUESTS, staysData?.MAX_GUESTS ?? MAX_GUESTS)
   const mapAdd = staysData?.MAP_ADD ?? MAP_ADD
   const currentRecommendedFor = (guestCount) => {
     const rule = staysData?.recommendationRules?.find(
@@ -297,7 +297,7 @@ export default function Rooms() {
       (item) => guests >= item.minGuests && guests <= item.maxGuests,
     ) ?? null
   }, [guests, staysData])
-  const activeHintText = guests == null ? null : (currentRule?.hintText || groupHint(guests))
+  const activeHintText = guests == null ? null : ([3, 4, 6].includes(guests) || guests > 13 ? groupHint(guests) : (currentRule?.hintText || groupHint(guests)))
 
   const priceActive = priceMin > 0 || priceMax < PRICE_MAX
 
@@ -405,10 +405,9 @@ export default function Rooms() {
                   <div className="mt-3">
                     <RangeSlider min={0} max={maxGuests} step={1} value={guests ?? 0} onChange={(n) => setGuests(n === 0 ? null : Math.max(2, n))} labels={['Number of guests']} />
                   </div>
-                  <div className="mt-1.5 flex justify-between text-[0.7rem] text-forest/50"><span>Any</span><span>{maxGuests}+</span></div>
+                  <div className="mt-1.5 flex justify-between text-[0.7rem] text-forest/50"><span>Any</span><span>{maxGuests}</span></div>
                   {activeHintText && (
                     <div className="mt-3 flex items-start gap-2 rounded-xl border border-forest/12 bg-forest/[0.03] p-2.5 text-[0.72rem] leading-relaxed text-forest/80">
-                      <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sun-text" aria-hidden="true" />
                       <span>{activeHintText}</span>
                     </div>
                   )}

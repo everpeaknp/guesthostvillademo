@@ -18,7 +18,7 @@ const steps = [
   {
     n: '03',
     title: 'Dining & group bookings',
-    text: 'We host groups and private villa buyouts up to 24 guests. Shared packages start from NPR 1,550/person with welcome drinks and breakfast. Pre-order barbecue platters or reserve your date via WhatsApp.',
+    text: 'We host groups and private villa buyouts up to 15 guests. Shared packages start from NPR 1,500/person with welcome drinks and breakfast. Pre-order barbecue platters or reserve your date via WhatsApp.',
   },
 ]
 

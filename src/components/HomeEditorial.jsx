@@ -55,39 +55,20 @@ const stayFilters = [
   { id: 'estate', label: 'Whole Estate (8–24)' },
 ]
 
-const pillars = [
-  {
-    tag: 'Stay',
-    title: 'Hilltop rooms & villa floors',
-    text: 'Private rooms in the dome, a 2BHK top floor or the whole 7-BHK estate for up to 24 guests.',
-    bullets: ['Attached hot-water bathrooms', 'Daily breakfast included on BB'],
-    image: '/images/room-couple.webp',
-    href: '/rooms',
-    link: 'Browse stays',
-  },
-  {
-    tag: 'Dine',
-    title: 'Pyramid restro & bottle bar',
-    text: 'Slow breakfasts, Nepali & Newari dishes, wood-fired plates and sunset drinks overlooking the valley.',
-    bullets: ['Open daily · 7:00 AM – 10:00 PM', 'Optional MAP meal plan (+NPR 550 pp)'],
-    image: '/images/pyramid.webp',
-    href: '/menu',
-    link: 'See the menu',
-  },
-  {
-    tag: 'Gather',
-    title: 'Garden lawns & private events',
-    text: 'Open lawns, outdoor BBQ fireplace and flexible spaces for birthdays, reunions and retreats.',
-    bullets: ['Garden seating & bonfire setup', 'Tailored group & buyout packages'],
-    image: '/images/garden.webp',
-    href: '/packages',
-    link: 'View packages',
-  },
+const hilltopMoments = [
+  { tag: 'Early morning', title: 'Sunrise over the hills', text: 'First light over Pokhara.', image: '/images/hero.webp' },
+  { tag: 'Afternoon', title: 'Slow days in the sun', text: 'Slow afternoons in the garden.', image: '/images/garden.webp' },
+  { tag: 'Golden hour', title: 'Sunset on the ridge', text: 'Golden light over the hills.', image: '/images/day-aerial.webp' },
+  { tag: 'Evening & night', title: 'City lights below', text: 'Dinner above the city lights.', image: '/images/night-aerial.webp' },
+  { tag: 'Across the seasons', title: 'Clouds, rain & rainbows', text: 'Changing skies and occasional rainbows.', image: '/images/day-aerial.webp' },
 ]
-
 export default function HomeEditorial() {
   const backend = useBackendData()
   const editorial = backend?.home?.editorial
+  const faqHref = editorial?.locationSection?.faqCtaHref || '/about#faq'
+  const currentFaqHref = /^\/faq\/?(?:#|$)/.test(faqHref)
+    ? `/about${faqHref.includes('#') ? faqHref.slice(faqHref.indexOf('#')) : '#faq'}`
+    : faqHref
   const currentSite = backend?.site ?? site
   const currentStats = backend?.stats?.length ? backend.stats : stats
   const currentTrustBadges = backend?.trustBadges?.length ? backend.trustBadges : trustBadges
@@ -104,7 +85,6 @@ export default function HomeEditorial() {
       }))
     : amenities
   const currentStayFilters = backend?.home?.stayFilters?.length ? backend.home.stayFilters : stayFilters
-  const currentPillars = backend?.home?.pillars?.length ? backend.home.pillars : pillars
   const currentGallery = backend?.home?.gallery?.length
     ? backend.home.gallery
     : gallery
@@ -118,6 +98,7 @@ export default function HomeEditorial() {
   const currentDirectionsLink = currentSite.directionsLink ?? directionsLink
   const currentMapEmbed = currentSite.mapEmbed ?? mapEmbed
   const [stayTab, setStayTab] = useState('all')
+  const [viewRoom, setViewRoom] = useState('mountain')
   const [activeGallery, setActiveGallery] = useState(null)
   const [reviewIndex, setReviewIndex] = useState(0)
   const galleryCloseRef = useRef(null)
@@ -267,7 +248,7 @@ export default function HomeEditorial() {
                 </div>
                 <div className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-2xl border border-forest/10 bg-white px-6 py-3.5 text-center text-forest shadow-[0_16px_36px_rgba(20,41,29,0.14)] sm:px-8 sm:py-4">
                   <p className="font-display text-2xl font-bold leading-none sm:text-3xl">
-                    <KineticNumber value={24} suffix="+" />
+                    <KineticNumber value={15} />
                   </p>
                   <p className="mt-1.5 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-forest/65">
                     Guest Capacity
@@ -367,54 +348,37 @@ export default function HomeEditorial() {
         <div className="wrap">
           <Reveal className="head-gap flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="label">{editorial?.pillarsSection?.eyebrow || 'The G’Host experience'}</p>
-              <h2 className="mt-2 font-display font-semibold text-forest type-section">
-                {editorial?.pillarsSection?.title || 'Three ways to enjoy the hilltop.'}
-              </h2>
+              <p className="label">The view from G’Host Villa</p>
+              <h2 className="mt-2 font-display font-semibold text-forest type-section">A different view at every hour.</h2>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-forest/70">
-              {editorial?.pillarsSection?.subtitle || 'Whether you’re here for a quiet night, a table with a view, or a family celebration.'}
-            </p>
+            <p className="max-w-sm text-sm leading-relaxed text-forest/70">From sunrise to city lights, every moment brings a new view.</p>
           </Reveal>
 
-          {/* One tall feature card + two horizontal cards, so it reads differently from the stay collection above */}
-          <div className="grid gap-4 sm:gap-5 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-2 lg:gap-6">
-            {currentPillars.slice(0, 3).map((item, index) => index === 0 ? (
-              <Reveal key={item.tag || item.title} className="h-full lg:row-span-2">
-                <Link href={item.href} className="group relative flex h-full min-h-[20rem] flex-col justify-end overflow-hidden rounded-3xl bg-forest-dark sm:min-h-[24rem] lg:min-h-[30rem]">
-                  <img src={backendMediaUrl(item.image)} alt={item.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-                  <span className="absolute inset-0 bg-gradient-to-t from-forest-dark/90 via-forest-dark/30 to-transparent" aria-hidden="true" />
-                  <div className="relative p-6 text-white sm:p-8 lg:p-10">
-                    {item.tag && <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] backdrop-blur-sm">{item.tag}</span>}
-                    <h3 className="mt-5 max-w-md font-display text-2xl font-semibold leading-tight sm:text-3xl">{item.title}</h3>
-                    <span className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-sun px-5 py-2.5 text-sm font-semibold text-white transition group-hover:bg-sun-dark">
-                      {item.link || 'Explore'} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                    </span>
-                  </div>
-                </Link>
-              </Reveal>
-            ) : (
-              <Reveal key={item.tag || item.title} className="h-full">
-                <Link href={item.href} className="group grid h-full overflow-hidden rounded-3xl border border-forest/15 bg-white shadow-soft transition hover:border-forest/40 sm:grid-cols-[0.85fr_1fr]">
-                  <div className="relative aspect-[16/9] overflow-hidden sm:aspect-auto sm:min-h-[11rem]">
-                    <img src={backendMediaUrl(item.image)} alt={item.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-                  </div>
-                  <div className="flex flex-col justify-center p-5 sm:p-6 lg:p-8">
-                    {item.tag && <p className="text-xs font-bold uppercase tracking-[0.14em] text-sun-text">{item.tag}</p>}
-                    <h3 className="mt-2.5 font-display text-xl font-semibold leading-snug text-forest">{item.title}</h3>
-                    <span className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest underline decoration-sun decoration-2 underline-offset-4">
-                      {item.link || 'Explore'} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                    </span>
+          <div className="mb-6 flex flex-wrap items-center gap-3" aria-label="Choose a room view">
+            <span className="mr-1 text-sm font-semibold text-forest">Choose your room</span>
+            {[{ id: 'mountain', label: 'Mountain View Room' }, { id: 'city', label: 'City View Room' }].map((room) => (
+              <button key={room.id} type="button" aria-pressed={viewRoom === room.id} onClick={() => setViewRoom(room.id)} className={`rounded-full border px-4 py-2.5 text-sm font-semibold transition ${viewRoom === room.id ? 'border-forest bg-forest text-white' : 'border-forest/20 bg-white text-forest hover:border-forest'}`}>{room.label}</button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            {hilltopMoments.map((moment, index) => (
+              <Reveal key={moment.tag} delay={index * 0.05} className={`h-full ${index < 2 ? 'col-span-2' : index === 4 ? 'col-span-2' : ''}`}>
+                <Link href={`/rooms/${viewRoom}-view-room`} aria-label={`${moment.title}: explore the ${viewRoom} view room`} className={`group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-3xl border border-white/40 bg-forest-dark p-5 text-left text-white shadow-soft transition hover:shadow-warm focus-visible:outline-forest sm:p-6 ${index < 2 ? 'min-h-[15rem] sm:min-h-[18rem]' : 'min-h-[11rem] sm:min-h-[13rem]'}`}>
+                  <img src={backendMediaUrl(moment.image)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-forest-dark/95 via-forest-dark/50 to-forest-dark/30" aria-hidden="true" />
+                  <p className="relative text-[0.65rem] font-bold uppercase tracking-[0.16em] text-white/90">{moment.tag}</p>
+                  <div className="relative mt-8">
+                    <h3 className="font-display text-xl font-semibold sm:text-2xl">{moment.title}</h3>
+                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-sun decoration-2 underline-offset-4">Explore <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
                   </div>
                 </Link>
               </Reveal>
             ))}
           </div>
-
           <Reveal className="mt-5 flex flex-col items-stretch justify-between gap-5 rounded-3xl border border-forest/15 bg-white p-6 shadow-soft sm:flex-row sm:items-center sm:p-8 md:mt-6 lg:p-10">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-sun-text">
-                {editorial?.pillarsSection?.buyoutEyebrow || 'Group bookings · 8–24 guests'}
+                {editorial?.pillarsSection?.buyoutEyebrow || 'Group bookings · 8–15 guests'}
               </p>
               <h3 className="mt-1.5 font-display text-2xl font-semibold text-forest">
                 {editorial?.pillarsSection?.buyoutTitle || 'A villa all to yourselves.'}
@@ -694,7 +658,7 @@ export default function HomeEditorial() {
             </div>
             <div className="mt-6">
               <Link
-                href={editorial?.locationSection?.faqCtaHref || '/faq'}
+                href={currentFaqHref}
                 className="inline-flex items-center gap-2 rounded-full border border-forest/20 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-forest transition hover:border-forest hover:bg-forest hover:text-white"
               >
                 <span>{editorial?.locationSection?.faqCtaLabel || 'Read all FAQs'}</span>

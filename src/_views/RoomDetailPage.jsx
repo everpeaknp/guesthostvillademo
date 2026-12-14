@@ -17,12 +17,13 @@ import BookingPanel from '../components/BookingPanel.jsx'
 import EsewaPaymentModal from '../components/EsewaPaymentModal.jsx'
 import PaddlePaymentModal from '../components/PaddlePaymentModal.jsx'
 import {
-  rooms, buildingLabel, describePrice, rateTable, formatNpr, stayMessage, MAP_ADD, plans,
+  rooms, buildingLabel, describePrice, rateTable, formatNpr, stayMessage, MAP_ADD, plans, mapAddFor,
 } from '../data/rooms.js'
 import { reviews } from '../data/reviews.js'
 import { faqs } from '../data/faq.js'
 import { gallery as siteGallery } from '../data/gallery.js'
 import { site, waLink } from '../data/site.js'
+import { normalizeRoomDetails, roomFeatureList, roomInclusions, isCancellationClaim } from '../lib/roomDetails.js'
 import { blockedSetFor, fmtDate, nightsBetween, parseISO, rangeBlocked, recordBookingInBackend, stayQuery, stayQuote, todayISO } from '../lib/booking.js'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
 import { fetchWishlistFromBackend, isStayWishlisted, toggleStayWishlist, WISHLIST_EVENT } from '../lib/wishlist.js'
@@ -199,7 +200,7 @@ function SlotMedia({ slot, poster, alt = '', className }) {
 
 export default function RoomDetailPage({ room: initialRoom }) {
   const backend = useBackendData()
-  const allRooms = backend?.stays?.rooms?.length ? backend.stays.rooms : rooms
+  const allRooms = useMemo(() => (backend?.stays?.rooms?.length ? backend.stays.rooms : rooms).map(normalizeRoomDetails), [backend?.stays?.rooms])
   const room = allRooms.find((item) => item.id === initialRoom.id) ?? initialRoom
   const currentSite = backend?.site ?? site
   const currentReviews = backend?.home?.reviews?.length ? backend.home.reviews : reviews
@@ -342,7 +343,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
       { icon: Building2, title: 'Building', text: getBuildingLabel(room) },
       { icon: Eye, title: 'View', text: room.viewText || cfg.defaultViewText || 'Hilltop and garden' },
       { icon: Clock, title: 'Check-in / out', text: room.checkInOutText || cfg.checkInOutText || '2 PM / 10 AM' },
-      { icon: Utensils, title: 'Meals', text: room.mealsText || cfg.mealsText || 'Breakfast included' },
+      { icon: Utensils, title: 'Meals', text: 'Breakfast every morning, one plate per guest' },
     ]
 
   const defaultSteps = [
@@ -355,9 +356,9 @@ export default function RoomDetailPage({ room: initialRoom }) {
   const stepSource = room.itinerarySteps?.length ? room.itinerarySteps : (cfg.itinerarySteps?.length ? cfg.itinerarySteps : defaultSteps)
   const steps = stepSource.map((s) => ({ icon: lucideByName(s.icon, Sparkles), title: fill(s.title, vars), body: fill(s.body, vars) }))
 
-  const included = room.includedItems?.length
+  const included = roomFeatureList(room.includedItems?.length
     ? room.includedItems
-    : [...room.features, ...(cfg.includedExtras?.length ? cfg.includedExtras : ['Check-in from 2 PM, check-out by 10 AM', 'Free cancellation within 48 hours of booking (at least 24 hours before check-in)'])]
+    : [...room.features, ...(cfg.includedExtras?.length ? cfg.includedExtras : ['Check-in from 2 PM, check-out by 10 AM'])])
   const excluded = room.excludedItems?.length ? room.excludedItems : (cfg.excludedItems?.length ? cfg.excludedItems : [
     'Lunch and dinner on the Bed & Breakfast plan',
     'Drinks and orders at the restro and bottle bar',
@@ -365,10 +366,9 @@ export default function RoomDetailPage({ room: initialRoom }) {
     'Extra guests beyond the number in the rate',
     'Personal expenses and tips',
   ])
-  const stayRules = room.stayRules?.length ? room.stayRules : (cfg.stayRules?.length ? cfg.stayRules : ['No smoking, parties or events.', 'Check-in from 2 PM, check-out by 10 AM.'])
-  const cancellationText = room.cancellationPolicy || cfg.cancellationPolicy || 'Full refund if you cancel within 48 hours of booking and at least 24 hours before check-in.'
+  const stayRules = (room.stayRules?.length ? room.stayRules : (cfg.stayRules?.length ? cfg.stayRules : ['No smoking, parties or events.', 'Check-in from 2 PM, check-out by 10 AM.'])).filter((rule) => !isCancellationClaim(rule))
   const whenToVisitText = room.whenToVisit || cfg.whenToVisit || 'Sept–Nov and Mar–May bring the clearest mountain views from the hilltop.'
-  const roomFaqs = currentFaqs.slice(0, 6).map((item) => ({ title: item.q, body: item.a }))
+  const roomFaqs = currentFaqs.filter((item) => !isCancellationClaim(item.q + ' ' + item.a)).slice(0, 6).map((item) => ({ title: item.q, body: item.a }))
   const reviewCount = currentSite.reviewCountLabel || '379+'
 
   const sendEnquiry = (event) => {
@@ -595,14 +595,11 @@ export default function RoomDetailPage({ room: initialRoom }) {
                 const planQuote = nights > 0 && !room.whatsappOnly ? stayQuote(room, guests, p.id, nights, mapAdd) : null
                 const selected = plan === p.id
                 const isExpanded = expandedPlan === p.id
-                const optionBullets = p.bullets?.length
-                  ? [`${room.name} · ${getBuildingLabel(room)}`, ...p.bullets]
-                  : [
-                    `${room.name} · ${getBuildingLabel(room)}`,
-                    p.id === 'MAP' ? 'Breakfast + lunch or dinner daily' : 'Breakfast included every morning',
-                    'Attached bathroom with hot water',
-                    'Free high-speed Wi-Fi & restro access',
-                  ]
+                const optionBullets = [
+                  `${room.name} · ${getBuildingLabel(room)}`,
+                  ...roomInclusions,
+                  ...(p.id === 'MAP' ? ['Lunch or dinner included every day'] : []),
+                ]
                 const dateLabel = checkIn && checkOut
                   ? `${fmtDate(checkIn, { day: 'numeric', month: 'short' })} – ${fmtDate(checkOut, { day: 'numeric', month: 'short' })}`
                   : null
@@ -619,9 +616,9 @@ export default function RoomDetailPage({ room: initialRoom }) {
                     {/* Header + radio circle */}
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="font-display text-lg font-semibold leading-snug text-forest">{p.label}</h3>
+                        <h3 className="font-display text-lg font-semibold leading-snug text-forest">{p.short} · {p.label}</h3>
                         <p className="mt-0.5 text-xs text-forest/60">
-                          {p.subtitle || (p.id === 'MAP' ? `Breakfast & main meal (${p.note})` : 'Breakfast included daily')}
+                          {p.note}
                         </p>
                       </div>
                       <button
@@ -668,9 +665,9 @@ export default function RoomDetailPage({ room: initialRoom }) {
                           className="overflow-hidden"
                         >
                           <div className="mt-2.5 rounded-xl bg-white/70 p-3 text-xs leading-relaxed text-forest/75">
-                            {p.readMore || (p.id === 'MAP'
-                              ? `Includes daily breakfast plus your choice of lunch or dinner at the pyramid restro (+NPR ${mapAdd}/person/night). Check-in from 2 PM, check-out by 10 AM.`
-                              : 'Includes daily breakfast for all guests in your booking. Lunch, dinner and bar orders can be added anytime at the pyramid restro. Check-in from 2 PM, check-out by 10 AM.')}
+                            {(p.id === 'MAP'
+                              ? `Includes one breakfast plate per guest every morning plus your choice of lunch or dinner at the pyramid restro (meal supplement ${formatNpr(mapAddFor(room, guests, mapAdd))} per night for ${guests} guests). Check-in from 2 PM, check-out by 10 AM.`
+                              : 'Includes one breakfast plate per guest every morning. Lunch, dinner and bar orders can be added anytime at the pyramid restro. Check-in from 2 PM, check-out by 10 AM.')}
                           </div>
                         </motion.div>
                       )}
@@ -781,7 +778,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
 
           {/* 7 · Rates */}
           <section aria-labelledby="rates">
-            <SectionTitle id="rates" sub={askOnly ? undefined : fill(cfg.ratesSubtitle || 'Rates are per night. The meal plan adds NPR {map_add} per person. Final price is confirmed when you book.', { map_add: mapAdd })}>{cfg.ratesTitle || 'Rates by group size'}</SectionTitle>
+            <SectionTitle id="rates" sub={askOnly ? undefined : fill(cfg.ratesSubtitle || 'Rates are per night. Compare BB and MAP totals for your guest count below. Final price is confirmed when you book.', { map_add: mapAdd })}>{cfg.ratesTitle || 'Rates by group size'}</SectionTitle>
             {askOnly ? (
               <p className="mt-5 max-w-2xl leading-relaxed text-forest/70">{cfg.ratesAskOnlyText || 'Bigger groups are booked directly. Send us your dates and group size on WhatsApp and the team will confirm the price.'}</p>
             ) : (
@@ -836,12 +833,14 @@ export default function RoomDetailPage({ room: initialRoom }) {
             )}
           </section>
 
+          <p className="rounded-xl bg-sun/10 p-5 text-sm leading-relaxed text-forest"><strong>Groups above 13:</strong> shared rooms with hall floor beds/mattresses. Breakfast is included every morning, one plate per guest. Ask the host to confirm the layout and price.</p>
+
           {/* 9 · Good to know */}
           <section aria-labelledby="good-to-know">
             <SectionTitle id="good-to-know">{cfg.goodToKnowTitle || 'Good to know'}</SectionTitle>
             <div className="mt-5 grid gap-px overflow-hidden rounded-2xl border border-forest/15 bg-forest/15 md:grid-cols-3">
               <div className="bg-white p-5"><h3 className="flex items-center gap-2 font-semibold text-forest"><ShieldCheck className="h-5 w-5 text-sun-text" aria-hidden="true" />{cfg.stayRulesHeading || 'Stay rules'}</h3><ul className="mt-2 space-y-1 text-sm leading-relaxed text-forest/70">{stayRules.map((rule) => <li key={rule}>{rule}</li>)}</ul></div>
-              <div className="bg-white p-5"><h3 className="flex items-center gap-2 font-semibold text-forest"><CalendarDays className="h-5 w-5 text-sun-text" aria-hidden="true" />{cfg.cancellationHeading || 'Cancellation'}</h3><p className="mt-2 text-sm leading-relaxed text-forest/70">{cancellationText}</p></div>
+              <div className="bg-white p-5"><h3 className="flex items-center gap-2 font-semibold text-forest"><Coffee className="h-5 w-5 text-sun-text" aria-hidden="true" />Breakfast included</h3><p className="mt-2 text-sm leading-relaxed text-forest/70">One breakfast plate per guest every morning. Attached bathroom with geyser hot water and free Wi-Fi.</p></div>
               <div className="bg-white p-5"><h3 className="flex items-center gap-2 font-semibold text-forest"><Sun className="h-5 w-5 text-sun-text" aria-hidden="true" />{cfg.whenToVisitHeading || 'When to visit'}</h3><p className="mt-2 text-sm leading-relaxed text-forest/70">{whenToVisitText}</p></div>
             </div>
           </section>

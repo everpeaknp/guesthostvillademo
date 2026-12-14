@@ -374,7 +374,7 @@ export default function BookingPanel({
         <p className="flex items-start gap-2.5 pt-2.5">
           <Heart className="mt-0.5 h-4 w-4 shrink-0 text-leaf" aria-hidden="true" />
           <span>
-            <strong className="font-semibold text-forest">{cfg.bookingTrust?.two?.strong || 'Confirmed directly by the villa team'}</strong> — {cfg.bookingTrust?.two?.text || 'No payment now. Free cancellation within 48 hours of booking.'}
+            <strong className="font-semibold text-forest">{cfg.bookingTrust?.two?.strong || 'Confirmed directly by the villa team'}</strong> — {'Breakfast included every morning, one plate per guest. Attached bathroom with geyser hot water and free Wi-Fi.'}
           </span>
         </p>
       </div>
