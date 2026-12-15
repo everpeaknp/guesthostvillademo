@@ -1,0 +1,13 @@
+{
+  "name": "guesthostvillademo",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "logs": {
+      "enabled": false
+    }
+  }
+}

@@ -68,3 +68,7 @@ Open that file in a browser → Print → Save as PDF → save as `public/ghost-
 
 ## Deploy to Cloudflare Pages
 Build command: `npm run build`   Build output directory: `out`   (Node 18.18+).
+
+For Cloudflare Workers Builds, use `npm run build` as the build command and
+`npx wrangler deploy` as the deploy command. `wrangler.jsonc` deploys the static
+`out/` directory; OpenNext is not needed for this static export.
