@@ -60,12 +60,12 @@ export default function DateRangePicker({ checkIn, checkOut, onChange, blocked =
   }
 
   return (
-    <div>
+    <div className="min-w-0">
       <div className={`grid gap-8 ${months > 1 ? 'sm:grid-cols-2' : ''}`}>
         {panels.map((panel, index) => {
           const label = new Date(panel.y, panel.m, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
           return (
-            <div key={`${panel.y}-${panel.m}`}>
+            <div key={`${panel.y}-${panel.m}`} className="min-w-0">
               <div className="mb-2 flex items-center justify-between">
                 {index === 0 ? (
                   <button type="button" onClick={() => shift(-1)} disabled={atCurrentMonth} aria-label="Previous month" className="grid h-8 w-8 place-items-center rounded-full text-forest transition hover:bg-forest/10 disabled:opacity-25 disabled:hover:bg-transparent"><Icon name="chevronL" className="h-4 w-4" /></button>
@@ -98,7 +98,7 @@ export default function DateRangePicker({ checkIn, checkOut, onChange, blocked =
                         onFocus={() => setHover(iso)}
                         aria-pressed={isStart || isEnd}
                         aria-label={`${parseISO(iso).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${taken ? ', not available' : ''}${isStart ? ', check-in' : ''}${isEnd ? ', check-out' : ''}`}
-                        className={`mx-auto grid h-8 w-8 place-items-center rounded-full text-xs transition ${
+                        className={`mx-auto grid h-10 w-full max-w-10 place-items-center rounded-full text-xs transition ${
                           edge ? 'bg-forest font-bold text-cream'
                             : disabled ? (taken ? 'text-forest/30 line-through' : 'text-forest/25')
                               : `font-semibold text-forest hover:bg-forest hover:text-cream ${iso === today ? 'ring-1 ring-forest/40' : ''}`

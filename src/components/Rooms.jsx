@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ArrowUpDown, Bath, BedDouble, ChevronDown, Coffee, Minus, Mountain, Plus, RotateCcw, Search, SlidersHorizontal, Users, Wifi, X } from 'lucide-react'
 import RangeSlider from './RangeSlider.jsx'
+import GuestTypeSelect, { GuestTypeFields } from './GuestTypeSelect.jsx'
+import { guestTotal, guestTypesFromQuery, resizeGuestTypes } from '../lib/guestTypes.js'
 import RoomCard from './RoomCard.jsx'
 import { Button, CustomSelect, Reveal } from './ui.jsx'
 import {
@@ -22,11 +24,11 @@ function cardTag(room) {
   return room.badge
 }
 
-function StayCard({ room, availableBuildings, mapAdd, guests, plan, checkIn, checkOut }) {
+function StayCard({ room, availableBuildings, mapAdd, guests, guestTypes, plan, checkIn, checkOut }) {
   const price = describePrice(room, guests, plan, mapAdd)
   const nights = nightsBetween(checkIn, checkOut)
   const quote = nights > 0 && !room.whatsappOnly ? stayQuote(room, guests ?? room.defaultGuests, plan, nights, mapAdd) : null
-  const href = `/rooms/${room.id}${stayQuery({ guests, plan, checkIn, checkOut })}`
+  const href = `/rooms/${room.id}${stayQuery({ guests, guestTypes, plan, checkIn, checkOut })}`
   const tag = cardTag(room)
   const roomAmenities = [
     { icon: Wifi, label: 'Wi-Fi' },
@@ -111,7 +113,7 @@ function Option({ name, checked, onChange, children, hint }) {
   )
 }
 
-function BookingBar({ availableBuildings, maxGuests, building, setBuilding, checkIn, setCheckIn, checkOut, setCheckOut, guests, setGuests }) {
+function BookingBar({ availableBuildings, maxGuests, building, setBuilding, checkIn, setCheckIn, checkOut, setCheckOut, guests, guestTypes, setGuestTypes }) {
   const [isCompact, setIsCompact] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const bookingBarRef = useRef(null)
@@ -193,16 +195,12 @@ function BookingBar({ availableBuildings, maxGuests, building, setBuilding, chec
                     <input aria-label="Check out" type="date" min={checkIn || todayISO()} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="mt-1 w-full min-w-0 bg-transparent text-xs font-semibold text-forest outline-none" />
                   </label>
                 </div>
-                <div className="flex items-center justify-between bg-white px-4 py-3">
-                  <span className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-forest/55">Guests</span>
-                  <div className="flex items-center gap-3 font-semibold text-forest">
-                    <button type="button" aria-label="Remove guest" onClick={() => setGuests((c) => (c == null || c <= 2 ? null : c - 1))} className="grid h-8 w-8 place-items-center rounded-full border border-forest/20">−</button>
-                    <span className="min-w-8 text-center text-sm">{guests == null ? 'Any' : guestCountLabel}</span>
-                    <button type="button" aria-label="Add guest" onClick={() => setGuests((c) => (c == null ? 2 : Math.min(maxGuests, c + 1)))} className="grid h-8 w-8 place-items-center rounded-full border border-forest/20">+</button>
+                <div className="rounded-b-2xl bg-white px-4 py-4">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-forest">Guest types</span>
+                    <button type="button" onClick={() => setGuestTypes(null)} className="min-h-11 text-xs font-semibold text-forest/65 underline underline-offset-4">Any guests</button>
                   </div>
-                </div>
-                <div className="rounded-b-2xl bg-white p-2.5">
-                  <button type="submit" className="min-h-11 w-full rounded-full bg-sun px-6 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-sun-dark">Find a stay</button>
+                  <GuestTypeFields value={guestTypes} onChange={setGuestTypes} maxGuests={maxGuests} />
                 </div>
               </form>
             </motion.div>
@@ -211,7 +209,7 @@ function BookingBar({ availableBuildings, maxGuests, building, setBuilding, chec
       </div>
 
       {/* Desktop horizontal bar */}
-      <form onSubmit={submit} className={`relative mx-auto hidden ${isCompact ? 'max-w-[1120px]' : 'max-w-[1440px]'} px-5 transition-all duration-300 sm:px-8 lg:px-12 lg:grid lg:grid-cols-[1.25fr_1fr_1fr_0.75fr_auto] lg:divide-x lg:divide-forest/10`} aria-label="Search G’Host stays">
+      <form onSubmit={submit} className={`relative mx-auto hidden ${isCompact ? 'max-w-[1120px]' : 'max-w-[1440px]'} px-5 transition-all duration-300 sm:px-8 lg:px-12 lg:grid lg:grid-cols-[1.25fr_1fr_1fr_0.75fr] lg:divide-x lg:divide-forest/10`} aria-label="Search G’Host stays">
         <div className={`pr-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
           <span className={`block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55 ${isCompact ? 'hidden' : ''}`}>Stay type</span>
           <CustomSelect
@@ -235,14 +233,7 @@ function BookingBar({ availableBuildings, maxGuests, building, setBuilding, chec
         </label>
         <div className={`px-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
           <span className={`block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55 ${isCompact ? 'hidden' : ''}`}>Guests</span>
-          <div className={`${isCompact ? '' : 'mt-1'} flex items-center justify-between font-semibold text-forest`}>
-            <button type="button" aria-label="Remove guest" onClick={() => setGuests((c) => (c == null || c <= 2 ? null : c - 1))} className="grid h-7 w-7 place-items-center rounded-full border border-forest/20 transition hover:bg-forest hover:text-cream">−</button>
-            <span>{guests == null ? 'Any' : guestCountLabel}</span>
-            <button type="button" aria-label="Add guest" onClick={() => setGuests((c) => (c == null ? 2 : Math.min(maxGuests, c + 1)))} className="grid h-7 w-7 place-items-center rounded-full border border-forest/20 transition hover:bg-forest hover:text-cream">+</button>
-          </div>
-        </div>
-        <div className="flex items-center py-2 pl-5">
-          <button type="submit" className={`w-full rounded-full bg-sun px-7 text-sm font-bold uppercase tracking-[0.12em] text-white transition hover:bg-sun-dark ${isCompact ? 'min-h-10' : 'min-h-12'}`}>Find a stay</button>
+          <GuestTypeSelect value={guestTypes} onChange={setGuestTypes} maxGuests={maxGuests} allowAny />
         </div>
       </form>
     </div>
@@ -271,7 +262,9 @@ export default function Rooms() {
   const currentSorts = filterBox.sortOptions?.length ? filterBox.sortOptions : sorts
   const currentViewOptions = filterBox.viewOptions?.length ? filterBox.viewOptions : viewOptions
   const [building, setBuilding] = useState('all')
-  const [guests, setGuests] = useState(null) // null = any group size
+  const [guestTypes, setGuestTypes] = useState(null) // null = any group size
+  const guests = guestTypes ? guestTotal(guestTypes) : null
+  const setGuests = (total) => setGuestTypes((previous) => total == null ? null : resizeGuestTypes(previous, total, 2, maxGuests))
   const [plan, setPlan] = useState('BB')
   const [view, setView] = useState('any')
   const [priceMin, setPriceMin] = useState(0)
@@ -285,8 +278,8 @@ export default function Rooms() {
   // Pick up what the guest entered in the homepage booking bar (?guests=&in=&out=)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    const g = Number(q.get('guests'))
-    if (g >= 1 && g <= maxGuests) setGuests(g)
+    const types = guestTypesFromQuery(q, 2, maxGuests)
+    if (types) setGuestTypes(types)
     const i = q.get('in'), o = q.get('out')
     if (i && i >= todayISO()) { setCheckIn(i); if (o && o > i) setCheckOut(o) }
   }, [])
@@ -336,7 +329,8 @@ export default function Rooms() {
         checkOut={checkOut}
         setCheckOut={setCheckOut}
         guests={guests}
-        setGuests={setGuests}
+        guestTypes={guestTypes}
+        setGuestTypes={setGuestTypes}
       />
       <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-8 lg:px-12">
         <Reveal className="flex flex-col gap-3 border-b border-forest/10 pb-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
@@ -502,7 +496,7 @@ export default function Rooms() {
                   >
                     <RoomCard
                       room={room}
-                      href={`/rooms/${room.id}${stayQuery({ guests, plan, checkIn, checkOut })}`}
+                      href={`/rooms/${room.id}${stayQuery({ guests, guestTypes, plan, checkIn, checkOut })}`}
                       showIcons
                       plan={plan}
                       badgeText={badgeText}

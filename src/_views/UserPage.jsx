@@ -25,7 +25,7 @@ import {
   X,
 } from 'lucide-react'
 import { rooms } from '../data/rooms.js'
-import { API_BASE_URL, backendMediaUrl, useBackendData } from '../lib/backend.jsx'
+import { backendMediaUrl, useBackendData } from '../lib/backend.jsx'
 import {
   cancelEsewaIntentPayment,
   checkEsewaIntentStatus,
@@ -349,7 +349,7 @@ function AuthSection({ onAuthenticated }) {
   const [mode, setMode] = useState('login') // 'login' | 'register'
   const [showPass, setShowPass] = useState(false)
   const [serverError, setServerError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
+  const submitting = false
 
   const loginForm = useForm({
     resolver: zodResolver(loginSchema),
@@ -370,76 +370,35 @@ function AuthSection({ onAuthenticated }) {
     },
   })
 
-  const handleLogin = async (values) => {
+  // Frontend demo sessions are stored only in this browser.
+  const handleLogin = (values) => {
     setServerError('')
-    setSubmitting(true)
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/auth/login/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      })
-      if (res.ok) {
-        const payload = await res.json()
-        onAuthenticated(payload)
-        return
-      }
-      const err = await res.json().catch(() => ({}))
-      if (values.email.toLowerCase() === 'demo@ghostvilla.com' && values.password === 'Guest@1234') {
-        onAuthenticated({ token: 'local-demo-token', ...DEFAULT_DEMO_STATE })
-        return
-      }
-      setServerError(err.detail || 'Invalid credentials. Try demo@ghostvilla.com / Guest@1234.')
-    } catch {
-      // Offline fallback so demo works even when Django isn't running
-      const fallbackName =
-        values.email.toLowerCase() === 'demo@ghostvilla.com'
-          ? 'George Gika'
-          : values.email.split('@')[0].replace(/[._-]/g, ' ')
-      onAuthenticated({
-        token: 'local-demo-token',
-        ...DEFAULT_DEMO_STATE,
-        profile: {
-          ...DEFAULT_DEMO_STATE.profile,
-          email: values.email,
-          fullName: fallbackName.replace(/\b\w/g, (c) => c.toUpperCase()),
-        },
-      })
-    } finally {
-      setSubmitting(false)
-    }
+    const fallbackName = values.email.toLowerCase() === 'demo@ghostvilla.com'
+      ? 'George Gika'
+      : values.email.split('@')[0].replace(/[._-]/g, ' ')
+    onAuthenticated({
+      ...DEFAULT_DEMO_STATE,
+      token: 'local-demo-token',
+      profile: {
+        ...DEFAULT_DEMO_STATE.profile,
+        email: values.email,
+        fullName: fallbackName.replace(/\b\w/g, (c) => c.toUpperCase()),
+      },
+    })
   }
 
-  const handleRegister = async (values) => {
+  const handleRegister = (values) => {
     setServerError('')
-    setSubmitting(true)
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/auth/register/`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      })
-      if (res.ok) {
-        const payload = await res.json()
-        onAuthenticated(payload)
-        return
-      }
-      const err = await res.json().catch(() => ({}))
-      setServerError(err.detail || 'Could not create account. Please check your details.')
-    } catch {
-      onAuthenticated({
-        token: 'local-demo-token',
-        ...DEFAULT_DEMO_STATE,
-        profile: {
-          ...DEFAULT_DEMO_STATE.profile,
-          fullName: values.fullName,
-          email: values.email,
-          phone: values.phone,
-        },
-      })
-    } finally {
-      setSubmitting(false)
-    }
+    onAuthenticated({
+      ...DEFAULT_DEMO_STATE,
+      token: 'local-demo-token',
+      profile: {
+        ...DEFAULT_DEMO_STATE.profile,
+        fullName: values.fullName,
+        email: values.email,
+        phone: values.phone,
+      },
+    })
   }
 
   const inputClass =
@@ -805,25 +764,7 @@ export default function UserPage() {
   )
 
   const handleProfileSubmit = async (values) => {
-    try {
-      const headers = { 'Content-Type': 'application/json' }
-      if (session?.token && session.token !== 'demo-token' && session.token !== 'local-demo-token') {
-        headers.Authorization = `Token ${session.token}`
-      }
-      const res = await fetch(`${API_BASE_URL}/api/v1/user/profile/`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify(values),
-      })
-      if (res.ok) {
-        const data = await res.json()
-        saveSession({ ...session, ...data })
-        notify('Profile updated and saved to backend.')
-        return
-      }
-    } catch {
-      // fall back to local update
-    }
+
     saveSession({
       ...session,
       profile: {
@@ -835,26 +776,7 @@ export default function UserPage() {
   }
 
   const handleAddressSubmit = async (values) => {
-    try {
-      const headers = { 'Content-Type': 'application/json' }
-      if (session?.token && session.token !== 'demo-token' && session.token !== 'local-demo-token') {
-        headers.Authorization = `Token ${session.token}`
-      }
-      const res = await fetch(`${API_BASE_URL}/api/v1/user/addresses/`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(values),
-      })
-      if (res.ok) {
-        const data = await res.json()
-        saveSession({ ...session, ...data })
-        addressForm.reset()
-        notify('New address saved to backend.')
-        return
-      }
-    } catch {
-      // fall back to local update
-    }
+
 
     const nextAddresses = values.isDefault
       ? addresses.map((a) => ({ ...a, isDefault: false }))
@@ -870,24 +792,7 @@ export default function UserPage() {
   }
 
   const handleDeleteAddress = async (id) => {
-    try {
-      const headers = {}
-      if (session?.token && session.token !== 'demo-token' && session.token !== 'local-demo-token') {
-        headers.Authorization = `Token ${session.token}`
-      }
-      const res = await fetch(`${API_BASE_URL}/api/v1/user/addresses/${id}/`, {
-        method: 'DELETE',
-        headers,
-      })
-      if (res.ok) {
-        const data = await res.json()
-        saveSession({ ...session, ...data })
-        notify('Address removed from backend.')
-        return
-      }
-    } catch {
-      // fall back
-    }
+
     saveSession({
       ...session,
       addresses: addresses.filter((a) => a.id !== id),
@@ -913,43 +818,12 @@ export default function UserPage() {
     notify(exists ? 'Removed from wishlist.' : 'Added to wishlist.')
   }
 
-  const handlePasswordSubmit = async (values) => {
-    if (session?.token && session.token !== 'demo-token' && session.token !== 'local-demo-token') {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/v1/user/password/`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Token ${session.token}`,
-          },
-          body: JSON.stringify(values),
-        })
-        const data = await res.json().catch(() => ({}))
-        if (!res.ok) {
-          passwordForm.setError('currentPassword', {
-            message: data.detail || 'Could not update password.',
-          })
-          return
-        }
-        saveSession({ ...session, token: data.token || session.token })
-        passwordForm.reset()
-        notify('Password updated successfully.')
-        return
-      } catch {
-        // fall back
-      }
-    }
+  const handlePasswordSubmit = () => {
     passwordForm.reset()
-    notify('Password updated successfully.')
+    notify('Password changes are unavailable in this demo.')
   }
 
   const confirmLogout = async () => {
-    if (session?.token && session.token !== 'demo-token' && session.token !== 'local-demo-token') {
-      fetch(`${API_BASE_URL}/api/v1/auth/logout/`, {
-        method: 'POST',
-        headers: { Authorization: `Token ${session.token}` },
-      }).catch(() => {})
-    }
     setLogoutModalOpen(false)
     saveSession(null)
     notify('You have been logged out.')
@@ -971,7 +845,7 @@ export default function UserPage() {
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
-            className="fixed right-5 top-24 z-50 inline-flex items-center gap-2.5 rounded-full bg-neutral-900 px-5 py-3 text-xs font-semibold text-white shadow-xl"
+            className="fixed inset-x-4 top-24 z-50 inline-flex items-center gap-2.5 rounded-2xl bg-neutral-900 px-5 py-3 text-xs font-semibold text-white shadow-xl sm:left-auto sm:right-5 sm:max-w-sm sm:rounded-full"
           >
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
             <span>{toast}</span>
@@ -1676,7 +1550,8 @@ export default function UserPage() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg overflow-hidden rounded-3xl bg-white p-6 shadow-2xl sm:p-7"
+              data-lenis-prevent
+              className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl bg-white p-4 shadow-2xl sm:p-7"
             >
               <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
                 <div>

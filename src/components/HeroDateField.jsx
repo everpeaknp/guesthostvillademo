@@ -20,11 +20,14 @@ export default function HeroDateField({ mode, active, setActive, checkIn, checkO
       const box = trigger.current.getBoundingClientRect()
       const width = Math.min(360, window.innerWidth - 32)
       const below = box.bottom + 10
+      const top = window.innerWidth < 640
+        ? Math.max(16, Math.min(below, window.innerHeight - 556))
+        : below
       setPosition({
         left: Math.max(16,Math.min(box.left,window.innerWidth-width-16)),
-        top: below,
+        top,
         width,
-        maxHeight: Math.max(0,window.innerHeight-below-16),
+        maxHeight: Math.max(0,window.innerHeight-top-16),
       })
     }
     const outside = (event) => {

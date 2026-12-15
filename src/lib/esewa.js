@@ -1,6 +1,5 @@
 'use client'
 
-import { API_BASE_URL } from './backend.jsx'
 import { STORAGE_KEY } from './wishlist.js'
 
 /**
@@ -379,7 +378,7 @@ export async function bookEsewaIntentPayment({
     transaction_uuid,
     signed_field_names,
     signature,
-    callback_url: callback_url || `${API_BASE_URL}/api/v1/esewa/callback/`,
+    callback_url: callback_url || `${origin}/esewa/callback`,
     redirect_url: redirect_url || currentPath,
     properties: {
       customer_id,
@@ -387,7 +386,7 @@ export async function bookEsewaIntentPayment({
     },
   }
 
-  // First try backend proxy or direct eSewa RC endpoint
+  // Try the direct eSewa RC endpoint
   let responsePayload = null
   let isSimulated = false
 

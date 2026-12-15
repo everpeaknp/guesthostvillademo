@@ -14,6 +14,7 @@ import RoomCard from '../components/RoomCard.jsx'
 import { Button, Reveal } from '../components/ui.jsx'
 import CtaBanner from '../components/CtaBanner.jsx'
 import BookingPanel from '../components/BookingPanel.jsx'
+import { guestTotal, guestTypesFromQuery, guestTypesSummary, normalizeGuestTypes } from '../lib/guestTypes.js'
 import EsewaPaymentModal from '../components/EsewaPaymentModal.jsx'
 import PaddlePaymentModal from '../components/PaddlePaymentModal.jsx'
 import {
@@ -216,7 +217,8 @@ export default function RoomDetailPage({ room: initialRoom }) {
     stay.building === 'both'
       ? 'Both buildings'
       : (backend?.stays?.buildings?.find((item) => item.id === stay.building)?.name ?? buildingLabel(stay))
-  const [guests, setGuests] = useState(room.defaultGuests)
+  const [guestTypes, setGuestTypes] = useState(() => normalizeGuestTypes({ adults: room.defaultGuests }, room.minGuests, room.maxGuests))
+  const guests = guestTotal(guestTypes)
   const [plan, setPlan] = useState('BB')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
@@ -239,8 +241,8 @@ export default function RoomDetailPage({ room: initialRoom }) {
   // Pick up what the guest chose on the rooms list (?guests=&plan=&in=&out=)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    const g = Number(q.get('guests'))
-    if (g >= room.minGuests && g <= room.maxGuests) setGuests(g)
+    const types = guestTypesFromQuery(q, room.minGuests, room.maxGuests)
+    if (types) setGuestTypes(types)
     if (q.get('plan') === 'MAP') setPlan('MAP')
     const i = q.get('in'), o = q.get('out')
     if (parseISO(i) && parseISO(o) && i >= todayISO() && o > i && !rangeBlocked(blocked, i, o)) setDates(i, o)
@@ -263,9 +265,9 @@ export default function RoomDetailPage({ room: initialRoom }) {
   // Keep the address bar shareable
   useEffect(() => {
     if (!ready) return
-    const query = stayQuery({ guests: guests !== room.defaultGuests ? guests : null, plan, checkIn, checkOut })
+    const query = stayQuery({ guests, guestTypes, plan, checkIn, checkOut })
     window.history.replaceState(null, '', `${window.location.pathname}${query}`)
-  }, [ready, guests, plan, checkIn, checkOut, room])
+  }, [ready, guests, guestTypes, plan, checkIn, checkOut, room])
 
   // The mobile booking bar only shows while the full booking panel is off screen
   useEffect(() => {
@@ -384,6 +386,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
       notes: enquiry.message.trim(),
     })
     const lines = [`Hello G'Host Villa! I have a question about ${room.name}.`]
+    lines.push(`Guests: ${guestTypesSummary(guestTypes)}.`)
     if (enquiry.message.trim()) lines.push(enquiry.message.trim())
     if (enquiry.name.trim()) lines.push(`Name: ${enquiry.name.trim()}`)
     if (enquiry.phone.trim()) lines.push(`Phone: ${enquiry.phone.trim()}`)
@@ -533,7 +536,8 @@ export default function RoomDetailPage({ room: initialRoom }) {
               <BookingPanel
                 room={room}
                 guests={guests}
-                setGuests={setGuests}
+                guestTypes={guestTypes}
+                setGuestTypes={setGuestTypes}
                 plan={plan}
                 setPlan={setPlan}
                 checkIn={checkIn}

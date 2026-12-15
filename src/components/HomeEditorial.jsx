@@ -367,7 +367,7 @@ export default function HomeEditorial() {
                   <img src={backendMediaUrl(moment.image)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   <span className="absolute inset-0 bg-gradient-to-t from-forest-dark/95 via-forest-dark/50 to-forest-dark/30" aria-hidden="true" />
                   <p className="relative text-[0.65rem] font-bold uppercase tracking-[0.16em] text-white/90">{moment.tag}</p>
-                  <div className="relative mt-8">
+                  <div className="relative mt-8 translate-y-2 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transform-none motion-reduce:transition-none">
                     <h3 className="font-display text-xl font-semibold sm:text-2xl">{moment.title}</h3>
                     <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-sun decoration-2 underline-offset-4">Explore <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
                   </div>

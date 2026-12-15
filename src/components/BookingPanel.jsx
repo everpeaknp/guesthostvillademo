@@ -2,8 +2,9 @@
 
 import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarDays, ChevronDown, CreditCard, Heart, Minus, Plus, Star, Wallet } from 'lucide-react'
+import { CalendarDays, ChevronDown, CreditCard, Heart, Star, Wallet } from 'lucide-react'
 import DateRangePicker from './DateRangePicker.jsx'
+import GuestTypeSelect from './GuestTypeSelect.jsx'
 import EsewaPaymentModal from './EsewaPaymentModal.jsx'
 import PaddlePaymentModal from './PaddlePaymentModal.jsx'
 import { plans, describePrice, formatNpr, stayMessage, MAP_ADD, rooms } from '../data/rooms.js'
@@ -14,26 +15,11 @@ import { backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
 const nightsText = (n) => `${n} ${n === 1 ? 'night' : 'nights'}`
 const range = (min, max) => `${formatNpr(min)} – ${max.toLocaleString('en-US')}`
 
-function Stepper({ value, min, max, onChange, label }) {
-  const btn =
-    'grid h-8 w-8 place-items-center rounded-full border border-forest/20 text-forest transition hover:border-forest hover:bg-forest hover:text-cream disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-forest'
-  return (
-    <div className="flex items-center gap-2.5">
-      <button type="button" aria-label={`Remove ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className={btn}>
-        <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-      <span className="w-5 text-center text-sm font-bold text-forest" aria-live="polite">{value}</span>
-      <button type="button" aria-label={`Add ${label}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={btn}>
-        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
-    </div>
-  )
-}
-
 export default function BookingPanel({
   room,
   guests,
-  setGuests,
+  guestTypes,
+  setGuestTypes,
   plan,
   setPlan,
   checkIn,
@@ -186,14 +172,8 @@ export default function BookingPanel({
 
       {/* Grouped rounded input box: Guests + Select date (hovering the date row opens the calendar popover) */}
       <div className="relative mt-3 rounded-xl border border-forest/20 bg-white">
-        <div className="flex items-center justify-between gap-3 border-b border-forest/15 px-3.5 py-2.5">
-          <div className="min-w-0">
-            <p className="text-sm font-bold text-forest">Guests</p>
-            <p className="mt-0.5 truncate text-xs text-forest/55">
-              {room.minGuests === room.maxGuests ? `${room.maxGuests} pax` : `${room.minGuests}–${room.maxGuests} pax`}
-            </p>
-          </div>
-          <Stepper value={guests} min={room.minGuests} max={room.maxGuests} onChange={setGuests} label="guest" />
+        <div className="border-b border-forest/15 px-3.5 py-2.5">
+          <GuestTypeSelect value={guestTypes} onChange={setGuestTypes} minGuests={room.minGuests} maxGuests={room.maxGuests} />
         </div>
 
         <div

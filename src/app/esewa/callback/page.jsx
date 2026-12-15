@@ -97,10 +97,10 @@ export default function EsewaCallbackPage() {
       <div className="wrap max-w-xl">
         <div className="overflow-hidden rounded-3xl border border-forest/15 bg-white p-6 shadow-soft sm:p-8">
           <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#60BB46] text-white">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#60BB46] text-white">
               <Wallet className="h-6 w-6" />
             </span>
-            <div>
+            <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-[#2d6a1e]">
                 eSewa Intent Callback
               </p>
@@ -126,7 +126,7 @@ export default function EsewaCallbackPage() {
                 {state.verified ? (
                   <>
                     <ShieldCheck className="h-5 w-5 shrink-0 text-[#60BB46]" />
-                    <span>
+                    <span className="min-w-0 break-words">
                       HMAC-SHA256 signature verified for ({state.payload.signed_field_names})
                     </span>
                   </>
@@ -138,24 +138,24 @@ export default function EsewaCallbackPage() {
                 )}
               </div>
 
-              <dl className="divide-y divide-forest/10 rounded-2xl border border-forest/15 bg-cream/20 p-4 text-xs">
-                <div className="flex justify-between py-2">
+              <dl className="divide-y divide-forest/10 rounded-2xl border border-forest/15 bg-cream/20 p-4 text-xs [&_dd]:min-w-0 [&_dd]:break-words sm:[&_dd]:text-right">
+                <div className="grid gap-1 py-2 sm:grid-cols-2 sm:gap-4">
                   <dt className="text-forest/60">Product Code</dt>
                   <dd className="font-mono font-bold text-forest">{state.payload.product_code}</dd>
                 </div>
-                <div className="flex justify-between py-2">
+                <div className="grid gap-1 py-2 sm:grid-cols-2 sm:gap-4">
                   <dt className="text-forest/60">Amount</dt>
                   <dd className="font-bold text-forest">NPR {state.payload.amount}</dd>
                 </div>
-                <div className="flex justify-between py-2">
+                <div className="grid gap-1 py-2 sm:grid-cols-2 sm:gap-4">
                   <dt className="text-forest/60">Reference Code</dt>
                   <dd className="font-mono font-bold text-forest">{state.payload.reference_code}</dd>
                 </div>
-                <div className="flex justify-between py-2">
+                <div className="grid gap-1 py-2 sm:grid-cols-2 sm:gap-4">
                   <dt className="text-forest/60">Correlation ID</dt>
                   <dd className="font-mono text-forest">{state.payload.correlation_id}</dd>
                 </div>
-                <div className="flex justify-between py-2">
+                <div className="grid gap-1 py-2 sm:grid-cols-2 sm:gap-4">
                   <dt className="text-forest/60">Status</dt>
                   <dd className="inline-flex items-center gap-1 font-bold text-[#2d6a1e]">
                     <CheckCircle2 className="h-3.5 w-3.5 text-[#60BB46]" />

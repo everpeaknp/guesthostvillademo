@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import Icon from './Icons.jsx'
@@ -14,41 +14,63 @@ export function CustomSelect({
   options,
   ariaLabel,
   prefixIcon,
+  id,
+  className = '',
   triggerClassName = '',
   menuAlign = 'left',
 }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
   const listRef = useRef(null)
+  const triggerRef = useRef(null)
+  const listId = useId()
   const selected = options.find((opt) => opt.value === value) || options[0]
 
   useListWheel(listRef, open)
 
   useEffect(() => {
     if (!open) return undefined
+    const frame = requestAnimationFrame(() => {
+      const selectedOption = listRef.current?.querySelector('[aria-selected="true"] button')
+      ;(selectedOption || listRef.current?.querySelector('button'))?.focus({ preventScroll: true })
+      selectedOption?.scrollIntoView({ block: 'nearest' })
+    })
     const onPointerDown = (e) => {
       if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false)
     }
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        setOpen(false)
+        triggerRef.current?.focus({ preventScroll: true })
+      }
     }
-    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('pointerdown', onPointerDown)
     document.addEventListener('keydown', onKeyDown)
     return () => {
-      document.removeEventListener('mousedown', onPointerDown)
+      cancelAnimationFrame(frame)
+      document.removeEventListener('pointerdown', onPointerDown)
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
 
   return (
-    <div ref={rootRef} className="relative">
+    <div ref={rootRef} className={`relative min-w-0 ${className}`}>
       <button
+        ref={triggerRef}
+        id={id}
         type="button"
         aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        onKeyDown={(event) => {
+          if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
+            event.preventDefault()
+            setOpen(true)
+          }
+        }}
         onClick={() => setOpen((o) => !o)}
-        className={`flex w-full items-center justify-between gap-2 text-left outline-none transition ${triggerClassName}`}
+        className={`flex w-full items-center justify-between gap-2 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-sun-text ${triggerClassName}`}
       >
         <span className="flex min-w-0 items-center gap-2">
           {prefixIcon}
@@ -64,15 +86,32 @@ export function CustomSelect({
         {open && (
           <motion.ul
             ref={listRef}
+            id={listId}
             role="listbox"
             data-lenis-prevent
             aria-label={ariaLabel}
+            onBlur={(event) => {
+              if (!rootRef.current?.contains(event.relatedTarget)) setOpen(false)
+            }}
+            onKeyDown={(event) => {
+              const buttons = [...listRef.current.querySelectorAll('button')]
+              const index = buttons.indexOf(document.activeElement)
+              let next
+              if (event.key === 'ArrowDown') next = (index + 1) % buttons.length
+              if (event.key === 'ArrowUp') next = (index - 1 + buttons.length) % buttons.length
+              if (event.key === 'Home') next = 0
+              if (event.key === 'End') next = buttons.length - 1
+              if (next != null) {
+                event.preventDefault()
+                buttons[next]?.focus()
+              }
+            }}
             initial={{ opacity: 0, y: 6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className={`absolute top-full z-50 mt-2 max-h-72 min-w-[13rem] overflow-y-auto overscroll-contain rounded-2xl border border-forest/15 bg-white p-1.5 shadow-[0_18px_45px_rgba(31,61,43,0.16)] ${
-              menuAlign === 'right' ? 'right-0' : 'left-0 w-full'
+            className={`absolute top-full z-50 mt-2 max-h-72 min-w-0 overflow-y-auto overscroll-contain rounded-2xl border border-forest/15 bg-white p-1.5 shadow-[0_18px_45px_rgba(31,61,43,0.16)] ${
+              menuAlign === 'right' ? 'right-0 w-max min-w-full max-w-[calc(100vw-2rem)]' : 'left-0 w-full'
             }`}
           >
             {options.map((opt) => {
@@ -84,14 +123,15 @@ export function CustomSelect({
                     onClick={() => {
                       onChange(opt.value)
                       setOpen(false)
+                      triggerRef.current?.focus({ preventScroll: true })
                     }}
-                    className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition sm:text-sm ${
+                    className={`flex min-h-11 w-full items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition sm:text-sm ${
                       isSelected
                         ? 'bg-sun/25 text-forest-dark'
                         : 'text-forest/80 hover:bg-forest/5 hover:text-forest'
                     }`}
                   >
-                    <span className="truncate">{opt.label}</span>
+                    <span className="min-w-0 whitespace-normal break-words">{opt.label}</span>
                     {isSelected && (
                       <Icon name="check" className="h-4 w-4 shrink-0 text-forest" strokeWidth={2.4} />
                     )}

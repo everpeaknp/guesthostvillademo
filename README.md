@@ -8,28 +8,25 @@ npm run dev       # local preview at http://localhost:3000
 npm run build     # production build → out/
 ```
 
-## Django CMS connection
+Development uses `.next-dev/`; production builds use `.next/` and export to `out/`. This lets you run a build while the development server is open without breaking refresh or hot reload. Use `npm run dev` while editing; `npm start` serves the last exported build.
 
-The site loads content from the Django backend at `/api/v1/bootstrap/` when it starts. For local development, start the backend on port `8000` and run the frontend with `npm run dev`; the frontend defaults to `http://127.0.0.1:8000`. If the API is unavailable, the existing `src/data/` content remains as a content fallback; images and videos still require the backend.
+## Frontend only
 
-For a deployed static build, set `NEXT_PUBLIC_API_BASE_URL` to the public Django backend URL **before** building because Next.js embeds this value into the exported files. The Django server must allow cross-origin requests from the frontend domain.
+The site uses bundled content from `src/data/` and makes no Django API requests. No backend server or `NEXT_PUBLIC_API_BASE_URL` setting is needed.
 
-All image and video URLs are served by Django from its media store. Keep those files in the backend `media/` directory and run `python manage.py import_media` after adding or replacing assets so they are available through `/images/`, `/videos/`, and `/media/`. The same `NEXT_PUBLIC_API_BASE_URL` setting controls both API and media requests.
+Images are served from `public/images/` and videos from `public/videos/`, using paths on the frontend origin. These assets are included in the static export.
 
-```powershell
-$env:NEXT_PUBLIC_API_BASE_URL = 'https://your-backend.example.com'
-npm run build
-```
+Wishlist, profile, address, and demo payment state stay in browser localStorage. Login and registration create local demo sessions; password changes are unavailable. Booking inquiries continue through WhatsApp. The existing eSewa sandbox integration calls eSewa directly.
 
 ## Pages
 `/` Home · `/rooms` · `/menu` · `/faq` · `/jobs`. Each lives in `src/app/<route>/page.jsx` and renders a view from `src/_views/`.
 The navbar links are set in `src/data/site.js` (`navLinks`).
 
-## Existing frontend fallback data
+## Frontend content
 
-When the backend API is reachable, Django CMS is the content source. The existing frontend data files are preserved as content fallbacks; media assets are served by Django.
+Edit these bundled files to update the site content.
 
-| Fallback content | File |
+| Content | File |
 |------------------------------------|----------------------------------------|
 | Contact details, navigation, stats | `src/data/site.js` |
 | Menu and prices | `src/data/menu.js` |

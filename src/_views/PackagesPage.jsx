@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Check, Users } from 'lucide-react'
-import { PageHeader } from '../components/ui.jsx'
+import { CustomSelect, PageHeader } from '../components/ui.jsx'
 import DateRangePicker from '../components/DateRangePicker.jsx'
 import { rooms, plans, MAX_GUESTS, MAP_ADD, formatNpr, priceFor } from '../data/rooms.js'
 import { site, waLink } from '../data/site.js'
@@ -13,7 +13,7 @@ import { guestAllocation, roomsAvailable } from '../lib/packageBooking.js'
 import { normalizeRoomDetails, roomInclusions } from '../lib/roomDetails.js'
 
 const coupleIds = ['mountain-view-room', 'city-view-room', 'suite']
-const field = 'mt-2 min-h-12 w-full rounded-xl border border-forest/20 bg-white px-3 text-base text-forest'
+const field = 'min-h-12 rounded-xl border border-forest/20 bg-white px-3.5 py-3 text-base font-medium text-forest hover:border-sage hover:bg-forest/[0.02]'
 
 export default function PackagesPage({ initialPlan = 'BB' }) {
   const backend = useBackendData()
@@ -87,30 +87,32 @@ export default function PackagesPage({ initialPlan = 'BB' }) {
           </div>
 
           <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
-            <div>
+            <div className="min-w-0">
               <h2 className="font-display type-sub font-semibold">Guests and room allocation</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <label className="text-sm font-semibold">Guests
-                  <select value={guests} onChange={(event) => setGuests(Number(event.target.value))} className={field}>
-                    {Array.from({ length: MAX_GUESTS - 1 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n} guests</option>)}
-                  </select>
-                </label>
-                <label className="text-sm font-semibold">Room / space option
-                  <select value={space} onChange={(event) => setSpace(event.target.value)} className={field}>
-                    <option value="couple">Couple rooms (2 guests per room)</option>
-                    <option value="group-section">Group rooms</option>
-                    <option value="villa-top-floor">Villa top (private 2BHK floor)</option>
-                    <option value="whole-villa">Whole villa / shared rooms</option>
-                  </select>
-                </label>
+                <div className="min-w-0">
+                  <label htmlFor="package-guests" className="text-sm font-semibold">Guests</label>
+                  <CustomSelect id="package-guests" ariaLabel="Package guests" className="package-select mt-2" value={guests} onChange={setGuests} triggerClassName={field}
+                    options={Array.from({ length: MAX_GUESTS - 1 }, (_, i) => ({ value: i + 2, label: `${i + 2} guests` }))} />
+                </div>
+                <div className="min-w-0">
+                  <label htmlFor="package-space" className="text-sm font-semibold">Room / space option</label>
+                  <CustomSelect id="package-space" ariaLabel="Room / space option" className="package-select mt-2" value={space} onChange={setSpace} triggerClassName={field}
+                    options={[
+                      { value: 'couple', label: 'Couple rooms (2 guests per room)' },
+                      { value: 'group-section', label: 'Group rooms' },
+                      { value: 'villa-top-floor', label: 'Villa top (private 2BHK floor)' },
+                      { value: 'whole-villa', label: 'Whole villa / shared rooms' },
+                    ]} />
+                </div>
               </div>
               {space === 'couple' && !allocation.hallSharing && (
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <label className="text-sm font-semibold">Preferred room category
-                    <select value={preferred} onChange={(event) => setPreferred(event.target.value)} className={field}>
-                      {coupleIds.map((id) => { const room = allRooms.find((item) => item.id === id); return room ? <option key={id} value={id}>{room.name}</option> : null })}
-                    </select>
-                  </label>
+                  <div className="min-w-0">
+                    <label htmlFor="package-preferred" className="text-sm font-semibold">Preferred room category</label>
+                    <CustomSelect id="package-preferred" ariaLabel="Preferred room category" className="package-select mt-2" value={preferred} onChange={setPreferred} triggerClassName={field}
+                      options={coupleIds.flatMap((id) => { const room = allRooms.find((item) => item.id === id); return room ? [{ value: id, label: room.name }] : [] })} />
+                  </div>
                   {guests % 2 === 1 && (
                     <fieldset>
                       <legend className="text-sm font-semibold">Room arrangement</legend>
@@ -150,7 +152,7 @@ export default function PackagesPage({ initialPlan = 'BB' }) {
               <ul className="mt-6 space-y-2 text-sm">{roomInclusions.map((item) => <li key={item} className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-leaf" aria-hidden="true" />{item}</li>)}</ul>
             </div>
 
-            <aside className="rounded-2xl border border-forest/15 p-5 lg:sticky lg:top-24">
+            <aside className="min-w-0 rounded-2xl border border-forest/15 p-4 sm:p-5 lg:sticky lg:top-24">
               <h2 className="font-display text-xl font-semibold">Check your dates</h2>
               <p className="mb-5 mt-2 text-sm text-forest/65">Choose check-in, then check-out.</p>
               <DateRangePicker checkIn={checkIn} checkOut={checkOut} blocked={blocked} onChange={(start, end) => { setCheckIn(start); setCheckOut(end) }} />

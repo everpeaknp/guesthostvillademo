@@ -1,7 +1,5 @@
 'use client'
 
-import { API_BASE_URL } from './backend.jsx'
-
 export const STORAGE_KEY = 'ghost_villa_user_portal_v1'
 export const WISHLIST_EVENT = 'ghost-villa-wishlist-change'
 
@@ -10,24 +8,6 @@ export const DEFAULT_WISHLIST_SLUGS = [
   'villa-top-floor',
   'whole-villa',
 ]
-
-function getAuthHeaders() {
-  if (typeof window === 'undefined') return { 'Content-Type': 'application/json' }
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    const parsed = raw ? JSON.parse(raw) : null
-    const token = parsed?.token
-    if (token && token !== 'demo-token' && token !== 'local-demo-token' && !parsed?.loggedOut) {
-      return {
-        'Content-Type': 'application/json',
-        Authorization: `Token ${token}`,
-      }
-    }
-  } catch {
-    // ignore
-  }
-  return { 'Content-Type': 'application/json' }
-}
 
 /**
  * Read the current wishlist slugs from localStorage.
@@ -126,95 +106,17 @@ export function setWishlistSlugs(nextSlugs, toggledSlug = null, isSaved = null) 
   }
 }
 
-/**
- * Fetch the latest wishlist (and user dashboard) from the Django backend
- * and update localStorage so all pages stay in sync with the database.
- */
+/** Read the wishlist stored in this browser. Kept async for existing callers. */
 export async function fetchWishlistFromBackend() {
-  if (typeof window === 'undefined') return getWishlistSlugs()
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/v1/user/dashboard/`, {
-      headers: getAuthHeaders(),
-    })
-    if (res.ok) {
-      const data = await res.json()
-      const slugs = Array.isArray(data?.profile?.wishlistSlugs)
-        ? data.profile.wishlistSlugs
-        : getWishlistSlugs()
-
-      const raw = localStorage.getItem(STORAGE_KEY)
-      const parsed = raw ? JSON.parse(raw) : {}
-      if (!parsed?.loggedOut) {
-        localStorage.setItem(
-          STORAGE_KEY,
-          JSON.stringify({
-            ...parsed,
-            ...data,
-            token: data.token || parsed.token || 'demo-token',
-          }),
-        )
-      }
-      setWishlistSlugs(slugs)
-      return slugs
-    }
-  } catch {
-    // Backend offline; use local state
-  }
   return getWishlistSlugs()
 }
 
-/**
- * Toggle a single room/stay slug in the user's wishlist and persist it
- * immediately to the Django backend (`/api/v1/user/wishlist/`).
- */
+/** Toggle a stay and persist it locally. */
 export async function toggleStayWishlist(slug) {
   if (!slug || typeof window === 'undefined') return false
   const current = getWishlistSlugs()
-  const currentlySaved = current.includes(slug)
-  const nextSaved = !currentlySaved
-  const nextSlugs = nextSaved
-    ? [...current, slug]
-    : current.filter((item) => item !== slug)
-
-  // Optimistic local update
+  const nextSaved = !current.includes(slug)
+  const nextSlugs = nextSaved ? [...current, slug] : current.filter((item) => item !== slug)
   setWishlistSlugs(nextSlugs, slug, nextSaved)
-
-  // Always sync with Django backend (works for both logged-in user and default demo user)
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/v1/user/wishlist/`, {
-      method: 'POST',
-      headers: getAuthHeaders(),
-      body: JSON.stringify({
-        slug,
-        action: nextSaved ? 'add' : 'remove',
-      }),
-    })
-    if (res.ok) {
-      const data = await res.json()
-      if (Array.isArray(data?.profile?.wishlistSlugs)) {
-        const raw = localStorage.getItem(STORAGE_KEY)
-        const parsed = raw ? JSON.parse(raw) : {}
-        if (!parsed?.loggedOut) {
-          localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify({
-              ...parsed,
-              ...data,
-              token: data.token || parsed.token || 'demo-token',
-            }),
-          )
-        }
-        setWishlistSlugs(
-          data.profile.wishlistSlugs,
-          slug,
-          data.profile.wishlistSlugs.includes(slug),
-        )
-        return data.profile.wishlistSlugs.includes(slug)
-      }
-    }
-  } catch {
-    // Offline fallback already saved locally
-  }
-
   return nextSaved
 }

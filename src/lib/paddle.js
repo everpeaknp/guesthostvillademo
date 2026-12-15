@@ -1,6 +1,5 @@
 'use client'
 
-import { API_BASE_URL } from './backend.jsx'
 import { STORAGE_KEY } from './wishlist.js'
 
 /**
@@ -103,18 +102,6 @@ export async function unmarshalPaddleWebhook(
  * (matches `paddle.products.list()` -> `await productCollection.next()`).
  */
 export async function listPaddleRoomProducts(room, plan = 'BB', nprAmount = 3500) {
-  try {
-    const res = await fetch(`${API_BASE_URL}/api/v1/paddle/products/`)
-    if (res.ok) {
-      const data = await res.json()
-      if (Array.isArray(data?.products) && data.products.length > 0) {
-        return data.products
-      }
-    }
-  } catch {
-    // Offline / static export mode: return SDK-structured Product[] collection
-  }
-
   const usdCents = nprToUsdCents(nprAmount)
   const slug = room?.id || room?.slug || 'mountain-view-room'
 
@@ -228,20 +215,6 @@ export async function completePaddleRoomTransaction({
     PADDLE_WEBHOOK_SECRET,
     signature,
   )
-
-  // Also POST to backend `/webhooks` if running
-  try {
-    await fetch(`${API_BASE_URL}/webhooks`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'paddle-signature': signature,
-      },
-      body: rawRequestBody,
-    })
-  } catch {
-    // Offline fallback already verified locally
-  }
 
   // Persist transaction in localStorage
   savePaddleTransactionRecord({

@@ -1,6 +1,7 @@
 // Small date + quote helpers for the booking calendar. All dates are local 'YYYY-MM-DD' strings.
 import { blockedNights } from '../data/availability.js'
 import { rooms, mapAddFor, priceFor, MAP_ADD } from '../data/rooms.js'
+import { GUEST_TYPES, guestTotal } from './guestTypes.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 export const toISO = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -87,9 +88,13 @@ export function stayQuote(room, guests, plan, nights, mapAdd = MAP_ADD) {
 }
 
 /** Query string that carries the guest's choices from the list page to a room page. */
-export function stayQuery({ guests, plan, checkIn, checkOut } = {}) {
+export function stayQuery({ guests, guestTypes, plan, checkIn, checkOut } = {}) {
   const q = new URLSearchParams()
   if (guests) q.set('guests', guests)
+  if (guestTypes) {
+    q.set('guests', guestTotal(guestTypes))
+    GUEST_TYPES.forEach(({ key }) => q.set(key, guestTypes[key] || 0))
+  }
   if (plan && plan !== 'BB') q.set('plan', plan)
   if (checkIn) q.set('in', checkIn)
   if (checkOut) q.set('out', checkOut)
@@ -97,60 +102,7 @@ export function stayQuery({ guests, plan, checkIn, checkOut } = {}) {
   return s ? `?${s}` : ''
 }
 
-/**
- * Submit a booking inquiry to the Django backend (`/api/v1/booking/`) so it
- * appears immediately in the Django Admin panel (Reservations & Guest Orders)
- * and in the user's `/user` My Order list.
- */
-export async function recordBookingInBackend({
-  room,
-  guests = 2,
-  plan = 'BB',
-  checkIn = '',
-  checkOut = '',
-  guestName = '',
-  guestPhone = '',
-  guestEmail = '',
-  notes = '',
-} = {}) {
-  if (typeof window === 'undefined' || !room) return null
-  try {
-    const { API_BASE_URL } = await import('./backend.jsx')
-    const { STORAGE_KEY } = await import('./wishlist.js')
-    const raw = localStorage.getItem(STORAGE_KEY)
-    const parsed = raw ? JSON.parse(raw) : null
-    const profile = parsed?.profile || {}
-
-    const ci = checkIn || todayISO()
-    const co = checkOut && checkOut > ci ? checkOut : addDays(ci, 1)
-    const totalGuests = Math.max(2, Number(guests) || room.defaultGuests || 2)
-
-    const headers = { 'Content-Type': 'application/json' }
-    if (parsed?.token && parsed.token !== 'demo-token' && parsed.token !== 'local-demo-token' && !parsed?.loggedOut) {
-      headers.Authorization = `Token ${parsed.token}`
-    }
-
-    const res = await fetch(`${API_BASE_URL}/api/v1/booking/`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        check_in: ci,
-        check_out: co,
-        adults: totalGuests,
-        children: 0,
-        units: [room.id || room.slug],
-        meal_plan: plan || 'BB',
-        guest_name: guestName || profile.fullName || 'George Gika',
-        guest_phone: guestPhone || profile.phone || '+977 984-0023756',
-        guest_email: guestEmail || profile.email || 'demo@ghostvilla.com',
-        notes,
-      }),
-    })
-    if (res.ok) {
-      return await res.json()
-    }
-  } catch {
-    // Offline fallback: WhatsApp redirect still proceeds normally
-  }
+/** Backend recording is disconnected; callers continue their WhatsApp inquiry. */
+export async function recordBookingInBackend() {
   return null
 }

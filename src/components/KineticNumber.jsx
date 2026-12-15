@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 
 /**
@@ -35,9 +35,11 @@ export default function KineticNumber({ value, suffix = '' }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-80px' })
   const reduce = useReducedMotion()
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => setHydrated(true), [])
 
   if (typeof value !== 'number') return <span>{value}{suffix}</span>
-  if (reduce) return <span>{value.toLocaleString('en-US')}{suffix}</span>
+  if (hydrated && reduce) return <span>{value.toLocaleString('en-US')}{suffix}</span>
 
   // "10,000": digits spin, separators stay put
   const chars = value.toLocaleString('en-US').split('')
