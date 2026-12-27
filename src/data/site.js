@@ -6,12 +6,10 @@ export const site = {
   name: "G'Host Villa",
   fullName: "The G'Host Villa Restro and Bar Pokhara",
 
-  phoneDisplay: '+977 984-0023756',
-  phoneTel: '+9779840023756',
-  altPhoneDisplay: '+977 986-0106709',
-  altPhoneTel: '+9779860106709',
-  whatsappDisplay: '+977 984-0023756',
-  whatsappNumber: '9779840023756',
+  phoneDisplay: '+977 986-0106709',
+  phoneTel: '+9779860106709',
+  whatsappDisplay: '+977 986-0106709',
+  whatsappNumber: '9779860106709',
   email: 'theghostvilla@gmail.com',
   address: 'Sarangkot Road, Pokhara 33700, Nepal',
   locationNote: '20 minutes from Lakeside & central Pokhara',
@@ -34,7 +32,6 @@ export const site = {
 }
 
 export const telLink = `tel:${site.phoneTel}`
-export const altTelLink = `tel:${site.altPhoneTel}`
 export const waLink = (text = "Hello G'Host Villa! I'd like to ask about a stay / table.") =>
   `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`
 export const directionsLink = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.mapsQuery)}`

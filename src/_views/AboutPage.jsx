@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import { PageHeader } from '../components/ui.jsx'
 import KineticNumber from '../components/KineticNumber.jsx'
 import FaqContent from '../components/FaqContent.jsx'
-import { altTelLink, directionsLink, site, telLink, waLink } from '../data/site.js'
+import { directionsLink, site, telLink, waLink } from '../data/site.js'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
 import { useKitchenStatus } from '../lib/kitchen.js'
 
@@ -178,7 +178,6 @@ export default function AboutPage() {
   const facilities = about?.siteFacilities?.length ? about.siteFacilities : siteFacilities
   const whatsapp = (message) => backendWhatsAppLink(currentSite, message) ?? waLink(message)
   const tel = currentSite.phoneTel ? `tel:${currentSite.phoneTel}` : telLink
-  const altTel = currentSite.altPhoneTel ? `tel:${currentSite.altPhoneTel}` : altTelLink
   const directions = currentSite.directionsLink ?? directionsLink
   const kitchen = useKitchenStatus()
 
@@ -476,7 +475,6 @@ const card = 'rounded-2xl border border-forest/15 bg-white shadow-soft'
               <p className="t-body mt-4 text-muted">{currentSite.address}</p>
               <div className="mt-2 flex flex-col">
                 <a href={tel} className={link}>{currentSite.phoneDisplay}</a>
-                {currentSite.altPhoneDisplay && <a href={altTel} className={link}>{currentSite.altPhoneDisplay}</a>}
                 <a href={`mailto:${currentSite.email}`} className={`${link} break-all`}>{currentSite.email}</a>
                 <a href={directions} target="_blank" rel="noopener noreferrer" className={link}>Get directions</a>
               </div>

@@ -31,7 +31,7 @@ const jsonLd = {
   '@type': ['Hotel', 'Restaurant'],
   name: "G'Host Villa Hotel & Restaurant",
   description: 'Hilltop villa stay, restaurant and bar in Sarangkot, Pokhara, Nepal with valley and Himalayan views.',
-  telephone: '+9779840023756',
+  telephone: '+9779860106709',
   email: 'theghostvilla@gmail.com',
   servesCuisine: ['Nepali', 'Newari', 'Momo', 'Pizza & Pasta', 'Barbecue', 'Bar & Cocktails'],
   image: SITE_URL ? `${SITE_URL}${OG_IMAGE}` : OG_IMAGE,

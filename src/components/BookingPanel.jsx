@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CalendarDays, ChevronDown, CreditCard, Heart, Star, Wallet } from 'lucide-react'
+import { CalendarDays, ChevronDown, CreditCard, Wallet } from 'lucide-react'
 import DateRangePicker from './DateRangePicker.jsx'
 import GuestTypeSelect from './GuestTypeSelect.jsx'
 import EsewaPaymentModal from './EsewaPaymentModal.jsx'
@@ -36,9 +36,6 @@ export default function BookingPanel({
   const mapAdd = backend?.stays?.MAP_ADD ?? MAP_ADD
   const maxNights = backend?.stays?.MAX_NIGHTS
   const currentSite = backend?.site
-  const cfg = backend?.stays?.roomDetailSettings ?? {}
-  const vars = { review_count: currentSite?.reviewCountLabel || '379+', rating: currentSite?.reviewRating ?? 4.5 }
-  const fill = (text, v) => String(text).replace(/\{(\w+)\}/g, (m, k) => (v[k] ?? m))
   const currentWhatsApp = (message) => backendWhatsAppLink(currentSite, message) ?? waLink(message)
   const [localOpen, setLocalOpen] = useState(false)
   const [groupOpen, setGroupOpen] = useState(false)
@@ -236,6 +233,12 @@ export default function BookingPanel({
         </AnimatePresence>
       </div>
 
+      {guests > 13 && (
+        <p role="status" className="mt-3 rounded-xl bg-sun/10 px-3.5 py-2.5 text-xs leading-relaxed text-forest">
+          <strong>More than 13 guests:</strong> floor bed mattresses on a sharing basis, with breakfast.
+        </p>
+      )}
+
       {/* Total row - show only after full date selection in calendar */}
       {!ask && hasDates && quote && (
         <div className="mt-3 rounded-xl border border-forest/15 bg-cream/30 px-3.5 py-2.5">
@@ -343,21 +346,6 @@ export default function BookingPanel({
         amount={quote ? (quote.kind === 'range' ? quote.min : quote.total) : room.price || 3500}
       />
 
-      {/* Trust & social proof footer */}
-      <div className="mt-4 divide-y divide-forest/10 border-t border-forest/10 pt-3 text-xs leading-relaxed text-forest/75">
-        <p className="flex items-start gap-2.5 pb-2.5">
-          <Star className="mt-0.5 h-4 w-4 shrink-0 fill-leaf text-leaf" aria-hidden="true" />
-          <span>
-            <strong className="font-semibold text-forest">{fill(cfg.bookingTrust?.one?.strong || '{review_count} reviews on Google', vars)}</strong> — {fill(cfg.bookingTrust?.one?.text || 'travellers rate us {rating} out of 5', vars)}
-          </span>
-        </p>
-        <p className="flex items-start gap-2.5 pt-2.5">
-          <Heart className="mt-0.5 h-4 w-4 shrink-0 text-leaf" aria-hidden="true" />
-          <span>
-            <strong className="font-semibold text-forest">{cfg.bookingTrust?.two?.strong || 'Confirmed directly by the villa team'}</strong> — {'Breakfast included every morning, one plate per guest. Attached bathroom with geyser hot water and free Wi-Fi.'}
-          </span>
-        </p>
-      </div>
     </div>
   )
 }

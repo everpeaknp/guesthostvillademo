@@ -19,7 +19,7 @@
   background: #fffef9;
   box-shadow: 0 20px 50px -15px rgba(7,18,15,.45), inset 0 2px 0 rgba(229,169,36,.5);
 }
-.hero-room-select [role="listbox"] { width: min(320px, calc(100vw - 5rem)); max-height: 260px; padding: .5rem; scrollbar-width: thin; scrollbar-color: #8fa68a #fffef9; }
+.hero-room-select [role="listbox"] { width: min(320px, calc(100vw - 5rem)); max-height: none; padding: .5rem; scrollbar-width: thin; scrollbar-color: #8fa68a #fffef9; }
 .hero-room-select [role="option"] button { min-height: 44px; font-weight: 500; }
 .hero-room-select [role="option"] button > span { white-space: normal; }
 .hero-room-select [role="option"][aria-selected="true"] button { background: #1f3d2b; color: #fff; }

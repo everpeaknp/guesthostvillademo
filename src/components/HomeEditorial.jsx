@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowRight, Bath, BedDouble, Car, Check, CheckCircle2, Clock, Coffee, MapPin, MessageCircle, ShieldCheck, Star, Users, Utensils, Wifi,
+  ArrowRight, Bath, BedDouble, Car, Check, CheckCircle2, Clock, Coffee, MapPin, MessageCircle, Star, Users, Utensils, Wifi,
 } from 'lucide-react'
 import { faqs } from '../data/faq.js'
 import { buildingLabel, describePrice, rooms } from '../data/rooms.js'
@@ -15,6 +15,7 @@ import { gallery } from '../data/gallery.js'
 import CtaBanner from './CtaBanner.jsx'
 import KineticNumber from './KineticNumber.jsx'
 import RoomCard from './RoomCard.jsx'
+import ViewCard from './ViewCard.jsx'
 import { Button, Reveal, StaggerGrid, StaggerItem } from './ui.jsx'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
 
@@ -27,7 +28,6 @@ const trustBadges = [
 const directBenefits = [
   { icon: CheckCircle2, label: 'Best direct rate' },
   { icon: MessageCircle, label: 'Instant WhatsApp reply' },
-  { icon: ShieldCheck, label: 'Free cancellation (48h)' },
 ]
 
 const amenities = [
@@ -55,6 +55,7 @@ const stayFilters = [
   { id: 'estate', label: 'Whole Estate (8–24)' },
 ]
 
+// To show a clip on a card, add  video: '...'  with the path of a portrait (9:16) file in public/videos. The image stays as its cover.
 const hilltopMoments = [
   { tag: 'Early morning', title: 'Sunrise over the hills', text: 'First light over Pokhara.', image: '/images/hero.webp' },
   { tag: 'Afternoon', title: 'Slow days in the sun', text: 'Slow afternoons in the garden.', image: '/images/garden.webp' },
@@ -75,7 +76,7 @@ export default function HomeEditorial() {
   const currentBenefits = backend?.home?.directBenefits?.length
     ? backend.home.directBenefits.map((item, index) => ({
         ...item,
-        icon: lucideByName(item.icon, [CheckCircle2, MessageCircle, ShieldCheck][index] ?? CheckCircle2),
+        icon: lucideByName(item.icon, [CheckCircle2, MessageCircle][index] ?? CheckCircle2),
       }))
     : directBenefits
   const currentAmenities = backend?.home?.amenities?.length
@@ -148,51 +149,33 @@ export default function HomeEditorial() {
   return (
     <div className="bg-white">
       {/* 1 · Stats & Verified Partners Strip */}
-      <section className="border-b border-forest/10 bg-white py-8 md:py-10">
+      <section className="bg-white py-8 md:py-10">
         <div className="wrap">
-          <div className="grid grid-cols-2 md:grid-cols-4">
-            {currentStats.map((stat, index) => (
-              <div
-                key={stat.label}
-                className={`px-4 py-4 text-center first:pl-0 last:pr-0 md:px-6 ${
-                  index % 2 === 1 ? 'border-l border-forest/10' : ''
-                } ${index >= 2 ? 'border-t border-forest/10 md:border-t-0' : ''} ${
-                  index > 0 ? 'md:border-l md:border-forest/10' : ''
-                }`}
-              >
-                <p className="font-display text-3xl font-semibold leading-none tracking-[-0.04em] text-forest sm:text-4xl">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
+            {currentStats.map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="font-display text-3xl font-bold leading-none tracking-[-0.04em] text-black sm:text-4xl lg:text-5xl">
                   <KineticNumber value={stat.value} suffix={stat.suffix} />
                 </p>
-                <p className="mx-auto mt-2.5 max-w-36 text-xs font-semibold leading-snug text-forest/65">
-                  {stat.label}
-                </p>
+                <p className="mt-3 text-sm font-medium text-black">{stat.label}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 border-t border-forest/10 pt-6">
-            {currentTrustBadges.map((badge, idx) => {
-              const BadgeIcon = badge.icon ? lucideByName(badge.icon, idx === 0 ? Star : CheckCircle2) : null
-              return (
-                <a
-                  key={badge.name || idx}
-                  href={badge.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-forest/15 bg-white px-4 py-2 text-xs font-semibold text-forest shadow-sm transition hover:border-forest/40"
-                >
-                  {BadgeIcon ? (
-                    <BadgeIcon className="h-3.5 w-3.5 shrink-0 text-leaf" aria-hidden="true" />
-                  ) : idx === 0 ? (
-                    <span className="text-sun-text">★</span>
-                  ) : (
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-leaf" aria-hidden="true" />
-                  )}
-                  <span>{badge.name}</span>
-                  {badge.detail && <span className="text-forest/50">· {badge.detail}</span>}
-                </a>
-              )
-            })}
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 border-t border-forest/10 pt-8 sm:flex-row sm:flex-wrap">
+            {currentTrustBadges.map((badge) => (
+              <a
+                key={badge.name}
+                href={badge.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex min-h-11 items-center gap-2 rounded-full border border-forest/20 bg-white px-5 py-2 text-xs text-black transition hover:-translate-y-0.5 hover:border-sun hover:bg-sun motion-reduce:transform-none"
+              >
+                <span className="text-sm font-bold">{badge.name}</span>
+                {badge.detail && <span className="text-black/70">{badge.detail}</span>}
+                <ArrowRight className="h-3.5 w-3.5 -rotate-45 transition group-hover:rotate-0" aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </div>
       </section>
@@ -346,35 +329,27 @@ export default function HomeEditorial() {
       {/* 4 · Stay, Dine & Gather Pillars + Group Buyout Card */}
       <section className="border-t border-forest/10 bg-white section-y">
         <div className="wrap">
-          <Reveal className="head-gap flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="label">The view from G’Host Villa</p>
-              <h2 className="mt-2 font-display font-semibold text-forest type-section">A different view at every hour.</h2>
-            </div>
-            <p className="max-w-sm text-sm leading-relaxed text-forest/70">From sunrise to city lights, every moment brings a new view.</p>
+          <Reveal className="head-gap">
+            <p className="label">The view from G’Host Villa</p>
+            <h2 className="mt-2 font-display font-semibold text-forest type-section">A different view at every hour.</h2>
+            <p className="mt-3 text-sm leading-relaxed text-forest/60">From sunrise to city lights, every moment brings a new view.</p>
           </Reveal>
 
-          <div className="mb-6 flex flex-wrap items-center gap-3" aria-label="Choose a room view">
-            <span className="mr-1 text-sm font-semibold text-forest">Choose your room</span>
+          <div role="group" className="mb-6 flex gap-6 border-b border-forest/10" aria-label="Choose a room view">
             {[{ id: 'mountain', label: 'Mountain View Room' }, { id: 'city', label: 'City View Room' }].map((room) => (
-              <button key={room.id} type="button" aria-pressed={viewRoom === room.id} onClick={() => setViewRoom(room.id)} className={`rounded-full border px-4 py-2.5 text-sm font-semibold transition ${viewRoom === room.id ? 'border-forest bg-forest text-white' : 'border-forest/20 bg-white text-forest hover:border-forest'}`}>{room.label}</button>
+              <button key={room.id} type="button" aria-pressed={viewRoom === room.id} onClick={() => setViewRoom(room.id)} className={`-mb-px border-b-2 py-3 text-sm font-semibold transition ${viewRoom === room.id ? 'border-forest text-forest' : 'border-transparent text-forest/50 hover:text-forest'}`}>{room.label}</button>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+          <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0">
             {hilltopMoments.map((moment, index) => (
-              <Reveal key={moment.tag} delay={index * 0.05} className={`h-full ${index < 2 ? 'col-span-2' : index === 4 ? 'col-span-2' : ''}`}>
-                <Link href={`/rooms/${viewRoom}-view-room`} aria-label={`${moment.title}: explore the ${viewRoom} view room`} className={`group relative flex h-full w-full flex-col justify-between overflow-hidden rounded-3xl border border-white/40 bg-forest-dark p-5 text-left text-white shadow-soft transition hover:shadow-warm focus-visible:outline-forest sm:p-6 ${index < 2 ? 'min-h-[15rem] sm:min-h-[18rem]' : 'min-h-[11rem] sm:min-h-[13rem]'}`}>
-                  <img src={backendMediaUrl(moment.image)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                  <span className="absolute inset-0 bg-gradient-to-t from-forest-dark/95 via-forest-dark/50 to-forest-dark/30" aria-hidden="true" />
-                  <p className="relative text-[0.65rem] font-bold uppercase tracking-[0.16em] text-white/90">{moment.tag}</p>
-                  <div className="relative mt-8 translate-y-2 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transform-none motion-reduce:transition-none">
-                    <h3 className="font-display text-xl font-semibold sm:text-2xl">{moment.title}</h3>
-                    <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white underline decoration-sun decoration-2 underline-offset-4">Explore <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
-                  </div>
-                </Link>
+              <Reveal key={moment.tag} delay={index * 0.05} className="w-[68%] shrink-0 snap-start sm:w-[38%] lg:w-auto">
+                <ViewCard {...moment} href={`/rooms/${viewRoom}-view-room`} label={`${moment.title}: explore the ${viewRoom} view room`} />
               </Reveal>
             ))}
           </div>
+          <Link href={`/rooms/${viewRoom}-view-room`} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-forest underline decoration-sun decoration-2 underline-offset-4">
+            Explore the {viewRoom} view room <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
           <Reveal className="mt-5 flex flex-col items-stretch justify-between gap-5 rounded-3xl border border-forest/15 bg-white p-6 shadow-soft sm:flex-row sm:items-center sm:p-8 md:mt-6 lg:p-10">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-sun-text">

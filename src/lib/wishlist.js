@@ -91,7 +91,7 @@ export function setWishlistSlugs(nextSlugs, toggledSlug = null, isSaved = null) 
             username: 'demo@ghostvilla.com',
             email: 'demo@ghostvilla.com',
             fullName: 'George Gika',
-            phone: '+977 984-0023756',
+            phone: '+977 986-0106709',
             city: 'Jakarta',
             country: 'Indonesia',
             bio: 'Frequent traveller & mountain retreat enthusiast visiting Pokhara.',

@@ -21,7 +21,6 @@ import {
   rooms, buildingLabel, describePrice, rateTable, formatNpr, stayMessage, MAP_ADD, plans, mapAddFor,
 } from '../data/rooms.js'
 import { reviews } from '../data/reviews.js'
-import { faqs } from '../data/faq.js'
 import { gallery as siteGallery } from '../data/gallery.js'
 import { site, waLink } from '../data/site.js'
 import { normalizeRoomDetails, roomFeatureList, roomInclusions, isCancellationClaim } from '../lib/roomDetails.js'
@@ -61,83 +60,6 @@ function parseFeatureLine(rawText) {
   else if (t.includes('sleeps') || t.includes('guest') || t.includes('group')) Icon = Users
   else if (t.includes('bedroom') || t.includes('bed')) Icon = BedDouble
   return { Icon, text: str }
-}
-
-/** Collapsible FAQ list matching the rounded bordered card UI. */
-function Accordion({ items }) {
-  const [open, setOpen] = useState(0)
-  return (
-    <ul className="space-y-2.5">
-      {items.map((item, index) => {
-        const isOpen = open === index
-        return (
-          <li
-            key={item.title}
-            className={`overflow-hidden rounded-2xl border bg-white transition-colors ${
-              isOpen ? 'border-forest/35 shadow-soft' : 'border-forest/15 hover:border-forest/30'
-            }`}
-          >
-            <h3>
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => setOpen(isOpen ? -1 : index)}
-                className="flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left"
-              >
-                <span className="min-w-0 flex-1 text-[0.95rem] font-semibold leading-snug text-forest">
-                  {item.title}
-                </span>
-                <span
-                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border transition-transform duration-300 ${
-                    isOpen
-                      ? 'rotate-180 border-sun bg-sun text-white'
-                      : 'border-forest/15 bg-white text-forest'
-                  }`}
-                >
-                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </button>
-            </h3>
-            {isOpen && (
-              <div className="border-t border-forest/10 px-5 pb-4 pt-3 text-sm leading-relaxed text-forest/70">
-                {item.body}
-              </div>
-            )}
-          </li>
-        )
-      })}
-    </ul>
-  )
-}
-
-/** Numbered vertical timeline (the "itinerary" of a stay). */
-function Timeline({ items }) {
-  const [open, setOpen] = useState(0)
-  return (
-    <ol className="relative">
-      {items.map((item, index) => {
-        const isOpen = open === index
-        const last = index === items.length - 1
-        const Ico = item.icon
-        return (
-          <li key={item.title} className="relative flex gap-4 pb-2">
-            {!last && <span aria-hidden="true" className="absolute left-[1.0625rem] top-10 bottom-0 w-px bg-forest/15" />}
-            <span className={`relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-bold transition ${isOpen ? 'bg-sun text-forest-dark' : 'bg-white text-forest'}`}>{index + 1}</span>
-            <div className="min-w-0 flex-1 pb-4">
-              <h3>
-                <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? -1 : index)} className="flex w-full items-center gap-3 pt-1.5 text-left">
-                  <span className="min-w-0 flex-1 font-semibold leading-snug text-forest">{item.title}</span>
-                  {Ico && <Ico className="hidden h-4 w-4 shrink-0 text-sun-text sm:block" aria-hidden="true" />}
-                  <ChevronDown className={`h-4 w-4 shrink-0 text-forest/50 transition ${isOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-                </button>
-              </h3>
-              {isOpen && <p className="mt-2 text-[0.95rem] leading-relaxed text-forest/70">{item.body}</p>}
-            </div>
-          </li>
-        )
-      })}
-    </ol>
-  )
 }
 
 function SectionTitle({ id, children, sub }) {
@@ -205,7 +127,6 @@ export default function RoomDetailPage({ room: initialRoom }) {
   const room = allRooms.find((item) => item.id === initialRoom.id) ?? initialRoom
   const currentSite = backend?.site ?? site
   const currentReviews = backend?.home?.reviews?.length ? backend.home.reviews : reviews
-  const currentFaqs = backend?.faq?.faqs?.length ? backend.faq.faqs : faqs
   const currentGallery = backend?.home?.gallery?.length ? backend.home.gallery : siteGallery
   const currentPlans = backend?.stays?.plans?.length ? backend.stays.plans : plans
   const mapAdd = backend?.stays?.MAP_ADD ?? MAP_ADD
@@ -332,11 +253,6 @@ export default function RoomDetailPage({ room: initialRoom }) {
   const fromPrice = describePrice(room, null, 'BB', mapAdd)
   const barReady = room.whatsappOnly || nights > 0
 
-  const vars = {
-    room_name: room.name, bhk: room.bhk, bed: room.bed, best_for: room.bestFor ?? '', map_add: mapAdd,
-    view_clause: room.viewText ? `, with ${room.viewText.toLowerCase()}` : '',
-    location_note: currentSite.locationNote, road_name: currentSite.address.split(',')[0],
-  }
   const facts = room.customFacts?.length
     ? room.customFacts.map((f) => ({ icon: lucideByName(f.icon, Sparkles), title: f.title, text: f.text }))
     : [
@@ -347,16 +263,6 @@ export default function RoomDetailPage({ room: initialRoom }) {
       { icon: Clock, title: 'Check-in / out', text: room.checkInOutText || cfg.checkInOutText || '2 PM / 10 AM' },
       { icon: Utensils, title: 'Meals', text: 'Breakfast every morning, one plate per guest' },
     ]
-
-  const defaultSteps = [
-    { icon: 'KeyRound', title: 'Arrive and check in', body: 'Check-in is from 2 PM. {location_note} on {road_name}, an easy taxi, car or scooter ride. The team meets you at the pyramid and shows you to {room_name}.' },
-    { icon: 'BedDouble', title: 'Settle into your room', body: '{bhk}. {bed}{view_clause}. {best_for}' },
-    { icon: 'Utensils', title: 'Eat and drink', body: 'Breakfast is included on the BB plan. Lunch and dinner are at the pyramid restro and bottle bar, or add the meal plan for NPR {map_add} per person per night.' },
-    { icon: 'Mountain', title: 'Enjoy the hilltop', body: 'You are up in the hills above Pokhara, so mornings start quiet and clear. Take the views in, then head down to Lakeside whenever you like.' },
-    { icon: 'DoorOpen', title: 'Check out', body: 'Check-out is by 10 AM. Need a later departure? Ask on WhatsApp and the team will help where they can.' },
-  ]
-  const stepSource = room.itinerarySteps?.length ? room.itinerarySteps : (cfg.itinerarySteps?.length ? cfg.itinerarySteps : defaultSteps)
-  const steps = stepSource.map((s) => ({ icon: lucideByName(s.icon, Sparkles), title: fill(s.title, vars), body: fill(s.body, vars) }))
 
   const included = roomFeatureList(room.includedItems?.length
     ? room.includedItems
@@ -369,8 +275,6 @@ export default function RoomDetailPage({ room: initialRoom }) {
     'Personal expenses and tips',
   ])
   const stayRules = (room.stayRules?.length ? room.stayRules : (cfg.stayRules?.length ? cfg.stayRules : ['No smoking, parties or events.', 'Check-in from 2 PM, check-out by 10 AM.'])).filter((rule) => !isCancellationClaim(rule))
-  const whenToVisitText = room.whenToVisit || cfg.whenToVisit || 'Sept–Nov and Mar–May bring the clearest mountain views from the hilltop.'
-  const roomFaqs = currentFaqs.filter((item) => !isCancellationClaim(item.q + ' ' + item.a)).slice(0, 6).map((item) => ({ title: item.q, body: item.a }))
   const reviewCount = currentSite.reviewCountLabel || '379+'
 
   const sendEnquiry = (event) => {
@@ -577,8 +481,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
           {/* 3 · Intro + key facts */}
           <section aria-labelledby="overview">
             <h2 id="overview" className="sr-only">Overview</h2>
-            <p className="max-w-3xl text-lg leading-relaxed text-forest/80">{room.blurb}</p>
-            <dl className="mt-8 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
               {facts.map(({ icon: Ico, title, text }) => (
                 <div key={title} className="flex items-start gap-3.5">
                   <Ico className="mt-0.5 h-6 w-6 shrink-0 text-sun-text" strokeWidth={1.6} aria-hidden="true" />
@@ -590,9 +493,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
 
           {/* 4 · Plan options (pick one, syncs with the booking form) */}
           <section aria-labelledby="options">
-            <SectionTitle id="options" sub={room.whatsappOnly ? undefined : fill(cfg.optionsSubtitle || 'Prices shown for {guests} per night. Change the group size in the booking form.', { guests: `${guests} ${guests === 1 ? 'guest' : 'guests'}` })}>
-              {fill(cfg.optionsTitle || 'Choose from {count} available options', { count: currentPlans.length })}
-            </SectionTitle>
+            <SectionTitle id="options">{cfg.optionsTitle || 'Plans'}</SectionTitle>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {currentPlans.map((p) => {
                 const price = describePrice(room, guests, p.id, mapAdd)
@@ -774,17 +675,11 @@ export default function RoomDetailPage({ room: initialRoom }) {
             </ul>
           </section>
 
-          {/* 6 · Your stay (the itinerary) */}
-          <section aria-labelledby="your-stay">
-            <SectionTitle id="your-stay" sub={cfg.itinerarySubtitle || 'From the moment you arrive to the morning you leave.'}>{cfg.itineraryTitle || 'Your stay'}</SectionTitle>
-            <div className="mt-6"><Timeline items={steps} /></div>
-          </section>
-
           {/* 7 · Rates */}
           <section aria-labelledby="rates">
-            <SectionTitle id="rates" sub={askOnly ? undefined : fill(cfg.ratesSubtitle || 'Rates are per night. Compare BB and MAP totals for your guest count below. Final price is confirmed when you book.', { map_add: mapAdd })}>{cfg.ratesTitle || 'Rates by group size'}</SectionTitle>
+            <SectionTitle id="rates" sub={askOnly ? undefined : fill(cfg.ratesSubtitle || 'Per night. The final price is confirmed when you book.', { map_add: mapAdd })}>{cfg.ratesTitle || 'Rates by group size'}</SectionTitle>
             {askOnly ? (
-              <p className="mt-5 max-w-2xl leading-relaxed text-forest/70">{cfg.ratesAskOnlyText || 'Bigger groups are booked directly. Send us your dates and group size on WhatsApp and the team will confirm the price.'}</p>
+              <p className="mt-5 max-w-2xl leading-relaxed text-forest/70">{cfg.ratesAskOnlyText || 'Price on WhatsApp.'}</p>
             ) : (
               <div className="mt-5 overflow-x-auto rounded-2xl border border-forest/15">
                 <table className="w-full text-left text-xs sm:text-sm">
@@ -837,22 +732,9 @@ export default function RoomDetailPage({ room: initialRoom }) {
             )}
           </section>
 
-          <p className="rounded-xl bg-sun/10 p-5 text-sm leading-relaxed text-forest"><strong>Groups above 13:</strong> shared rooms with hall floor beds/mattresses. Breakfast is included every morning, one plate per guest. Ask the host to confirm the layout and price.</p>
-
-          {/* 9 · Good to know */}
-          <section aria-labelledby="good-to-know">
-            <SectionTitle id="good-to-know">{cfg.goodToKnowTitle || 'Good to know'}</SectionTitle>
-            <div className="mt-5 grid gap-px overflow-hidden rounded-2xl border border-forest/15 bg-forest/15 md:grid-cols-3">
-              <div className="bg-white p-5"><h3 className="flex items-center gap-2 font-semibold text-forest"><ShieldCheck className="h-5 w-5 text-sun-text" aria-hidden="true" />{cfg.stayRulesHeading || 'Stay rules'}</h3><ul className="mt-2 space-y-1 text-sm leading-relaxed text-forest/70">{stayRules.map((rule) => <li key={rule}>{rule}</li>)}</ul></div>
-              <div className="bg-white p-5"><h3 className="flex items-center gap-2 font-semibold text-forest"><Coffee className="h-5 w-5 text-sun-text" aria-hidden="true" />Breakfast included</h3><p className="mt-2 text-sm leading-relaxed text-forest/70">One breakfast plate per guest every morning. Attached bathroom with geyser hot water and free Wi-Fi.</p></div>
-              <div className="bg-white p-5"><h3 className="flex items-center gap-2 font-semibold text-forest"><Sun className="h-5 w-5 text-sun-text" aria-hidden="true" />{cfg.whenToVisitHeading || 'When to visit'}</h3><p className="mt-2 text-sm leading-relaxed text-forest/70">{whenToVisitText}</p></div>
-            </div>
-          </section>
-
-          {/* 10 · FAQs */}
-          <section aria-labelledby="faqs">
-            <SectionTitle id="faqs">{cfg.faqTitle || 'Frequently asked questions'}</SectionTitle>
-            <div className="mt-4"><Accordion items={roomFaqs} /></div>
+          <section aria-labelledby="stay-rules">
+            <SectionTitle id="stay-rules">{cfg.stayRulesHeading || 'Stay rules'}</SectionTitle>
+            <ul className="mt-3 space-y-1 text-sm leading-relaxed text-forest/70">{stayRules.map((rule) => <li key={rule}>{rule}</li>)}</ul>
           </section>
         </div>
       </div>

@@ -50,7 +50,7 @@ export default function EsewaPaymentModal({
   const [errorCode, setErrorCode] = useState('')
   const [customerId, setCustomerId] = useState('CUST12345')
   const [guestName, setGuestName] = useState('George Gika')
-  const [guestPhone, setGuestPhone] = useState('+977 984-0023756')
+  const [guestPhone, setGuestPhone] = useState('+977 986-0106709')
   const [remarks, setRemarks] = useState('')
   const [intentData, setIntentData] = useState(null)
   const [statusData, setStatusData] = useState(null)

@@ -45,6 +45,6 @@ export const faqs = [
   {
     topic: 'location',
     q: 'How do I book or inquire?',
-    a: 'You can call or WhatsApp us directly at +977 984-0023756 or +977 986-0106709, or find us on eSewa Hotels and MakeMyTrip.',
+    a: 'You can call or WhatsApp us directly at +977 986-0106709, or find us on eSewa Hotels and MakeMyTrip.',
   },
 ]

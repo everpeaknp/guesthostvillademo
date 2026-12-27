@@ -4,7 +4,7 @@ import Link from 'next/link'
 import FooterWater from './FooterWater.jsx'
 import { Phone, MessageCircle } from 'lucide-react'
 import Icon from './Icons.jsx'
-import { altTelLink, directionsLink, navLinks, site, telLink, waLink } from '../data/site.js'
+import { directionsLink, navLinks, site, telLink, waLink } from '../data/site.js'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
 
 export default function Footer() {
@@ -14,7 +14,6 @@ export default function Footer() {
   const allNavLinks = backend?.navLinks ?? navLinks
   const currentNavLinks = allNavLinks.filter((link) => link.showInFooter !== false && !/^\/faq\/?(?:[?#]|$)/.test(link.to))
   const currentTelLink = currentSite.phoneTel ? `tel:${currentSite.phoneTel}` : telLink
-  const currentAltTelLink = currentSite.altPhoneTel ? `tel:${currentSite.altPhoneTel}` : altTelLink
   const currentDirectionsLink = currentSite.directionsLink ?? directionsLink
   const currentWhatsApp = (message) => backendWhatsAppLink(currentSite, message) ?? waLink(message)
   const letters = [...(footer.wordmark || "G'HOST VILLA")]
@@ -83,7 +82,6 @@ export default function Footer() {
                 <a href={currentTelLink} className="inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full sm:w-auto border border-white/40 px-5 text-sm font-bold text-white transition-colors hover:border-sun hover:text-sun"><Phone className="h-4 w-4 shrink-0" aria-hidden="true" />Call now</a>
               </li>
               <li><a href={currentTelLink} className="transition-colors hover:text-sun">{currentSite.phoneDisplay}</a></li>
-              <li><a href={currentAltTelLink} className="transition-colors hover:text-sun">{currentSite.altPhoneDisplay}</a></li>
               <li><a href={currentWhatsApp()} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-sun">WhatsApp us</a></li>
               <li><a href={`mailto:${currentSite.email}`} className="transition-colors hover:text-sun">{currentSite.email}</a></li>
               <li className="max-w-xs text-sm leading-relaxed">

@@ -6,7 +6,9 @@ import HeroBookingBar from './HeroBookingBar.jsx'
 import { backendMediaUrl, useBackendData } from '../lib/backend.jsx'
 
 const heroMedia = [
-  { type: 'video', src: '/videos/stock-hero.mp4', poster: '/images/hero.webp', position: '50% 54%' },
+  { type: 'video', src: '/videos/hero-ridge.mp4', poster: '/images/hero-ridge.jpg', position: '50% 50%' },
+  { type: 'video', src: '/videos/hero-mist.mp4', poster: '/images/hero-mist.jpg', position: '50% 50%' },
+  { type: 'video', src: '/videos/hero-rooftops.mp4', poster: '/images/hero-rooftops.jpg', position: '50% 50%' },
   { type: 'image', src: '/images/hero.webp', position: '52% 62%' },
   { type: 'image', src: '/images/day-aerial.webp', position: '50% 54%' },
   { type: 'image', src: '/images/garden.webp', position: '50% 52%' },

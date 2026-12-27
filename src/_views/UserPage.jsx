@@ -169,7 +169,7 @@ const DEFAULT_DEMO_STATE = {
     username: 'demo@ghostvilla.com',
     email: 'demo@ghostvilla.com',
     fullName: 'George Gika',
-    phone: '+977 984-0023756',
+    phone: '+977 986-0106709',
     city: 'Jakarta',
     country: 'Indonesia',
     bio: 'Frequent traveller & mountain retreat enthusiast visiting Pokhara.',
@@ -311,7 +311,7 @@ const DEFAULT_DEMO_STATE = {
       id: 1,
       label: "George's House",
       recipientName: 'George Gika',
-      phone: '+977 984-0023756',
+      phone: '+977 986-0106709',
       street: 'Jl. Sudirman No. 42, Senayan',
       city: 'Jakarta',
       country: 'Indonesia',
@@ -322,7 +322,7 @@ const DEFAULT_DEMO_STATE = {
       id: 2,
       label: 'Pokhara Retreat Suite',
       recipientName: 'George Gika',
-      phone: '+977 984-0023756',
+      phone: '+977 986-0106709',
       street: 'Sarangkot Road, Ranipauwa (Fulbari)',
       city: 'Pokhara',
       country: 'Nepal',
@@ -551,7 +551,7 @@ function AuthSection({ onAuthenticated }) {
                   <input
                     type="tel"
                     autoComplete="tel"
-                    placeholder="+977 984-0023756"
+                    placeholder="+977 986-0106709"
                     {...registerForm.register('phone')}
                     className={inputClass}
                   />
@@ -711,7 +711,7 @@ export default function UserPage() {
     values: {
       fullName: session?.profile?.fullName || 'George Gika',
       email: session?.profile?.email || 'demo@ghostvilla.com',
-      phone: session?.profile?.phone || '+977 984-0023756',
+      phone: session?.profile?.phone || '+977 986-0106709',
       city: session?.profile?.city || 'Jakarta',
       country: session?.profile?.country || 'Indonesia',
       bio: session?.profile?.bio || '',
@@ -723,7 +723,7 @@ export default function UserPage() {
     defaultValues: {
       label: '',
       recipientName: session?.profile?.fullName || 'George Gika',
-      phone: session?.profile?.phone || '+977 984-0023756',
+      phone: session?.profile?.phone || '+977 986-0106709',
       street: '',
       city: '',
       country: 'Indonesia',
@@ -1376,7 +1376,7 @@ export default function UserPage() {
                           Phone
                           <input
                             type="tel"
-                            placeholder="+977 984-0023756"
+                            placeholder="+977 986-0106709"
                             {...addressForm.register('phone')}
                             className={inputClass}
                           />

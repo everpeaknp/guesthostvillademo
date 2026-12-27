@@ -54,7 +54,7 @@ export default function KineticNumber({ value, suffix = '' }) {
           <span key={i} aria-hidden="true">{c}</span>
         )
       )}
-      {suffix && <span aria-hidden="true">{suffix}</span>}
+      {suffix && <span className="whitespace-pre" aria-hidden="true">{suffix}</span>}
     </span>
   )
 }
