@@ -13,7 +13,9 @@ import { reviews } from '../data/reviews.js'
 import { directionsLink, mapEmbed, site, stats, waLink } from '../data/site.js'
 import { gallery } from '../data/gallery.js'
 import CtaBanner from './CtaBanner.jsx'
+import FlightStory from './FlightStory.jsx'
 import KineticNumber from './KineticNumber.jsx'
+import { Drift, HillTrail, PopIn, RidgeEdge, WindowDrift } from './Parallax.jsx'
 import RoomCard from './RoomCard.jsx'
 import ViewCard from './ViewCard.jsx'
 import { Button, Reveal, StaggerGrid, StaggerItem } from './ui.jsx'
@@ -181,13 +183,17 @@ export default function HomeEditorial() {
       </section>
 
       {/* 2 · Editorial Intro: Stay, dine & gather (Collage Left, Content Right) */}
-      <section className="bg-white section-y">
+      <FlightStory />
+
+      <HillTrail>
+      <RidgeEdge className="text-white" />
+      <section className="section-y">
         <div className="wrap grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20">
           {/* Left: Asymmetric Curvy Photo Collage + 2 Overlapping Stat Cards */}
           <Reveal>
             <div className="grid grid-cols-2 items-start gap-4 sm:gap-6">
               {/* Left sub-column: Top portrait photo with top-left stat card + Bottom landscape photo */}
-              <div className="space-y-4 sm:space-y-6">
+              <Drift distance={26} className="space-y-4 sm:space-y-6">
                 <div className="relative pl-3 pt-4 sm:pl-5 sm:pt-5">
                   <div className="overflow-hidden rounded-[24px] shadow-soft">
                     <img
@@ -217,10 +223,10 @@ export default function HomeEditorial() {
                     className="h-36 w-full object-cover sm:h-44"
                   />
                 </div>
-              </div>
+              </Drift>
 
               {/* Right sub-column: Tall portrait photo with bottom-center stat card */}
-              <div className="relative mt-8 pb-8 sm:mt-10 sm:pb-9">
+              <Drift distance={-34} className="relative mt-8 pb-8 sm:mt-10 sm:pb-9">
                 <div className="overflow-hidden rounded-[24px] shadow-soft">
                   <img
                     src={backendMediaUrl(editorial?.intro?.imagePyramid || '/images/pyramid.webp')}
@@ -237,7 +243,7 @@ export default function HomeEditorial() {
                     Guest Capacity
                   </p>
                 </div>
-              </div>
+              </Drift>
             </div>
           </Reveal>
 
@@ -246,7 +252,7 @@ export default function HomeEditorial() {
             <span className="inline-flex items-center rounded-full border border-forest/30 px-4 py-1 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-forest">
               {editorial?.intro?.eyebrow || 'A hilltop hideaway · Pokhara'}
             </span>
-            <h2 className="mt-5 font-display font-semibold uppercase text-forest type-section">
+            <h2 className="mt-5 font-display font-semibold text-forest type-section">
               {editorial?.intro?.title || 'Stay, dine & gather.'}
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-forest/75 sm:text-base">
@@ -297,7 +303,7 @@ export default function HomeEditorial() {
       </section>
 
       {/* 3 · Stay Collection */}
-      <section className="border-t border-forest/10 bg-white section-y">
+      <section className="section-y">
         <div className="wrap">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <Reveal>
@@ -320,14 +326,14 @@ export default function HomeEditorial() {
 
           <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 md:mt-12 lg:grid-cols-3 lg:items-center lg:gap-10">
             {allFeaturedStays.slice(0, 3).map((room, index) => (
-              <RoomCard key={room.id} room={room} featured={index === 1} />
+              <PopIn key={room.id}><RoomCard room={room} featured={index === 1} /></PopIn>
             ))}
           </div>
         </div>
       </section>
 
       {/* 4 · Stay, Dine & Gather Pillars + Group Buyout Card */}
-      <section className="border-t border-forest/10 bg-white section-y">
+      <section className="pb-56 section-pt md:pb-[24rem]">
         <div className="wrap">
           <Reveal className="head-gap">
             <p className="label">The view from G’Host Villa</p>
@@ -340,10 +346,12 @@ export default function HomeEditorial() {
               <button key={room.id} type="button" aria-pressed={viewRoom === room.id} onClick={() => setViewRoom(room.id)} className={`-mb-px border-b-2 py-3 text-sm font-semibold transition ${viewRoom === room.id ? 'border-forest text-forest' : 'border-transparent text-forest/50 hover:text-forest'}`}>{room.label}</button>
             ))}
           </div>
-          <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0">
+          <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0 py-7">
             {hilltopMoments.map((moment, index) => (
               <Reveal key={moment.tag} delay={index * 0.05} className="w-[68%] shrink-0 snap-start sm:w-[38%] lg:w-auto">
+                <Drift distance={index % 2 ? 26 : -10}>
                 <ViewCard {...moment} href={`/rooms/${viewRoom}-view-room`} label={`${moment.title}: explore the ${viewRoom} view room`} />
+                </Drift>
               </Reveal>
             ))}
           </div>
@@ -374,17 +382,20 @@ export default function HomeEditorial() {
         </div>
       </section>
 
+      </HillTrail>
+
       {/* 5 · Inside G'Host Villa — 6-Photo Mosaic & Lightbox */}
-      <section className="bg-forest-dark py-16 text-white md:py-24">
+      <section className="relative z-10 mist py-16 text-white md:py-24">
+        <RidgeEdge className="text-mist" />
         <div className="wrap">
           <Reveal className="head-gap flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="label !text-sun">{editorial?.gallerySection?.eyebrow || 'Villa gallery'}</p>
+              <p className="label !text-white">{editorial?.gallerySection?.eyebrow || 'Villa gallery'}</p>
               <h2 className="mt-2 font-display font-semibold text-white type-section">
                 {editorial?.gallerySection?.title || 'Inside G’Host Villa.'}
               </h2>
             </div>
-            <p className="text-sm text-white/65">{editorial?.gallerySection?.hint || 'Tap any photo to view it full screen.'}</p>
+            <p className="text-sm text-white">{editorial?.gallerySection?.hint || 'Tap any photo to view it full screen.'}</p>
           </Reveal>
 
           <div
@@ -406,12 +417,14 @@ export default function HomeEditorial() {
                   index === 3 ? 'row-span-2' : ''
                 }`}
               >
+                <WindowDrift>
                 <img
                   src={backendMediaUrl(photo.src)}
                   alt={photo.alt}
                   loading="lazy"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-105 group-hover:opacity-80"
                 />
+                </WindowDrift>
                 <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" aria-hidden="true" />
                 <span className="absolute inset-x-3 bottom-3 inline-flex translate-y-2 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:inset-x-5 sm:bottom-5">
                   <span>View moment</span>
@@ -463,7 +476,8 @@ export default function HomeEditorial() {
       </AnimatePresence>
 
       {/* 7 · Guest Testimonials & Hilltop Video Showcase */}
-      <section aria-label="Guest testimonials" className="bg-white section-y">
+      <HillTrail>
+      <section aria-label="Guest testimonials" className="section-y">
         <div className="wrap">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
             <Reveal className="flex min-h-[26rem] flex-col">
@@ -522,6 +536,7 @@ export default function HomeEditorial() {
             </Reveal>
 
             <Reveal delay={0.1} className="relative min-h-[24rem] overflow-hidden rounded-2xl bg-forest-dark sm:min-h-[28rem]">
+              <WindowDrift>
               <video
                 autoPlay
                 muted
@@ -533,6 +548,7 @@ export default function HomeEditorial() {
               >
                 <source src={backendMediaUrl(editorial?.testimonialsSection?.videoSrc || '/videos/stock-hero.mp4')} type="video/mp4" />
               </video>
+              </WindowDrift>
               <div className="absolute inset-0 bg-forest-dark/20" />
               <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-4 text-white sm:inset-x-7 sm:bottom-7">
                 <p className="text-xs font-bold uppercase tracking-[0.15em]">{editorial?.testimonialsSection?.videoCaption || 'A little more room to breathe'}</p>
@@ -564,7 +580,7 @@ export default function HomeEditorial() {
       </section>
 
       {/* 8 · Location, Map, Quick FAQ & Closing CTA */}
-      <section className="border-t border-forest/10 bg-white section-pt">
+      <section className="section-pt">
         <div className="wrap grid items-start gap-12 pb-14 lg:grid-cols-2 lg:gap-16">
           <Reveal>
             <p className="label">{editorial?.locationSection?.eyebrow || 'Location & map'}</p>
@@ -645,6 +661,7 @@ export default function HomeEditorial() {
 
         <CtaBanner />
       </section>
+      </HillTrail>
     </div>
   )
 }

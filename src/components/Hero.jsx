@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import HeroBookingBar from './HeroBookingBar.jsx'
 import { backendMediaUrl, useBackendData } from '../lib/backend.jsx'
 
@@ -28,6 +28,12 @@ export default function Hero() {
   const shouldReduceMotion = mounted && reducedMotion
   const dragStart = useRef(null)
   const videoRef = useRef(null)
+  const sectionRef = useRef(null)
+  // Scrolling away: the view sinks slowly, the words leave faster. The mountain edge stays put.
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start start', 'end start'] })
+  const mediaY = useTransform(scrollYProgress, [0, 1], ['0%', '22%'])
+  const contentY = useTransform(scrollYProgress, [0, 1], [0, -140])
+  const contentScale = useTransform(scrollYProgress, [0, 1], [1, 0.92])
   const currentMedia = slides[heroIndex % slides.length]
   const nextSlide = useCallback(() => setHeroIndex((index) => (index + 1) % slides.length), [slides.length])
   const previousSlide = useCallback(() => setHeroIndex((index) => (index - 1 + slides.length) % slides.length), [slides.length])
@@ -76,9 +82,10 @@ export default function Hero() {
   }
 
   return (
-    <section id="home" data-hero onPointerDown={(event) => { dragStart.current = event.clientX }} onPointerUp={handlePointerUp} onPointerCancel={() => { dragStart.current = null }}
+    <section ref={sectionRef} id="home" data-hero onPointerDown={(event) => { dragStart.current = event.clientX }} onPointerUp={handlePointerUp} onPointerCancel={() => { dragStart.current = null }}
       className="hero-stay relative z-10 isolate flex cursor-grab items-center bg-forest-dark active:cursor-grabbing">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 isolate overflow-hidden">
+        <motion.div style={shouldReduceMotion ? undefined : { y: mediaY }} className="absolute inset-0 -z-20">
         <AnimatePresence initial={false}>
           {currentMedia.type === 'video' ? (
             <motion.video ref={videoRef} key={currentMedia.src} src={backendMediaUrl(currentMedia.src)} poster={backendMediaUrl(currentMedia.poster)} autoPlay={!shouldReduceMotion} muted playsInline preload="auto" onEnded={nextSlide} initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.8, ease: 'easeInOut' }} className="absolute inset-0 -z-20 h-full w-full object-cover" style={{ objectPosition: currentMedia.position }} />
@@ -86,6 +93,7 @@ export default function Hero() {
             <motion.img key={currentMedia.src} src={backendMediaUrl(currentMedia.src)} alt="" aria-hidden="true" fetchPriority="high" initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: shouldReduceMotion ? 0 : 0.8, ease: 'easeInOut' }} className="absolute inset-0 -z-20 h-full w-full object-cover" style={{ objectPosition: currentMedia.position }} />
           )}
         </AnimatePresence>
+        </motion.div>
         {/* soft green gradient + a whisper of warm tint */}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest-dark/95 via-forest-dark/40 to-forest-dark/5" />
         <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/35 to-transparent" />
@@ -110,7 +118,7 @@ export default function Hero() {
       </div>
 
       <div className="hero-stay-content relative z-[2] mx-auto w-full max-w-[1240px] px-5 text-center sm:px-10 lg:px-16">
-          <div className="hero-stay-stack mx-auto w-full max-w-5xl">
+          <motion.div style={shouldReduceMotion ? undefined : { y: contentY, scale: contentScale }} className="hero-stay-stack mx-auto w-full max-w-5xl">
             <motion.h1
               className="hero-stay-title mx-auto max-w-[1000px] font-display font-semibold text-white"
               style={{ letterSpacing: '-0.045em' }}
@@ -121,7 +129,7 @@ export default function Hero() {
             <div className="w-full" onPointerDown={(event) => event.stopPropagation()} onPointerUp={(event) => event.stopPropagation()}>
               <HeroBookingBar />
             </div>
-          </div>
+          </motion.div>
       </div>
 
       {!shouldReduceMotion && !introDone && (
