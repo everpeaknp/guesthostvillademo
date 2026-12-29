@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
-import { backendMediaUrl, useBackendData } from '../lib/backend.jsx'
 import { HILLS_VIEW, hillLine } from '../data/sarangkotHills.js'
 
 /** True for visitors who prefer reduced motion. False on the server, so the first render always matches. */
@@ -55,41 +54,45 @@ export function WindowDrift({ children }) {
 }
 
 /**
- * White stretch of the page with the view from Sarangkot behind it, drawn as one unbroken line.
- * Scrolling draws it: along the snow peaks, back along the hills, out along the near ridge. The content passes over it.
+ * The page behind the content, with the view from Sarangkot drawn on it as one unbroken line.
+ * Scrolling draws the line along the snow peaks, back along the hills and out along the near ridge.
+ * The ground fades from white to sage for `mist` and back to white after it, and the line changes colour with it.
  */
-export function HillTrail({ children }) {
-  const ref = useRef(null)
+export function HillGround({ head, mist, tail }) {
+  const headRef = useRef(null)
+  const mistRef = useRef(null)
+  const tailRef = useRef(null)
   const still = useStill()
-  const progress = useGlide({ target: ref, offset: ['start 0.75', 'end 0.7'] })
-  const pathLength = useTransform(progress, [0, 0.86], [0, 1])
-  const opacity = useTransform(progress, [0.9, 1], [1, 0])
-  const y = useTransform(progress, [0, 1], [50, -110])
+  const drawHead = useGlide({ target: headRef, offset: ['start 0.75', 'end 0.85'] })
+  const drawTail = useGlide({ target: tailRef, offset: ['start 0.75', 'end 0.7'] })
+  const arrive = useGlide({ target: mistRef, offset: ['start 1', 'start 0.6'] })
+  const leave = useGlide({ target: mistRef, offset: ['end 0.85', 'end 0.4'] })
+  const { scrollYProgress: swap } = useScroll({ target: mistRef, offset: ['end 1.25', 'end 0.85'] })
+
+  const sage = useTransform([arrive, leave], ([a, b]) => Math.max(0, Math.min(1, a) - Math.max(0, b)))
+  const stroke = useTransform(sage, [0, 1], ['rgba(31,61,43,0.25)', 'rgba(255,255,255,0.6)'])
+  // Text turns white only once the ground is dark enough to read it on.
+  const text = useTransform(sage, [0.68, 0.78], ['#1F3D2B', '#FFFFFF'])
+
+  // The line starts over for the last stretch; the change happens while the photos cover it.
+  const draw = useTransform([drawHead, drawTail, swap], ([a, b, s]) => (s < 0.5 ? a : b))
+  const pathLength = useTransform(draw, [0, 0.92], [0, 1])
+  const y = useTransform(draw, [0, 1], [50, -60])
+  const opacity = useTransform([swap, drawTail], ([s, b]) => Math.abs(s - 0.5) * 2 * Math.min(1, Math.max(0, (1 - b) * 10)))
+
   return (
-    <div ref={ref} className="relative z-10 isolate bg-white">
+    <div className="relative z-10 -mt-0.5 isolate bg-white">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden text-forest/25">
-          <motion.svg style={still ? undefined : { y, opacity }} viewBox={`${HILLS_VIEW.x} 0 ${HILLS_VIEW.width} ${HILLS_VIEW.height}`} className="h-auto w-full min-w-[44rem] shrink-0 overflow-visible">
+        <div className="sticky top-0 flex h-[100svh] items-center justify-center overflow-hidden">
+          <motion.div style={{ opacity: sage }} className="mist absolute inset-0" />
+          <motion.svg style={still ? { color: stroke } : { color: stroke, y, opacity }} viewBox={`${HILLS_VIEW.x} 0 ${HILLS_VIEW.width} ${HILLS_VIEW.height}`} className="relative h-auto w-full min-w-[44rem] shrink-0 overflow-visible">
             <motion.path d={hillLine} fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" style={still ? undefined : { pathLength }} />
           </motion.svg>
         </div>
       </div>
-      {children}
+      <div ref={headRef}>{head}</div>
+      <motion.div ref={mistRef} style={{ color: text }}>{mist}</motion.div>
+      <div ref={tailRef}>{tail}</div>
     </div>
-  )
-}
-
-/** The hero's mountain cut-out, for the top edge of a section. Colour comes from the text colour. */
-export function RidgeEdge({ className = '' }) {
-  const backend = useBackendData()
-  const mask = `url(${backendMediaUrl(backend?.home?.hero?.mountainMaskImage || '/images/mountain-edge.svg')})`
-  // The drawing is 217 tall, but below 130 it is solid, so only the part above that is shown.
-  const shape = { maskImage: mask, maskRepeat: 'no-repeat', maskPosition: 'center top', maskSize: '100% 167%' }
-  return (
-    <div
-      aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-0 bottom-[calc(100%-1px)] h-20 bg-current md:h-auto md:aspect-[1024/130] ${className}`}
-      style={{ ...shape, WebkitMaskImage: mask, WebkitMaskRepeat: 'no-repeat', WebkitMaskPosition: 'center top', WebkitMaskSize: '100% 167%' }}
-    />
   )
 }

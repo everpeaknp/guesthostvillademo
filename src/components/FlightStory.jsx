@@ -153,6 +153,9 @@ export default function FlightStory() {
 
   const clipPath = useTransform(scrollYProgress, [0.15 / SCREENS, 1 / SCREENS], ['inset(12% 9% 0% 9% round 36px)', 'inset(0% 0% 0% 0% round 0px)'])
   const tilt = useTransform([u, plate], ([value, { tall }]) => `${(tall ? tiltTall : tiltWide)(value) * 100}%`)
+  // As the film scrolls away, it dissolves into the white page from the bottom up.
+  const { scrollYProgress: leaving } = useScroll({ target: sectionRef, offset: ['end 1.2', 'end 0.2'] })
+  const dissolve = useTransform(leaving, [0, 1], ['0%', '-100%'])
   const layers = useTransform(u, layersFade)
   const layersVisibility = useTransform(layers, (value) => (value > 0 ? 'visible' : 'hidden'))
   const wordY = useTransform(u, (value) => `${wordRise(value)}%`)
@@ -214,13 +217,11 @@ export default function FlightStory() {
         <Caption u={u} still={still} window={[1.05, 1.35, 1.85, 2.3]} className="flight-only">
           <p className="text-lg font-medium md:text-2xl">Machhapuchhre and the Annapurnas, seen from Sarangkot.</p>
         </Caption>
-        <Caption u={u} still={still} window={[3.45, 3.85, 4.5, 4.9]} className="flight-only md:left-auto md:w-[31%]">
+        <Caption u={u} still={still} window={[3.5, 4.05, 8, 9]} className="md:left-auto md:w-[31%]">
           <h3 className="font-display text-4xl font-semibold leading-none tracking-[-0.04em] md:text-5xl xl:text-7xl">This is where you stay.</h3>
-        </Caption>
-        <Caption u={u} still={still} window={[5.5, 6, 8, 9]}>
-          <h3 className="max-w-3xl font-display text-5xl font-semibold leading-[0.98] tracking-[-0.045em] md:text-8xl">And this is the view.</h3>
           <Button href="/rooms" className="mt-6">Choose your room</Button>
         </Caption>
+        <motion.div aria-hidden="true" style={{ y: still ? '-20%' : dissolve }} className="flight-dissolve" />
       </motion.div>
     </section>
   )

@@ -1,8 +1,8 @@
 /*
  * The camera path of the scroll flight on the home page. Everything is a smooth curve of `u`, the screens scrolled
- * (0 = the stage touches the bottom of the window, 1 = it is pinned, 7 = it lets go).
+ * (0 = the stage touches the bottom of the window, 1 = it is pinned, SCREENS = it lets go).
  */
-export const SCREENS = 7
+export const SCREENS = 4.9
 
 /** A curve through the points that never overshoots and never changes speed suddenly (monotone cubic). */
 export function curve(xs, ys) {
@@ -22,10 +22,10 @@ export function curve(xs, ys) {
   }
 }
 
-/** Seconds into the drone clip. */
-export const clipTime = curve([1.95, 3, 3.9, 4.5, 5.5, 6.2, 6.95], [0, 6.5, 15.1, 16.3, 21, 23, 24])
-/** How far the picture is pushed down, in heights of the plate: up at the peaks, down at the villa, up again. */
-export const tiltWide = curve([1.45, 3.9, 4.5, 6.2], [0.1, -0.548, -0.548, 0.081])
+/** Seconds into the drone clip. It comes to rest on the villa and stays there. */
+export const clipTime = curve([1.95, 3, 4.1], [0, 6.5, 16.3])
+/** How far the picture is pushed down, in heights of the plate: up at the peaks, down at the villa. */
+export const tiltWide = curve([1.45, 4.1], [0.1, -0.548])
 export const tiltTall = curve([1.2, 2.4], [0.05, 0])
 /** 1 = close on Machhapuchhre, 0 = the whole picture, for the villa. */
-export const zoomIn = curve([1.6, 3.7, 4.6, 6.3], [1, 0, 0, 1])
+export const zoomIn = curve([1.6, 3.7], [1, 0])

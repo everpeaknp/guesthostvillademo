@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  ArrowRight, Bath, BedDouble, Car, Check, CheckCircle2, Clock, Coffee, MapPin, MessageCircle, Star, Users, Utensils, Wifi,
+  ArrowLeft, ArrowRight, Bath, BedDouble, Car, Check, CheckCircle2, Clock, Coffee, MapPin, MessageCircle, Star, Users, Utensils, Wifi,
 } from 'lucide-react'
 import { faqs } from '../data/faq.js'
 import { buildingLabel, describePrice, rooms } from '../data/rooms.js'
@@ -14,8 +14,9 @@ import { directionsLink, mapEmbed, site, stats, waLink } from '../data/site.js'
 import { gallery } from '../data/gallery.js'
 import CtaBanner from './CtaBanner.jsx'
 import FlightStory from './FlightStory.jsx'
+import { Answers, ClipPanel, PhotoViewer, ReviewSlide, RiseHeading, RoundButton, ViewTabs } from './HomeMotion.jsx'
 import KineticNumber from './KineticNumber.jsx'
-import { Drift, HillTrail, PopIn, RidgeEdge, WindowDrift } from './Parallax.jsx'
+import { Drift, HillGround, PopIn, WindowDrift } from './Parallax.jsx'
 import RoomCard from './RoomCard.jsx'
 import ViewCard from './ViewCard.jsx'
 import { Button, Reveal, StaggerGrid, StaggerItem } from './ui.jsx'
@@ -103,7 +104,8 @@ export default function HomeEditorial() {
   const [stayTab, setStayTab] = useState('all')
   const [viewRoom, setViewRoom] = useState('mountain')
   const [activeGallery, setActiveGallery] = useState(null)
-  const [reviewIndex, setReviewIndex] = useState(0)
+  const [[reviewIndex, reviewDirection], setReview] = useState([0, 1])
+  const [galleryDirection, setGalleryDirection] = useState(1)
   const galleryCloseRef = useRef(null)
   const galleryTriggerRef = useRef(null)
 
@@ -122,22 +124,37 @@ export default function HomeEditorial() {
 
   const quote = currentReviews[reviewIndex] ?? currentReviews[0]
   const changeReview = (direction) =>
-    setReviewIndex((index) => (index + direction + currentReviews.length) % currentReviews.length)
+    setReview(([index]) => [(index + direction + currentReviews.length) % currentReviews.length, direction])
+
+  const photos = currentGallery.slice(0, 6)
+  const photoIndex = photos.findIndex((photo) => photo.src === activeGallery?.src)
+  const changePhoto = (direction) => {
+    setGalleryDirection(direction)
+    setActiveGallery(photos[(photoIndex + direction + photos.length) % photos.length])
+  }
+  const changePhotoRef = useRef(changePhoto)
+  changePhotoRef.current = changePhoto
+  const viewerOpen = !!activeGallery
 
   useEffect(() => {
-    if (reviewIndex >= currentReviews.length) setReviewIndex(0)
+    if (reviewIndex >= currentReviews.length) setReview([0, 1])
   }, [currentReviews.length, reviewIndex])
 
   useEffect(() => {
-    if (!activeGallery) return undefined
+    if (!viewerOpen) return undefined
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     galleryCloseRef.current?.focus()
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') setActiveGallery(null)
+      if (event.key === 'ArrowRight') changePhotoRef.current(1)
+      if (event.key === 'ArrowLeft') changePhotoRef.current(-1)
       if (event.key === 'Tab') {
+        // Keep the focus inside the viewer.
+        const buttons = [...galleryCloseRef.current.closest('[role="dialog"]').querySelectorAll('button')]
+        const next = buttons.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1)
         event.preventDefault()
-        galleryCloseRef.current?.focus()
+        buttons[(next + buttons.length) % buttons.length].focus()
       }
     }
     document.addEventListener('keydown', handleKeyDown)
@@ -146,7 +163,7 @@ export default function HomeEditorial() {
       document.removeEventListener('keydown', handleKeyDown)
       galleryTriggerRef.current?.focus()
     }
-  }, [activeGallery])
+  }, [viewerOpen])
 
   return (
     <div className="bg-white">
@@ -185,8 +202,8 @@ export default function HomeEditorial() {
       {/* 2 · Editorial Intro: Stay, dine & gather (Collage Left, Content Right) */}
       <FlightStory />
 
-      <HillTrail>
-      <RidgeEdge className="text-white" />
+      <HillGround
+      head={<>
       <section className="section-y">
         <div className="wrap grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20">
           {/* Left: Asymmetric Curvy Photo Collage + 2 Overlapping Stat Cards */}
@@ -252,9 +269,9 @@ export default function HomeEditorial() {
             <span className="inline-flex items-center rounded-full border border-forest/30 px-4 py-1 text-[0.65rem] font-bold uppercase tracking-[0.16em] text-forest">
               {editorial?.intro?.eyebrow || 'A hilltop hideaway · Pokhara'}
             </span>
-            <h2 className="mt-5 font-display font-semibold text-forest type-section">
+            <RiseHeading className="mt-5 font-display text-forest type-section">
               {editorial?.intro?.title || 'Stay, dine & gather.'}
-            </h2>
+            </RiseHeading>
             <p className="mt-4 text-sm leading-relaxed text-forest/75 sm:text-base">
               {editorial?.intro?.paragraph1 || 'G’Host Villa brings crisp mountain air, warm rooms and easy hospitality together along the Sarangkot ridge—just 20 minutes above Lakeside Pokhara.'}
             </p>
@@ -308,9 +325,9 @@ export default function HomeEditorial() {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <Reveal>
               <p className="label">{editorial?.stays?.eyebrow || 'Stay collection'}</p>
-              <h2 className="mt-2 font-display font-semibold text-forest type-section">
+              <RiseHeading className="mt-2 font-display text-forest type-section">
                 {editorial?.stays?.title || 'Find a space that fits your plans.'}
-              </h2>
+              </RiseHeading>
             </Reveal>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -333,19 +350,16 @@ export default function HomeEditorial() {
       </section>
 
       {/* 4 · Stay, Dine & Gather Pillars + Group Buyout Card */}
-      <section className="pb-56 section-pt md:pb-[24rem]">
+      <section className="pb-44 section-pt md:pb-80">
         <div className="wrap">
           <Reveal className="head-gap">
             <p className="label">The view from G’Host Villa</p>
-            <h2 className="mt-2 font-display font-semibold text-forest type-section">A different view at every hour.</h2>
+            <RiseHeading className="mt-2 font-display text-forest type-section">A different view at every hour.</RiseHeading>
             <p className="mt-3 text-sm leading-relaxed text-forest/60">From sunrise to city lights, every moment brings a new view.</p>
           </Reveal>
 
-          <div role="group" className="mb-6 flex gap-6 border-b border-forest/10" aria-label="Choose a room view">
-            {[{ id: 'mountain', label: 'Mountain View Room' }, { id: 'city', label: 'City View Room' }].map((room) => (
-              <button key={room.id} type="button" aria-pressed={viewRoom === room.id} onClick={() => setViewRoom(room.id)} className={`-mb-px border-b-2 py-3 text-sm font-semibold transition ${viewRoom === room.id ? 'border-forest text-forest' : 'border-transparent text-forest/50 hover:text-forest'}`}>{room.label}</button>
-            ))}
-          </div>
+          <ViewTabs label="Choose a room view" value={viewRoom} onChange={setViewRoom}
+            options={[{ id: 'mountain', label: 'Mountain View Room' }, { id: 'city', label: 'City View Room' }]} />
           <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0 py-7">
             {hilltopMoments.map((moment, index) => (
               <Reveal key={moment.tag} delay={index * 0.05} className="w-[68%] shrink-0 snap-start sm:w-[38%] lg:w-auto">
@@ -382,27 +396,27 @@ export default function HomeEditorial() {
         </div>
       </section>
 
-      </HillTrail>
+      </>}
 
-      {/* 5 · Inside G'Host Villa — 6-Photo Mosaic & Lightbox */}
-      <section className="relative z-10 mist py-16 text-white md:py-24">
-        <RidgeEdge className="text-mist" />
+      /* 5 · Inside G'Host Villa: 6-Photo Mosaic & Lightbox */
+      mist={
+      <section className="py-16 md:py-24">
         <div className="wrap">
           <Reveal className="head-gap flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="label !text-white">{editorial?.gallerySection?.eyebrow || 'Villa gallery'}</p>
-              <h2 className="mt-2 font-display font-semibold text-white type-section">
+              <p className="label !text-current">{editorial?.gallerySection?.eyebrow || 'Villa gallery'}</p>
+              <RiseHeading className="mt-2 font-display type-section">
                 {editorial?.gallerySection?.title || 'Inside G’Host Villa.'}
-              </h2>
+              </RiseHeading>
             </div>
-            <p className="text-sm text-white">{editorial?.gallerySection?.hint || 'Tap any photo to view it full screen.'}</p>
+            <p className="text-sm">{editorial?.gallerySection?.hint || 'Tap any photo to view it full screen.'}</p>
           </Reveal>
 
           <div
             aria-label="Villa gallery"
             className="grid auto-rows-[150px] grid-cols-2 gap-3 sm:auto-rows-[190px] sm:gap-5 md:grid-cols-4"
           >
-            {currentGallery.slice(0, 6).map((photo, index) => (
+            {photos.map((photo, index) => (
               <motion.button
                 key={photo.src}
                 type="button"
@@ -410,11 +424,16 @@ export default function HomeEditorial() {
                   galleryTriggerRef.current = event.currentTarget
                   setActiveGallery(photo)
                 }}
-                whileHover={{ scale: 0.985 }}
+                aria-label={`Open photo: ${photo.alt}`}
+                initial={{ opacity: 0, y: 36 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.8, delay: (index % 4) * 0.07, ease: [0.22, 0.61, 0.36, 1] }}
+                whileTap={{ scale: 0.98 }}
                 className={`group relative overflow-hidden rounded-2xl text-left ${
                   index === 0 ? 'row-span-2 md:row-span-3' : ''
                 } ${index === 1 ? 'md:row-span-2' : ''} ${index === 2 ? 'md:col-span-2' : ''} ${
-                  index === 3 ? 'row-span-2' : ''
+                  index === 3 ? 'row-span-2' : index === 4 ? 'md:row-span-2' : ''
                 }`}
               >
                 <WindowDrift>
@@ -422,7 +441,7 @@ export default function HomeEditorial() {
                   src={backendMediaUrl(photo.src)}
                   alt={photo.alt}
                   loading="lazy"
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105 group-hover:opacity-80"
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
                 </WindowDrift>
                 <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" aria-hidden="true" />
@@ -435,144 +454,58 @@ export default function HomeEditorial() {
           </div>
         </div>
       </section>
+      }
 
-      <AnimatePresence>
-        {activeGallery && (
-          <motion.div
-            className="fixed inset-0 z-50 grid place-items-center bg-forest-dark/95 p-5 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Expanded gallery image"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActiveGallery(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.96 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.96 }}
-              className="relative max-h-[90svh] max-w-6xl"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <img
-                src={backendMediaUrl(activeGallery.src)}
-                alt={activeGallery.alt}
-                className="max-h-[82svh] w-auto max-w-full rounded-2xl object-contain"
-              />
-              <button
-                ref={galleryCloseRef}
-                type="button"
-                aria-label="Close gallery"
-                onClick={() => setActiveGallery(null)}
-                className="absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-forest-dark/80 text-2xl text-white transition hover:bg-sun hover:text-forest-dark"
-              >
-                ×
-              </button>
-              <p className="mt-3 text-sm text-white/75">{activeGallery.alt}</p>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* 7 · Guest Testimonials & Hilltop Video Showcase */}
-      <HillTrail>
+      /* 7 · Guest Testimonials & Hilltop Video Showcase */
+      tail={<>
       <section aria-label="Guest testimonials" className="section-y">
         <div className="wrap">
           <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
             <Reveal className="flex min-h-[26rem] flex-col">
               <p className="label">{editorial?.testimonialsSection?.eyebrow || 'Testimonials'}</p>
-              <h2 className="mt-2 font-display font-semibold text-forest type-section">
+              <RiseHeading className="mt-2 font-display text-forest type-section">
                 {editorial?.testimonialsSection?.title || 'What guests say.'}
-              </h2>
-              <span className="mt-6 block font-display text-6xl leading-none text-sun-text">“</span>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={quote.name}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <blockquote className="mt-2 max-w-xl font-display text-2xl leading-[1.14] tracking-[-0.03em] text-forest sm:text-3xl">
-                    {quote.text}
-                  </blockquote>
-                  <div className="mt-6 flex items-center gap-4">
-                    <span className="grid h-11 w-11 place-items-center rounded-full bg-sun font-display text-lg font-semibold text-forest-dark">
-                      {quote.name.charAt(0)}
-                    </span>
-                    <div>
-                      <p className="font-semibold text-forest">
-                        {quote.name}{' '}
-                        <span className="rounded-full border border-forest/15 px-2.5 py-0.5 text-[0.68rem] font-semibold text-forest/70">
-                          {quote.trip}
-                        </span>
-                      </p>
-                      <p className="mt-0.5 text-xs text-forest/60">
-                        {quote.country} · {quote.source} · {'★'.repeat(quote.rating)}
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+              </RiseHeading>
+              <span className="-mb-6 mt-6 block font-serif text-7xl leading-none text-sun-text" aria-hidden="true">“</span>
+              <ReviewSlide quote={quote} direction={reviewDirection} onGo={changeReview} />
               <div className="mt-auto flex gap-3 pt-8">
-                <button
-                  type="button"
-                  onClick={() => changeReview(-1)}
-                  aria-label="Previous testimonial"
-                  className="grid h-11 w-11 place-items-center rounded-full border border-forest/20 text-forest transition hover:bg-forest hover:text-white"
-                >
-                  ←
-                </button>
-                <button
-                  type="button"
-                  onClick={() => changeReview(1)}
-                  aria-label="Next testimonial"
-                  className="grid h-11 w-11 place-items-center rounded-full border border-forest/20 text-forest transition hover:bg-forest hover:text-white"
-                >
-                  →
-                </button>
+                <RoundButton label="Previous testimonial" onClick={() => changeReview(-1)}><ArrowLeft className="h-4 w-4" aria-hidden="true" /></RoundButton>
+                <RoundButton label="Next testimonial" onClick={() => changeReview(1)}><ArrowRight className="h-4 w-4" aria-hidden="true" /></RoundButton>
               </div>
             </Reveal>
 
             <Reveal delay={0.1} className="relative min-h-[24rem] overflow-hidden rounded-2xl bg-forest-dark sm:min-h-[28rem]">
-              <WindowDrift>
-              <video
-                autoPlay
-                muted
-                playsInline
-                loop
-                preload="metadata"
+              <ClipPanel
+                src={backendMediaUrl(editorial?.testimonialsSection?.videoSrc || '/videos/stock-hero.mp4')}
                 poster={backendMediaUrl(editorial?.testimonialsSection?.videoPoster || '/images/day-aerial.webp')}
-                className="absolute inset-0 h-full w-full object-cover"
-              >
-                <source src={backendMediaUrl(editorial?.testimonialsSection?.videoSrc || '/videos/stock-hero.mp4')} type="video/mp4" />
-              </video>
-              </WindowDrift>
-              <div className="absolute inset-0 bg-forest-dark/20" />
-              <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-4 text-white sm:inset-x-7 sm:bottom-7">
-                <p className="text-xs font-bold uppercase tracking-[0.15em]">{editorial?.testimonialsSection?.videoCaption || 'A little more room to breathe'}</p>
-                <span className="grid h-11 w-11 place-items-center rounded-full border border-white/60 bg-white/90 text-forest" aria-hidden="true">
-                  ▶
-                </span>
-              </div>
+                caption={editorial?.testimonialsSection?.videoCaption || 'A little more room to breathe'}
+              />
             </Reveal>
           </div>
 
-          <StaggerGrid className="mt-10 grid gap-5 md:grid-cols-3">
-            {currentReviews.slice(0, 3).map((r) => (
+          {/* Pick a review to read it in full above */}
+          <StaggerGrid className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {currentReviews.slice(0, 4).map((r, index) => (
               <StaggerItem key={r.name} className="h-full">
-                <blockquote className="flex h-full flex-col rounded-2xl border border-forest/15 bg-white p-5 shadow-soft">
-                  <div className="flex items-center gap-1 text-sun">
+                <button
+                  type="button"
+                  aria-pressed={index === reviewIndex}
+                  onClick={() => setReview([index, index < reviewIndex ? -1 : 1])}
+                  className="relative flex h-full w-full flex-col rounded-2xl border border-forest/15 bg-white p-5 text-left transition-colors hover:border-forest/40"
+                >
+                  {index === reviewIndex && (
+                    <motion.span layoutId="chosen-review" transition={{ type: 'spring', stiffness: 260, damping: 30 }} className="pointer-events-none absolute -inset-px rounded-2xl border-2 border-forest" aria-hidden="true" />
+                  )}
+                  <span className="flex items-center gap-1 text-sun" aria-hidden="true">
                     {Array.from({ length: r.rating }, (_, i) => (
-                      <Star key={i} className="h-3.5 w-3.5 fill-sun" aria-hidden="true" />
+                      <Star key={i} className="h-3.5 w-3.5 fill-sun" />
                     ))}
-                  </div>
-                  <p className="mt-3 flex-1 text-sm leading-relaxed text-forest/80">“{r.short}”</p>
-                  <footer className="mt-4 border-t border-forest/10 pt-3 text-xs font-semibold text-forest">
-                    {r.name} <span className="font-normal text-forest/55">· {r.country}</span>
-                  </footer>
-                </blockquote>
+                  </span>
+                  <span className="mt-3 flex-1 text-sm leading-relaxed text-forest/80">“{r.short}”</span>
+                  <span className="mt-4 text-xs font-semibold text-forest">
+                    {r.name} <span className="font-normal text-forest/70">· {r.country}</span>
+                  </span>
+                </button>
               </StaggerItem>
             ))}
           </StaggerGrid>
@@ -584,9 +517,9 @@ export default function HomeEditorial() {
         <div className="wrap grid items-start gap-12 pb-14 lg:grid-cols-2 lg:gap-16">
           <Reveal>
             <p className="label">{editorial?.locationSection?.eyebrow || 'Location & map'}</p>
-            <h2 className="mt-2 font-display font-semibold text-forest type-section">
+            <RiseHeading className="mt-2 font-display text-forest type-section">
               {editorial?.locationSection?.title || 'Easy to reach, above it all.'}
-            </h2>
+            </RiseHeading>
             <p className="mt-3 text-sm leading-relaxed text-forest/75">{currentSite.address}</p>
 
             <div className="mt-5 grid grid-cols-2 gap-3">
@@ -633,20 +566,10 @@ export default function HomeEditorial() {
 
           <Reveal delay={0.08}>
             <p className="label">{editorial?.locationSection?.faqEyebrow || 'FAQ'}</p>
-            <h2 className="mt-2 font-display font-semibold text-forest type-section">
+            <RiseHeading className="mt-2 font-display text-forest type-section">
               {editorial?.locationSection?.faqTitle || 'Quick answers.'}
-            </h2>
-            <div className="mt-5 divide-y divide-forest/15 border-y border-forest/15">
-              {currentFaqs.slice(0, 5).map((faq) => (
-                <details key={faq.q} className="group py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-sm font-semibold text-forest">
-                    <span>{faq.q}</span>
-                    <span className="text-lg text-forest/60 transition group-open:rotate-45">+</span>
-                  </summary>
-                  <p className="max-w-2xl pt-3 text-sm leading-relaxed text-forest/75">{faq.a}</p>
-                </details>
-              ))}
-            </div>
+            </RiseHeading>
+            <Answers items={currentFaqs.slice(0, 5)} />
             <div className="mt-6">
               <Link
                 href={currentFaqHref}
@@ -661,7 +584,15 @@ export default function HomeEditorial() {
 
         <CtaBanner />
       </section>
-      </HillTrail>
+      </>}
+      />
+
+      <AnimatePresence>
+        {activeGallery && (
+          <PhotoViewer photo={activeGallery} src={backendMediaUrl(activeGallery.src)} index={photoIndex} count={photos.length}
+            direction={galleryDirection} onGo={changePhoto} onClose={() => setActiveGallery(null)} closeRef={galleryCloseRef} />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
