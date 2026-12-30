@@ -55,7 +55,7 @@ function Brand({ siteData = site }) {
       <span className="grid h-8 w-8 place-items-center">
         <img src={backendMediaUrl(siteData.logoImage || '/images/logo-icon.webp')} alt="" width="36" height="26" className="h-5 w-auto" />
       </span>
-      <span className="whitespace-nowrap text-[1.55rem] font-semibold leading-none tracking-[-0.03em]">
+      <span className="whitespace-nowrap text-[1.3rem] min-[380px]:text-[1.55rem] font-semibold leading-none tracking-[-0.03em]">
         {siteData.name || "G'Host Villa"}
       </span>
     </Link>
@@ -107,7 +107,7 @@ export default function Navbar() {
     <>
       <motion.header style={{ color, textShadow }} className={`site-serif fixed inset-x-0 top-0 z-40 transition-[translate,transform,opacity] duration-300 ${hideOnRoomsScroll ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}>
         <motion.div aria-hidden="true" style={{ opacity: glass }} className="nav-glass" />
-        <div className="relative mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
+        <div className="relative mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between gap-2 px-3 min-[380px]:px-5 sm:gap-6 sm:px-8 lg:px-12">
           <Brand siteData={currentSite} />
 
           <div className="flex items-center gap-7">
@@ -123,7 +123,7 @@ export default function Navbar() {
               ))}
             </nav>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 min-[380px]:gap-2.5">
               <SeasonMenu />
               <Link
                 href="/user"

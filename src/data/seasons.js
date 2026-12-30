@@ -3,10 +3,10 @@
 // Temperatures are usual lows and highs in Pokhara; the ridge is a little cooler.
 // The pictures in public/images/seasons are our own photos, recoloured. Replace a file there to use a real one.
 export const seasons = [
-  { id: 'spring', name: 'Spring', months: 'March to May', temp: '13 to 30 °C', swatch: ['#74253F', '#EE8FA2'] },
-  { id: 'monsoon', name: 'Monsoon', months: 'June to September', temp: '21 to 30 °C', swatch: ['#0E4A4C', '#5CC0A4'] },
-  { id: 'autumn', name: 'Autumn', months: 'October and November', temp: '13 to 27 °C', swatch: ['#6A3414', '#EC8F22'] },
-  { id: 'winter', name: 'Winter', months: 'December to February', temp: '7 to 22 °C', swatch: ['#1F3759', '#F2A97C'] },
+  { id: 'spring', name: 'Spring', months: 'Mar to May', temp: '13 to 30 °C', swatch: ['#74253F', '#EE8FA2'] },
+  { id: 'monsoon', name: 'Monsoon', months: 'Jun to Sep', temp: '21 to 30 °C', swatch: ['#0E4A4C', '#5CC0A4'] },
+  { id: 'autumn', name: 'Autumn', months: 'Oct and Nov', temp: '13 to 27 °C', swatch: ['#6A3414', '#EC8F22'] },
+  { id: 'winter', name: 'Winter', months: 'Dec to Feb', temp: '7 to 22 °C', swatch: ['#1F3759', '#F2A97C'] },
 ]
 
 export const SEASON_KEY = 'villa-season'
