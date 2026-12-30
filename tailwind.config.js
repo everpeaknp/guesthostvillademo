@@ -22,10 +22,8 @@ export default {
       // White as a surface is the paper of the season. White as text stays white.
       backgroundColor: { white: 'rgb(var(--c-ground) / <alpha-value>)', cream: 'rgb(var(--c-ground) / <alpha-value>)', sand: 'rgb(var(--c-ground) / <alpha-value>)' },
       fontFamily: {
-        // Headings use the serif (see "Headings" in globals.css); numbers, labels and copy use Inter
-        serif: ['"Crimson Text"', 'Georgia', '"Times New Roman"', 'serif'],
-        display: ['Inter', '-apple-system', '"Helvetica Neue"', 'Arial', 'sans-serif'],
-        body: ['Inter', '-apple-system', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        // One font for the whole site. Every family name points at it, so no page can drift.
+        ...Object.fromEntries(['sans', 'serif', 'mono', 'display', 'body'].map((name) => [name, ['"Crimson Text"', 'Georgia', '"Times New Roman"', 'serif']])),
       },
       boxShadow: {
         warm: '0 14px 34px -16px rgba(47,74,58,.35)',

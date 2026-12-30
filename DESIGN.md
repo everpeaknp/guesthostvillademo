@@ -35,8 +35,8 @@ The dropdown in the menu bar (`SeasonMenu.jsx`) changes the whole site: colours,
 
 ## System
 - Ground #FFFFFF, ink #1F3D2B, muted ink at 75%, hairline ink at 15%, accent #E5A924.
-- Pinyon Script for one word in each half of the hero sentence, nowhere else.
-- Crimson Text 400 for headings, Inter for everything else. Section headings 2.5rem to 5rem, tracking -0.035em.
+- No second typeface. The word that used to be in script ("above", "Pokhara") is Crimson Text italic.
+- Crimson Text for everything: headings at 400, copy, labels, prices and forms. Running text uses font-size-adjust 0.46 so it stays easy to read. Section headings 2.5rem to 5rem, tracking -0.035em.
 - Apple-like spacing: `.air` 6rem to 11rem above and below, `.air-gap` 2.5rem to 5rem under a heading, 1.25rem between tiles.
 - One radius: 1.75rem. Hairlines, no shadows on content.
 - Frames stay on the grid. Only what is inside a frame moves.

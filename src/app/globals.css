@@ -60,7 +60,11 @@
 @layer base {
   /* 1rem = 17px (Apple's body size) so copy is never smaller than 17px */
   html { font-size: 106.25%; scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
-  body { @apply bg-white font-body text-ink antialiased; line-height: 1.47; letter-spacing: -0.011em; font-feature-settings: 'ss01', 'cv11'; }
+  body { @apply bg-white font-body text-ink antialiased; line-height: 1.47;
+    /* Crimson Text has small lower-case letters. This keeps running text as easy to read as before. */
+    font-size-adjust: 0.46; }
+  /* Headings and the navbar, footer and booking box were already sized for this font */
+  h1, h2, h3, .h2, blockquote.font-display, .site-serif, .hero-title { font-size-adjust: none; }
   h1, h2, h3, h4 { @apply font-display; letter-spacing: -0.025em; }
   :focus-visible { outline: 3px solid rgb(var(--c-forest)); outline-offset: 3px; border-radius: 6px; }
   .on-dark :focus-visible { outline-color: #FFFFFF; }
@@ -101,7 +105,7 @@
   .type-item { font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem); line-height: 1.25; letter-spacing: -0.02em; }
   /* Minimal pages (About, FAQ): one simple system sans, regular weights, no tracking tricks.
      Body copy stays at 1rem (17px) or larger. */
-  .minimal { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Inter, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; }
+  .minimal { letter-spacing: 0; }
   .minimal h1, .minimal h2, .minimal h3 { font-family: inherit; font-weight: 500; letter-spacing: -0.01em; }
   .t-display { font-size: clamp(1.875rem, 1.35rem + 2.6vw, 3.25rem); line-height: 1.03; text-wrap: balance; }
   .t-h2 { font-size: clamp(1.5rem, 1.15rem + 1.7vw, 2.5rem); line-height: 1.06; text-wrap: balance; }
@@ -254,8 +258,8 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 .hero-words { position: relative; display: block; width: 6.9em; height: 2.7em; margin-inline: auto; font-family: 'Crimson Text', Georgia, serif; letter-spacing: -.045em; text-shadow: 0 0 .35em rgb(255 255 255 / .28); }
 .hero-word { position: absolute; white-space: nowrap; }
 .hero-word:nth-child(1) { left: 0; top: .28em; }
-.hero-script { left: 1.55em; top: -.08em; font-family: 'Pinyon Script', cursive; font-size: 1.42em; letter-spacing: -.01em; }
-.hero-word.hero-script { left: 1.2em; }
+.hero-script { left: 1.55em; top: -.08em; font-style: italic; font-size: 1.2em; letter-spacing: -.04em; }
+.hero-word.hero-script { left: 1.4em; }
 .hero-small { left: 9.6em; top: 1.95em; font-size: .52em; font-style: italic; }
 .hero-big { right: 0; top: .82em; font-size: 1.5em; font-style: italic; line-height: 1; letter-spacing: -.06em; }
 .hero-book { bottom: 6.5rem; }
@@ -280,7 +284,7 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 .valley-paper { position: absolute; inset: 0; background: linear-gradient(100deg, transparent, rgb(var(--c-ground)) 18%); }
 .valley-title { font-size: clamp(2.6rem, 1.4rem + 5.2vw, 6.25rem); line-height: .95; letter-spacing: -.04em; }
 .valley-title em { white-space: nowrap; }
-.valley-title .script { display: inline-block; padding-inline: .08em .16em; font-family: 'Pinyon Script', cursive; font-size: 1.4em; line-height: .7; letter-spacing: 0; }
+.valley-title .script { display: inline-block; padding-inline: .08em .16em; font-style: italic; line-height: .95; letter-spacing: -.02em; }
 
 /* The road up. On wide screens the drawing slides in beside the text; on phones it follows the pen. */
 .road { position: relative; display: flex; justify-content: center; padding-bottom: 3rem; margin-top: 3rem; }
