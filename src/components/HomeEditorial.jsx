@@ -2,23 +2,26 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Images } from 'lucide-react'
+import { AnimatePresence } from 'framer-motion'
+import { ArrowRight } from 'lucide-react'
 import { faqs } from '../data/faq.js'
 import { gallery } from '../data/gallery.js'
 import { reviews } from '../data/reviews.js'
-import { describePrice, rooms } from '../data/rooms.js'
+import { MAP_ADD, rooms } from '../data/rooms.js'
 import { directionsLink, mapEmbed, site, stats, waLink } from '../data/site.js'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
-import { Answers, PhotoViewer, RiseHeading, RoundButton, ViewTabs } from './HomeMotion.jsx'
+import { Answers, PhotoViewer, RiseHeading, ViewTabs } from './HomeMotion.jsx'
 import KineticNumber from './KineticNumber.jsx'
-import { ValleyScene, RangeLine, RoadScene } from './LineScenes.jsx'
-import { DuskGround, WindowDrift } from './Parallax.jsx'
-import ViewCard from './ViewCard.jsx'
+import { ValleyScene, RoadScene } from './LineScenes.jsx'
+import Experiences from './Experiences.jsx'
+import RoomIndex from './RoomIndex.jsx'
+import StayPlanner from './StayPlanner.jsx'
+import VillaDetails from './VillaDetails.jsx'
+import ViewStage from './ViewStage.jsx'
 import { Button } from './ui.jsx'
 
 /*
- * The home page after the hero. One pen line draws the hill: the two houses, the range behind them, and the road up from the lake.
+ * The home page after the hero. One pen line draws the hill: the valley below and the road up from the lake.
  * See DESIGN.md. Spacing comes from .air (sections) and .air-gap (under headings); every frame has the same 1.75rem corner.
  */
 
@@ -35,20 +38,21 @@ const stayFilters = [
   { id: 'groups', label: 'Groups and whole villa', roomIds: ['pyramid-dome-house', 'villa-top-floor', 'whole-villa'] },
 ]
 
-// To show a clip on a card, add  video: '...'  with the path of a file in public/videos. The image stays as its cover.
-const moments = [
-  { title: 'Machhapuchhre from the villa', video: '/videos/hero-ridge.mp4', image: '/images/hero-ridge.jpg', position: '60% 30%', shape: 'aspect-[4/5] sm:aspect-[16/9]', alt: 'Machhapuchhre and the Annapurna range above the villa and Pokhara valley' },
-  { title: 'Both houses and the valley', image: '/images/about-aerial.jpg', position: '50% 60%', shape: 'aspect-[4/3]', alt: 'The main villa and the pyramid building on the ridge, with Pokhara and a forested hill behind them' },
-  { title: 'The roofs from above', video: '/videos/hero-rooftops.mp4', image: '/images/hero-rooftops.jpg', position: '60% 50%', shape: 'aspect-[4/3]', alt: 'The tiled villa roof and the glass-topped pyramid roof seen from directly above' },
+// To show a clip in a view, add  video: '...'  with the path of a file in public/videos. The image stays as its cover.
+const views = [
+  { name: 'The mountains', seasonal: true, video: '/videos/hero-ridge.mp4', image: '/images/hero-ridge.jpg', position: '72% 40%', alt: 'Machhapuchhre and the Annapurna range above the villa and Pokhara valley' },
+  { name: 'The valley', image: '/images/about-aerial.jpg', position: '60% 50%', alt: 'The main villa and the pyramid building on the ridge, with Pokhara and a forested hill behind them' },
+  { name: 'From above', video: '/videos/hero-rooftops.mp4', image: '/images/hero-rooftops.jpg', position: '68% 50%', alt: 'The tiled villa roof and the glass-topped pyramid roof seen from directly above' },
+  { name: 'After dark', image: '/images/night-aerial.webp', position: '62% 60%', alt: 'The villa lit up at night among dark forested hills, with the lights of Pokhara behind' },
 ]
 
 /** The one heading pattern of the page: title, a line of text, and at most one thing on the right. */
-function SectionHead({ title, text, action, light = false }) {
+function SectionHead({ title, text, action }) {
   return (
     <div className="air-gap flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
       <div className="max-w-3xl">
-        <RiseHeading className={`font-display type-air ${light ? '' : 'text-forest'}`}>{title}</RiseHeading>
-        {text && <p className={`mt-5 max-w-xl text-lg leading-relaxed ${light ? '' : 'text-forest/75'}`}>{text}</p>}
+        <RiseHeading className="font-display type-air text-forest">{title}</RiseHeading>
+        {text && <p className="mt-5 max-w-xl text-lg leading-relaxed text-forest/75">{text}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -63,37 +67,6 @@ function MoreLink({ href, children }) {
   )
 }
 
-function StayCard({ room }) {
-  const price = room.price ? `NPR ${Number(room.price).toLocaleString('en-US')}` : 'Ask us'
-  return (
-    <Link href={`/rooms/${room.slug || room.id}`} className="group block rounded-[1.75rem]">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-forest/5">
-        <WindowDrift>
-          <img src={backendMediaUrl(room.image)} alt={room.alt || room.name} loading="lazy" className="h-full w-full object-cover transition duration-1000 group-hover:scale-[1.04] motion-reduce:transform-none" />
-        </WindowDrift>
-      </div>
-      <h3 className="mt-6 text-3xl leading-none text-forest">{room.name.replace(/\s*\(.*\)$/, '').replace(/^Entire /, '')}</h3>
-      <p className="mt-3 text-base text-forest/75">{room.capacity}</p>
-      <p className="mt-1 text-base text-forest"><span className="font-semibold">{price}</span> {room.price ? room.rateType || 'per night' : 'on WhatsApp'}</p>
-    </Link>
-  )
-}
-
-/** One way to book: name, what it covers, price and link on one line. */
-function PlanRow({ title, text, price, note, href, cta }) {
-  return (
-    <li className="grid gap-x-8 gap-y-4 py-9 md:grid-cols-[1fr_1.4fr_auto_10.5rem] md:items-center lg:gap-x-12">
-      <h3 className="text-3xl leading-none text-forest lg:text-4xl">{title}</h3>
-      <p className="max-w-md text-base leading-relaxed text-forest/75">{text}</p>
-      <p className="text-lg font-semibold tabular-nums text-forest md:w-44">
-        {price}
-        <span className="block text-sm font-normal text-forest/70">{note}</span>
-      </p>
-      <Button href={href} variant="outline" arrow={false} className="justify-self-start md:w-full">{cta}</Button>
-    </li>
-  )
-}
-
 export default function HomeEditorial() {
   const backend = useBackendData()
   const home = backend?.home
@@ -105,8 +78,6 @@ export default function HomeEditorial() {
   const currentFaqs = backend?.faq?.faqs?.length ? backend.faq.faqs : faqs
   const currentGallery = home?.gallery?.length ? home.gallery : gallery
   const currentFilters = home?.stayFilters?.length ? home.stayFilters : stayFilters
-  const listed = (home?.amenities ?? []).map((item) => item.label).filter((label) => !/breakfast/i.test(label))
-  const amenities = listed.length ? listed.join(', ') : 'hot water, Wi-Fi and free parking'
   const times = {
     lakeside: editorial?.locationSection?.lakesideTime || 'About 20 minutes',
     airport: editorial?.locationSection?.airportTime || '30 minutes',
@@ -116,15 +87,6 @@ export default function HomeEditorial() {
 
   // Rooms
   const [stayTab, setStayTab] = useState('all')
-  const shelf = useRef(null)
-  const pickStays = (id) => {
-    setStayTab(id)
-    shelf.current?.scrollTo({ left: 0 })
-  }
-  const moveShelf = (direction) => {
-    const step = shelf.current.firstElementChild.offsetWidth + 20
-    shelf.current.scrollBy({ left: direction * step, behavior: 'smooth' })
-  }
   const backendRooms = backend?.stays?.rooms
   const allRooms = backendRooms?.length ? backendRooms : rooms
   const featuredIds = editorial?.stays?.featuredStayIds?.length ? editorial.stays.featuredStayIds : stayIds
@@ -135,14 +97,10 @@ export default function HomeEditorial() {
     return ids.map((id) => allRooms.find((room) => room.id === id)).filter(Boolean)
   }, [allRooms, currentFilters, featuredIds, stayTab])
 
-  // Ways to stay: "from" prices come from the lowest-priced room
-  const cheapest = allRooms.filter((room) => room.price && room.rateType !== 'per person').sort((a, b) => a.price - b.price)[0]
-  const from = (plan) => (cheapest ? `From ${describePrice(cheapest, 2, plan).main}` : 'Ask us')
-
-  // Photos: the four moments first, then the rest of the gallery
+  // Photos: the four views first, then the rest of the gallery
   const photos = [
-    ...moments.map(({ image, alt }) => ({ src: image, alt })),
-    ...currentGallery.filter((photo) => !moments.some((moment) => moment.image === photo.src)),
+    ...views.map(({ image, alt }) => ({ src: image, alt })),
+    ...currentGallery.filter((photo) => !views.some((view) => view.image === photo.src)),
   ]
   const [[photoIndex, photoDirection], setPhoto] = useState([-1, 1])
   const viewerOpen = photoIndex >= 0
@@ -181,56 +139,76 @@ export default function HomeEditorial() {
     }
   }, [viewerOpen, count])
 
-  const head = (
-    <>
+  return (
+    <div className="bg-white">
+      {/* The headline of the hero ends here */}
+      <ValleyScene>
+        <RiseHeading className="valley-title font-display text-forest">with <span className="script">Pokhara</span> <em>at your feet</em></RiseHeading>
+        <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-forest/80">
+          {editorial?.intro?.paragraph1 || 'Two houses on the Sarangkot ridge: a main villa, and a pyramid-roofed house with our restaurant. Book one room, one floor or everything, for up to 15 people.'}
+        </p>
+        <div className="mt-3"><MoreLink href="/about">About the villa</MoreLink></div>
+      </ValleyScene>
+
+      {/* Ratings and partners */}
+      <section aria-label="Ratings and partners" className="pt-16 md:pt-24">
+        <div className="wrap">
+          <div className="mx-auto grid max-w-5xl grid-cols-3 gap-x-4 md:gap-x-10">
+            {currentStats.map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="site-serif whitespace-nowrap text-[1.6rem] font-normal leading-none text-black sm:text-6xl lg:text-7xl">
+                  <KineticNumber value={stat.value} suffix={stat.suffix} />
+                </p>
+                <p className="mx-auto mt-3 max-w-[14rem] text-sm leading-snug text-black md:mt-4 md:text-base">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+          <ul className="mt-14 flex flex-wrap items-center justify-center gap-x-12 gap-y-2 md:mt-20">
+            {currentTrustBadges.map((badge) => (
+              <li key={badge.name}>
+                <a href={badge.href} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-2 text-sm text-black">
+                  <span className="font-semibold underline-offset-4 group-hover:underline">{badge.name}</span>
+                  {badge.detail && <span className="text-black/70">{badge.detail}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <VillaDetails home={home} />
+
       {/* Rooms */}
       <section id="stays" className="air">
         <div className="wrap">
           <SectionHead
             title={editorial?.stays?.title || 'Rooms and prices'}
-            text={`Breakfast is included with every stay. You also get ${amenities}.`}
+            text="Breakfast is included with every stay."
             action={<MoreLink href={editorial?.stays?.viewAllHref || '/rooms'}>{editorial?.stays?.viewAllLabel || 'View all rooms'}</MoreLink>}
           />
-          <div className="flex items-end justify-between gap-6">
-            <div className="min-w-0"><ViewTabs label="Filter stays by group size" options={currentFilters} value={stayTab} onChange={pickStays} /></div>
-            <div className="hidden shrink-0 gap-3 md:flex">
-              <RoundButton label="Previous rooms" onClick={() => moveShelf(-1)}><ArrowLeft className="h-4 w-4" aria-hidden="true" /></RoundButton>
-              <RoundButton label="More rooms" onClick={() => moveShelf(1)}><ArrowRight className="h-4 w-4" aria-hidden="true" /></RoundButton>
-            </div>
-          </div>
-        </div>
-        <div className="shelf-frame mt-10">
-        <ul ref={shelf} className="shelf no-scrollbar">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {stays.map((room) => (
-              <motion.li key={room.id} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease: [0.22, 0.61, 0.36, 1] }}>
-                <StayCard room={room} />
-              </motion.li>
-            ))}
-          </AnimatePresence>
-        </ul>
+          <ViewTabs label="Filter stays by group size" options={currentFilters} value={stayTab} onChange={setStayTab} />
+          <div className="mt-10"><RoomIndex key={stayTab} stays={stays} /></div>
         </div>
       </section>
 
-      {/* Ways to stay */}
+      {/* Meals, groups and the price */}
       <section id="packages" className="air">
         <div className="wrap">
-          <SectionHead title="Meal plans and group stays" action={<MoreLink href="/packages">Work out your price</MoreLink>} />
-          <ul className="divide-y divide-forest/15 border-y border-forest/15">
-            <PlanRow title="Bed & breakfast" text="A room and breakfast every morning. Order lunch and dinner from the menu when you want them." price={from('BB')} note="per night for two" href="/packages/bb" cta="See rates" />
-            <PlanRow title="Half board" text="A room, breakfast, and either lunch or dinner every day." price={from('MAP')} note="per night for two" href="/packages/map" cta="See rates" />
-            <PlanRow title="Groups" text="A private section, a whole floor or the whole villa. Welcome drinks and breakfast are included." price="From NPR 1,500" note="per person"
-              href={whatsApp(editorial?.pillarsSection?.buyoutWhatsappText || "Hello G'Host Villa! I would like to enquire about a group booking or whole-villa stay.")}
-              cta={editorial?.pillarsSection?.buyoutCtaLabel || 'Ask us'} />
-          </ul>
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-forest/75">
-            We can also set up a garden BBQ and bonfire, or flowers and a dinner table for a birthday. Ask when you book.
-          </p>
+          <SectionHead title="Plan your stay" />
+          <StayPlanner rooms={allRooms} mapAdd={backend?.stays?.MAP_ADD ?? MAP_ADD} whatsApp={whatsApp} />
+        </div>
+      </section>
+
+      {/* Experiences */}
+      <section id="experiences" className="air">
+        <div className="wrap">
+          <SectionHead title="Things to do here" text="Close by, people paraglide from Sarangkot and row on Phewa Lake." />
+          <Experiences />
         </div>
       </section>
 
       {/* Restaurant */}
-      <section id="restaurant" className="air pb-40 md:pb-64">
+      <section id="restaurant" className="air">
         <div className="wrap text-center">
           <RiseHeading className="font-display type-air text-forest">The pyramid restro and bar</RiseHeading>
           <p className="mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-forest/75">
@@ -239,35 +217,9 @@ export default function HomeEditorial() {
           <div className="mt-6"><MoreLink href="/menu">See the menu</MoreLink></div>
         </div>
       </section>
-    </>
-  )
 
-  const day = (
-    <section id="gallery" className="pb-24 pt-16 md:pb-40 md:pt-24">
-      <div className="wrap">
-        <SectionHead
-          light
-          title="What you wake up to"
-          action={(
-            <button type="button" onClick={openPhoto(0)} className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 text-[0.95rem] font-semibold text-forest transition-colors hover:bg-sun">
-              <Images className="h-4 w-4" aria-hidden="true" /> See all {photos.length} photos
-            </button>
-          )}
-        />
-      </div>
-      <RangeLine />
-      <div className="wrap relative -mt-2 grid gap-x-5 gap-y-12 sm:grid-cols-2">
-        {moments.map((moment, index) => (
-          <div key={moment.title} className={index ? '' : 'sm:col-span-2'}>
-            <ViewCard {...moment} onOpen={openPhoto(index)} />
-          </div>
-        ))}
-      </div>
-    </section>
-  )
+      <ViewStage title="Around the villa" views={views} photoCount={photos.length} onOpen={openPhoto} />
 
-  const tail = (
-    <>
       {/* Reviews */}
       <section aria-label="Guest reviews" className="air">
         <div className="wrap">
@@ -309,47 +261,6 @@ export default function HomeEditorial() {
           </div>
         </div>
       </section>
-    </>
-  )
-
-  return (
-    <div className="bg-white">
-      {/* The headline of the hero ends here */}
-      <ValleyScene>
-        <RiseHeading className="valley-title font-display text-forest">with <span className="script">Pokhara</span> <em>at your feet</em></RiseHeading>
-        <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-forest/80">
-          {editorial?.intro?.paragraph1 || 'Two houses on the Sarangkot ridge: a main villa, and a pyramid-roofed house with our restaurant. Book one room, one floor or everything, for up to 15 people.'}
-        </p>
-        <div className="mt-3"><MoreLink href="/about">About the villa</MoreLink></div>
-      </ValleyScene>
-
-      {/* Ratings and partners */}
-      <section aria-label="Ratings and partners" className="pt-16 md:pt-24">
-        <div className="wrap">
-          <div className="mx-auto grid max-w-5xl grid-cols-3 gap-x-4 md:gap-x-10">
-            {currentStats.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="site-serif whitespace-nowrap text-[1.6rem] font-normal leading-none text-black sm:text-6xl lg:text-7xl">
-                  <KineticNumber value={stat.value} suffix={stat.suffix} />
-                </p>
-                <p className="mx-auto mt-3 max-w-[14rem] text-sm leading-snug text-black md:mt-4 md:text-base">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-          <ul className="mt-14 flex flex-wrap items-center justify-center gap-x-12 gap-y-2 md:mt-20">
-            {currentTrustBadges.map((badge) => (
-              <li key={badge.name}>
-                <a href={badge.href} target="_blank" rel="noopener noreferrer" className="group inline-flex min-h-11 items-center gap-2 text-sm text-black">
-                  <span className="font-semibold underline-offset-4 group-hover:underline">{badge.name}</span>
-                  {badge.detail && <span className="text-black/70">{badge.detail}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <DuskGround head={head} mist={day} tail={tail} />
 
       <AnimatePresence>
         {viewerOpen && (

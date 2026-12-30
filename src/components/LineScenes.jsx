@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
-import { PEAK, RANGE_VIEW, rangeLine, roadLine } from '../data/lineArt.js'
+import { roadLine } from '../data/lineArt.js'
 import { PEN, useStill } from './Parallax.jsx'
 
 // Each drawing takes key={still}: switching to reduced motion starts it afresh, already drawn, with no half-drawn styles left on it.
@@ -50,28 +50,6 @@ export function ValleyScene({ children }) {
   )
 }
 
-/** The range behind the villa. The view pans with the pen from Annapurna South and settles with Machhapuchhre in the middle. */
-export function RangeLine() {
-  const ref = useRef(null)
-  const still = useStill()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 1', 'end 0.55'] })
-  const p = useSpring(scrollYProgress, PEN)
-  const pathLength = useTransform(p, [0, 0.75], [0, 1])
-  const sheet = useRef(null)
-  const slack = useSlack(sheet)
-  const y = useTransform(p, [0, 1], ['34%', '0%'])
-  const x = useTransform([p, slack], ([v, s]) => slide(PEAK * Math.min(1, Math.max(0, v) / 0.75), s))
-  return (
-    <div ref={ref} aria-hidden="true" className="flex justify-center overflow-x-clip">
-      <motion.div key={`div-${still}`} ref={sheet} style={still ? { x: `${(0.5 - PEAK) * 100}%` } : { x, y }} className="w-[156vw] min-w-[72rem] shrink-0">
-        <svg viewBox={RANGE_VIEW} className="block h-auto w-full overflow-visible">
-          <motion.path key={`path-${still}`} d={rangeLine} {...pen} strokeWidth="1.8" style={still ? undefined : { pathLength }} />
-        </svg>
-      </motion.div>
-    </div>
-  )
-}
-
 /** The way up: the pen leaves the lake, takes the bends and stops at the villa. A gold dot travels at its tip. */
 export function RoadScene({ from, to }) {
   const ref = useRef(null)
@@ -99,7 +77,7 @@ export function RoadScene({ from, to }) {
       <motion.div key={`div-${still}`} ref={sheet} style={still ? undefined : { x }} className="road-sheet text-forest">
         <svg aria-hidden="true" viewBox="0 90 1600 540" className="block h-auto w-full overflow-visible">
           <motion.path key={`path-${still}`} ref={path} d={roadLine} {...pen} strokeWidth="2.5" style={still ? undefined : { pathLength }} />
-          {!still && <g ref={dot} transform="translate(-60 588)"><circle r="9" fill="#E5A924" /></g>}
+          {!still && <g ref={dot} transform="translate(-60 588)"><circle r="9" className="fill-sun" /></g>}
         </svg>
         <p className="absolute left-[21.2%] top-[97%] -translate-x-1/2 whitespace-nowrap text-base font-semibold">{from}</p>
         <motion.p key={`p-${still}`} style={still ? undefined : { opacity: arrived }} className="absolute left-[85.1%] top-[45%] -translate-x-1/2 whitespace-nowrap text-base font-semibold">{to}</motion.p>

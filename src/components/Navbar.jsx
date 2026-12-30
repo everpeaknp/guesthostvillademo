@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { motion, useMotionValue, useTransform } from 'framer-motion'
+import { motion, useMotionValue, useMotionTemplate, useTransform } from 'framer-motion'
 import { User } from 'lucide-react'
+import SeasonMenu from './SeasonMenu.jsx'
 import Icon from './Icons.jsx'
 import { lockScroll } from '../lib/smoothScroll.js'
 import { directionsLink, navLinks, site, telLink, waLink } from '../data/site.js'
@@ -54,7 +55,7 @@ function Brand({ siteData = site }) {
       <span className="grid h-8 w-8 place-items-center">
         <img src={backendMediaUrl(siteData.logoImage || '/images/logo-icon.webp')} alt="" width="36" height="26" className="h-5 w-auto" />
       </span>
-      <span className="text-[1.55rem] font-semibold leading-none tracking-[-0.03em]">
+      <span className="whitespace-nowrap text-[1.55rem] font-semibold leading-none tracking-[-0.03em]">
         {siteData.name || "G'Host Villa"}
       </span>
     </Link>
@@ -75,7 +76,8 @@ export default function Navbar() {
   const [hideOnRoomsScroll, setHideOnRoomsScroll] = useState(false)
   const pathname = usePathname()
   const glass = useGlass(pathname)
-  const color = useTransform(glass, [0.45, 0.53], ['#FFFFFF', '#1F3D2B'])
+  const share = useTransform(glass, [0.45, 0.53], [0, 100])
+  const color = useMotionTemplate`color-mix(in srgb, rgb(var(--c-forest)) ${share}%, #fff)`
   const textShadow = useTransform(glass, [0, 0.4], ['0 1px 14px rgba(7,18,15,0.55)', '0 1px 14px rgba(7,18,15,0)'])
 
   useEffect(() => setOpen(false), [pathname])
@@ -122,6 +124,7 @@ export default function Navbar() {
             </nav>
 
             <div className="flex items-center gap-2.5">
+              <SeasonMenu />
               <Link
                 href="/user"
                 aria-label="User account"

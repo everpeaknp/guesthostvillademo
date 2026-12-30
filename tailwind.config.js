@@ -3,19 +3,24 @@ export default {
   content: ['./src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      // The values live in globals.css (:root), because each season has its own set.
       colors: {
         cream: '#FFFFFF',
         sand: '#FFFFFF',
-        forest: { DEFAULT: '#1F3D2B', dark: '#14291D' },
-        sage: { DEFAULT: '#8FA68A', dark: '#4A634C', light: '#D2DDD3' },
-        sun: { DEFAULT: '#E5A924', dark: '#C98F12', text: '#8A5D00' },
-        mist: '#5A7A6F',
-        navy: '#1F3D2B',
-        ink: '#18291E',
-        muted: '#4D6153',
-        leaf: '#2E6F40',
-        meat: '#8A5D00',
+        forest: { DEFAULT: 'rgb(var(--c-forest) / <alpha-value>)', dark: 'rgb(var(--c-forest-dark) / <alpha-value>)' },
+        sage: { DEFAULT: 'rgb(var(--c-sage) / <alpha-value>)', dark: 'rgb(var(--c-sage-dark) / <alpha-value>)', light: 'rgb(var(--c-sage-light) / <alpha-value>)' },
+        sun: { DEFAULT: 'rgb(var(--c-sun) / <alpha-value>)', dark: 'rgb(var(--c-sun-dark) / <alpha-value>)', text: 'rgb(var(--c-sun-text) / <alpha-value>)' },
+        mist: 'rgb(var(--c-mist) / <alpha-value>)',
+        navy: 'rgb(var(--c-forest) / <alpha-value>)',
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
+        // Black in the usual look, the darkest colour of the season otherwise.
+        strong: 'rgb(var(--c-strong) / <alpha-value>)',
+        leaf: 'rgb(var(--c-leaf) / <alpha-value>)',
+        meat: 'rgb(var(--c-sun-text) / <alpha-value>)',
       },
+      // White as a surface is the paper of the season. White as text stays white.
+      backgroundColor: { white: 'rgb(var(--c-ground) / <alpha-value>)', cream: 'rgb(var(--c-ground) / <alpha-value>)', sand: 'rgb(var(--c-ground) / <alpha-value>)' },
       fontFamily: {
         // Headings use the serif (see "Headings" in globals.css); numbers, labels and copy use Inter
         serif: ['"Crimson Text"', 'Georgia', '"Times New Roman"', 'serif'],

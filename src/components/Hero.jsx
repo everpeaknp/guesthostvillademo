@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import HeroBookingBar from './HeroBookingBar.jsx'
 import { backendMediaUrl, useBackendData } from '../lib/backend.jsx'
 import { useStill } from './Parallax.jsx'
+import Weather from './Weather.jsx'
 
 /*
  * The headline stands in the sky behind the roofs.
@@ -41,13 +42,14 @@ export default function Hero() {
           </motion.h1>
           <img src="/images/hero/villa-front.webp" alt="" className="hero-front" />
         </motion.div>
+        <Weather />
         <div aria-hidden="true" className="hero-shade" />
         <div
           aria-hidden="true"
           data-mountain-ridge
           className="pointer-events-none absolute inset-x-0 -bottom-px z-[1] h-24 w-full translate-y-10 sm:h-28 md:h-auto md:aspect-[1024/217] md:translate-y-28 lg:translate-y-32"
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'rgb(var(--c-ground))',
             WebkitMaskImage: mask,
             maskImage: mask,
             WebkitMaskRepeat: 'no-repeat',

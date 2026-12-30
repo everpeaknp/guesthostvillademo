@@ -266,7 +266,7 @@ const BACK = ridgePath({ base: 46, waves: [[14, 120, 0.4], [8, 47, 2.1], [4, 23,
 const FRONT = ridgePath({ base: 58, waves: [[12, 150, 2.4], [7, 61, 0.7], [3, 29, 3]] })
 
 /** Rolling-hills divider. `prev` = colour of the section above, `next` = section below. */
-const C = { cream: '#FFFFFF', sand: '#FFFFFF', forest: '#1F3D2B', transparent: 'transparent' }
+const C = { cream: 'rgb(var(--c-ground))', sand: 'rgb(var(--c-ground))', forest: 'rgb(var(--c-forest))', transparent: 'transparent' }
 export function Divider({ prev = 'cream', next = 'sand' }) {
   return (
     <div aria-hidden="true" style={{ background: C[prev], color: C[next], lineHeight: 0, marginBottom: -1, position: 'relative' }}>

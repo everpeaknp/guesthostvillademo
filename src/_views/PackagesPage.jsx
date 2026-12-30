@@ -76,15 +76,15 @@ export default function PackagesPage({ initialPlan = 'BB' }) {
 
   const current = SPACES.find((item) => item.id === space)
   const total = nightly != null ? formatNpr(nightly * (nights || 1)) : 'Ask for price'
-  const step = 'grid h-11 w-11 shrink-0 place-items-center rounded-full border border-black/25 transition hover:border-black disabled:pointer-events-none disabled:opacity-25'
-  const choice = (on) => `min-h-11 rounded-xl border px-4 py-2.5 text-left text-sm transition ${on ? 'border-black bg-black text-white' : 'border-black/15 hover:border-black'}`
+  const step = 'grid h-11 w-11 shrink-0 place-items-center rounded-full border border-strong/25 transition hover:border-strong disabled:pointer-events-none disabled:opacity-25'
+  const choice = (on) => `min-h-11 rounded-xl border px-4 py-2.5 text-left text-sm transition ${on ? 'border-strong bg-strong text-white' : 'border-strong/15 hover:border-strong'}`
   const heading = 'text-base font-semibold'
 
   return (
-    <div className="bg-white text-black">
+    <div className="bg-white text-strong">
       <div className="wrap page-top section-pb">
         <h1 className="font-display font-semibold type-page">Packages</h1>
-        <p className="mt-2 text-sm text-black/60">{roomInclusions.join(' · ')}</p>
+        <p className="mt-2 text-sm text-strong/60">{roomInclusions.join(' · ')}</p>
 
         <div className="mt-8 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-14">
           <div className="min-w-0 space-y-8">
@@ -126,14 +126,14 @@ export default function PackagesPage({ initialPlan = 'BB' }) {
             {space === 'couple' && !allocation.hallSharing && (
               <div>
                 <h2 className={heading}>Preferred room</h2>
-                <div className="mt-3 divide-y divide-black/10 border-y border-black/10" role="group" aria-label="Preferred room">
+                <div className="mt-3 divide-y divide-black/10 border-y border-strong/10" role="group" aria-label="Preferred room">
                   {coupleIds.map((id) => {
                     const room = allRooms.find((item) => item.id === id)
                     if (!room) return null
                     return (
                       <div key={id} className="flex items-center gap-3">
                         <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3">
-                          <input type="radio" name="preferred" className="h-4 w-4 shrink-0 accent-black" checked={preferred === id} onChange={() => setPreferred(id)} />
+                          <input type="radio" name="preferred" className="h-4 w-4 shrink-0 accent-strong" checked={preferred === id} onChange={() => setPreferred(id)} />
                           <img src={backendMediaUrl(room.image)} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-lg object-cover" />
                           <span className="min-w-0 flex-1 text-sm font-semibold">{room.name}</span>
                           <span className="shrink-0 text-sm">{formatNpr(priceFor(room, 2, plan, mapAdd).total)}</span>
@@ -143,7 +143,7 @@ export default function PackagesPage({ initialPlan = 'BB' }) {
                     )
                   })}
                 </div>
-                <p className="mt-2 text-xs text-black/60">Per night for 2 guests. A room with 1 guest is charged the same.</p>
+                <p className="mt-2 text-xs text-strong/60">Per night for 2 guests. A room with 1 guest is charged the same.</p>
                 {guests % 2 === 1 && (
                   <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Room arrangement">
                     {[false, true].map((value) => (
@@ -157,19 +157,19 @@ export default function PackagesPage({ initialPlan = 'BB' }) {
             )}
           </div>
 
-          <aside id="your-dates" className="min-w-0 scroll-mt-24 rounded-2xl border border-black/15 p-5 lg:sticky lg:top-24">
+          <aside id="your-dates" className="min-w-0 scroll-mt-24 rounded-2xl border border-strong/15 p-5 lg:sticky lg:top-24">
             <h2 className={`mb-3 ${heading}`}>Dates</h2>
             <DateRangePicker checkIn={checkIn} checkOut={checkOut} blocked={blocked} onChange={(start, end) => { setCheckIn(start); setCheckOut(end) }} />
-            <div className="mt-4 border-t border-black/10 pt-4" aria-live="polite">
+            <div className="mt-4 border-t border-strong/10 pt-4" aria-live="polite">
               <p className="text-sm">{checkIn ? fmtDate(checkIn) : 'Check-in'} to {checkOut ? fmtDate(checkOut) : 'check-out'}</p>
               {!hostRequired
                 ? lines.map((line) => <p key={line.room.id} className="mt-2 flex justify-between gap-3 text-sm"><span>{line.room.name} · {line.guests}</span><span className="shrink-0">{line.price.kind === 'exact' ? formatNpr(line.price.total) : 'Host confirms'}</span></p>)
                 : <p className="mt-2 text-sm">{current.name} · {guests} guests. The host confirms layout and rate.</p>}
-              <p className="mt-4 flex items-baseline justify-between gap-3 border-t border-black/10 pt-3"><span className="text-sm">{nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : 'Per night'}</span><span className="text-2xl font-semibold">{total}</span></p>
+              <p className="mt-4 flex items-baseline justify-between gap-3 border-t border-strong/10 pt-3"><span className="text-sm">{nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : 'Per night'}</span><span className="text-2xl font-semibold">{total}</span></p>
               {available === false && <p role="alert" className="mt-3 text-sm font-semibold text-meat">These rooms are unavailable for these dates.</p>}
               {nights > 0 && available !== false
                 ? <a href={enquiryHref} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-dark">Confirm on WhatsApp</a>
-                : <button type="button" disabled className="mt-4 min-h-12 w-full rounded-full bg-black/10 px-4 text-sm font-semibold text-black/55">{available === false ? 'Change dates or rooms' : 'Select your dates'}</button>}
+                : <button type="button" disabled className="mt-4 min-h-12 w-full rounded-full bg-strong/10 px-4 text-sm font-semibold text-strong/55">{available === false ? 'Change dates or rooms' : 'Select your dates'}</button>}
             </div>
           </aside>
         </div>

@@ -24,16 +24,22 @@ Picked the first: the drawing is traced from this building and this range, so it
 
 ## The places the drawing appears
 0. Hero: the headline "Stay above the Clouds" stands behind the roofs. The owner does not want a drawing over the hero photo. Clouds drift between the valley and the houses (`cloud-bank.webp`, `cloud-wisp.webp`); the thick bank stays below the headline so the white words stay readable. Under the mountain edge a pencil drawing of the valley ends the sentence: "with Pokhara at your feet". It is made from the owner's photo `hero-ridge.jpg`.
-2. The range: Machhapuchhre in the centre, traced from `hero-ridge.jpg`.
+2. "Around the villa": no drawing and no green ground (the owner turned both down). One full-width window with four views; the names under the heading switch between them (`ViewStage.jsx`).
+   The little details sit under the ratings (`VillaDetails.jsx`): the 27 December photo collage with two number cards, checklist and opening amenity buttons, brought back at the owner's request.
+   Rooms are one price list beside one picture (`RoomIndex.jsx`). Meal plans and groups are a sentence the guest completes (`StayPlanner.jsx`), priced by the same rules as the rooms page. Experiences are four doors that open (`Experiences.jsx`); only things the villa already offers, plus paragliding and Phewa Lake nearby.
+
+## Seasons
+
+The dropdown in the menu bar (`SeasonMenu.jsx`) changes the whole site: colours, hero, room and mountain photos, and what falls over the hero (`Weather.jsx`: petals, rain, leaves). The choice is remembered on the device. Without a choice the site keeps its usual green and gold. Colours are the `--c-*` variables at the end of `globals.css`; never write a brand colour as a hex value. White surfaces take the paper tint of the season; white text stays white. The photos in `public/images/seasons` are our own, recoloured, and the menu says so. The footer keeps its own dark ground.
 3. The road: a boat on the lake, the bends, the villa at the top.
 
 ## System
-- Ground #FFFFFF, ink #1F3D2B, muted ink at 75%, hairline ink at 15%, accent #E5A924, dusk #5A7A6F.
+- Ground #FFFFFF, ink #1F3D2B, muted ink at 75%, hairline ink at 15%, accent #E5A924.
 - Pinyon Script for one word in each half of the hero sentence, nowhere else.
 - Crimson Text 400 for headings, Inter for everything else. Section headings 2.5rem to 5rem, tracking -0.035em.
 - Apple-like spacing: `.air` 6rem to 11rem above and below, `.air-gap` 2.5rem to 5rem under a heading, 1.25rem between tiles.
 - One radius: 1.75rem. Hairlines, no shadows on content.
 - Frames stay on the grid. Only what is inside a frame moves.
 - One spring (`PEN`) for everything tied to scroll. Transforms, opacity and stroke only.
-- At rest: mist keeps drifting over the valley in the houses scene.
+- At rest: clouds drift behind the houses in the hero.
 - Reduced motion: every line is already drawn, nothing pins.
