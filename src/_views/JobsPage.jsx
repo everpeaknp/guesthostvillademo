@@ -10,9 +10,8 @@ export default function JobsPage() {
   return (
     <div className="bg-white text-forest">
       <PageHeader
-        eyebrow={content?.heroEyebrow || 'Careers'}
-        title={content?.heroTitle || 'Join the villa team.'}
-        text={content?.heroText || 'Help us welcome travellers to Sarangkot.'}
+        title={content?.heroTitle || 'Jobs at the villa'}
+        text={content?.heroText || 'Kitchen, service and housekeeping work in Sarangkot.'}
       />
       <Jobs />
     </div>

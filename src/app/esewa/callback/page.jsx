@@ -101,7 +101,7 @@ export default function EsewaCallbackPage() {
               <Wallet className="h-6 w-6" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#2d6a1e]">
+              <p className="text-xs font-semibold text-[#2d6a1e]">
                 eSewa Intent Callback
               </p>
               <h1 className="font-display text-2xl font-bold text-forest">

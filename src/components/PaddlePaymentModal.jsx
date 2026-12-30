@@ -122,7 +122,7 @@ export default function PaddlePaymentModal({
                     <h3 className="font-display text-lg font-bold text-white">
                       Paddle Checkout
                     </h3>
-                    <span className="rounded-full bg-[#ffdd00]/20 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-[#ffdd00]">
+                    <span className="rounded-full bg-[#ffdd00]/20 px-2 py-0.5 text-xs font-semibold text-[#ffdd00]">
                       {PADDLE_ENVIRONMENT}
                     </span>
                   </div>
@@ -146,7 +146,7 @@ export default function PaddlePaymentModal({
               <div className="rounded-2xl border border-forest/15 bg-cream/35 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="inline-flex items-center gap-1.5 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-forest/60">
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest/60">
                       <Package className="h-3.5 w-3.5 text-forest" />
                       <span>
                         {loadingProducts

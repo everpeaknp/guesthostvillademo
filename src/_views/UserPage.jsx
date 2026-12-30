@@ -409,7 +409,7 @@ function AuthSection({ onAuthenticated }) {
       <div className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white p-7 shadow-[0_20px_50px_rgba(15,23,42,0.06)] sm:p-9">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-neutral-400">
+            <p className="text-xs font-semibold text-neutral-400">
               G&apos;Host Villa Member
             </p>
             <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">
@@ -1249,7 +1249,7 @@ export default function UserPage() {
                           </button>
                         </div>
                         <div className="p-5">
-                          <p className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-neutral-400">
+                          <p className="text-xs font-semibold text-neutral-400">
                             {room.bhk}
                           </p>
                           <h3 className="mt-1 text-base font-bold text-neutral-900">{room.name}</h3>

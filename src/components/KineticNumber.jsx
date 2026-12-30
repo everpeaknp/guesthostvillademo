@@ -15,7 +15,7 @@ function Reel({ digit, index, total, run }) {
   const stop = LOOPS * 10 + digit // index the reel lands on
   const lead = total - 1 - index // left digits start slightly earlier
   return (
-    <span className="relative inline-block h-[1.1em] w-[0.62em] overflow-hidden text-center leading-[1.1]" aria-hidden="true">
+    <span className="relative inline-block h-[1.1em] w-[1ch] overflow-hidden text-center leading-[1.1]" aria-hidden="true">
       <motion.span
         className="flex flex-col"
         initial={{ y: 0 }}

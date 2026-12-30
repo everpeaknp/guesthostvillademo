@@ -1,15 +1,15 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import { Pause, Play } from 'lucide-react'
 import { backendMediaUrl } from '../lib/backend.jsx'
+import { WindowDrift } from './Parallax.jsx'
 
 /**
- * Portrait card for a moment of the day. Shows `image` until a `video` is given.
+ * Photo card in any `shape`; the photo slides inside its frame as the page moves. Shows `image` until a `video` is given.
  * The video is only downloaded and played while the card is on screen.
  */
-export default function ViewCard({ href, label, tag, title, image, video }) {
+export default function ViewCard({ onOpen, title, image, position, video, shape = 'aspect-[4/3]' }) {
   const ref = useRef(null)
   const stopped = useRef(false) // the guest pressed pause
   const [playing, setPlaying] = useState(false)
@@ -33,21 +33,22 @@ export default function ViewCard({ href, label, tag, title, image, video }) {
     else el.pause()
   }
 
-  const media = 'h-full w-full object-cover transition duration-700 group-hover:scale-105 motion-reduce:transform-none'
+  const media = 'h-full w-full object-cover transition duration-1000 group-hover:scale-[1.04] motion-reduce:transform-none'
 
   return (
     <div className="relative">
-      <Link href={href} aria-label={label} className="group block focus-visible:outline-forest">
-        <div className="aspect-[9/16] overflow-hidden rounded-2xl bg-forest/5">
+      <button type="button" onClick={onOpen} aria-label={`Open photo: ${title}`} className="group block w-full rounded-[1.75rem] text-left focus-visible:outline-current">
+        <div className={`relative overflow-hidden rounded-[1.75rem] bg-forest/5 ${shape}`}>
+          <WindowDrift>
           {video ? (
             <video ref={ref} src={backendMediaUrl(video)} poster={backendMediaUrl(image)} muted loop playsInline preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} aria-hidden="true" className={media} />
           ) : (
-            <img src={backendMediaUrl(image)} alt="" loading="lazy" className={media} />
+            <img src={backendMediaUrl(image)} alt="" loading="lazy" style={{ objectPosition: position }} className={media} />
           )}
+          </WindowDrift>
         </div>
-        <p className="mt-3 text-xs text-forest/55">{tag}</p>
-        <h3 className="mt-1 text-sm font-semibold text-forest sm:text-base">{title}</h3>
-      </Link>
+        <h3 className="mt-4 text-2xl leading-tight">{title}</h3>
+      </button>
       {video && (
         <button type="button" onClick={toggle} aria-label={`${playing ? 'Pause' : 'Play'} video: ${title}`} className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white/85 text-forest transition hover:bg-white">
           {playing ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}

@@ -75,7 +75,7 @@ export default function DateRangePicker({ checkIn, checkOut, onChange, blocked =
                   <button type="button" onClick={() => shift(1)} aria-label="Next month" className="grid h-8 w-8 place-items-center rounded-full text-forest transition hover:bg-forest/10"><Icon name="chevronR" className="h-4 w-4" /></button>
                 ) : <span className="h-8 w-8" />}
               </div>
-              <div className="grid grid-cols-7 text-center text-[0.62rem] font-bold uppercase tracking-[0.08em] text-forest/45">
+              <div className="grid grid-cols-7 text-center text-xs font-semibold text-forest/45">
                 {WEEKDAYS.map((day) => <span key={day} className="py-1">{day}</span>)}
               </div>
               <div className="grid grid-cols-7" onMouseLeave={() => setHover('')}>

@@ -25,9 +25,11 @@ export default function HeroDateField({ mode, active, setActive, checkIn, checkO
         : below
       setPosition({
         left: Math.max(16,Math.min(box.left,window.innerWidth-width-16)),
-        top,
         width,
-        maxHeight: Math.max(0,window.innerHeight-top-16),
+        // Opens upwards when there is too little room under the field.
+        ...(window.innerWidth >= 640 && window.innerHeight - below < 520 && box.top > window.innerHeight - below
+          ? { bottom: window.innerHeight - box.top + 10, maxHeight: Math.max(0, box.top - 26) }
+          : { top, maxHeight: Math.max(0, window.innerHeight - top - 16) }),
       })
     }
     const outside = (event) => {
@@ -67,14 +69,14 @@ export default function HeroDateField({ mode, active, setActive, checkIn, checkO
       <button ref={trigger} type="button" aria-label={mode === 'in' ? 'Check-in date' : 'Check-out date'} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? `hero-calendar-${mode}` : undefined} onClick={() => setActive(open ? null : mode)} className={`hero-booking-field hero-date-trigger text-left transition hover:bg-[#fffef9] ${open ? 'hero-date-active' : ''}`}>
         <CalendarDays className="h-5 w-5 shrink-0 text-sun-text" aria-hidden="true" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[0.6rem] font-bold uppercase tracking-[0.15em] text-forest/55">Date {mode}</span>
-          <span className="mt-1.5 block truncate text-[0.85rem] font-semibold text-forest sm:text-[0.9rem]">{value ? fmtDate(value,{ day:'numeric',month:'short',year:'numeric' }) : 'Select date'}</span>
+          <span className="block text-[0.95rem] leading-tight text-forest/70">Date {mode}</span>
+          <span className="mt-0.5 block truncate text-[1.1rem] leading-tight font-semibold text-forest">{value ? fmtDate(value,{ day:'numeric',month:'short',year:'numeric' }) : 'Select date'}</span>
         </span>
       </button>
       {open && position && createPortal(
         <div ref={panel} id={`hero-calendar-${mode}`} role="dialog" aria-modal="true" aria-label={title} data-lenis-prevent className="hero-calendar" style={position} onPointerDown={(event) => event.stopPropagation()}>
           <div className="mb-4 flex items-center justify-between gap-3 border-b border-forest/10 pb-3">
-            <div><p className="text-[0.6rem] font-bold uppercase tracking-[0.16em] text-sun-text">Your hilltop escape</p><p className="mt-1 text-sm font-semibold text-forest">{title}</p></div>
+            <div><p className="mt-1 text-sm font-semibold text-forest">{title}</p></div>
             <button type="button" aria-label="Close calendar" onClick={close} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-forest hover:bg-forest/10"><X className="h-4 w-4" /></button>
           </div>
           <DateRangePicker selectionMode={mode} checkIn={checkIn} checkOut={checkOut} onChange={(start,end) => {

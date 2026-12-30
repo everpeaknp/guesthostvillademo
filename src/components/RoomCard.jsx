@@ -77,7 +77,7 @@ export default function RoomCard({
           <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-5 sm:p-7">
             <div>
               {badgeText && (
-                <span className="mb-2 inline-flex items-center rounded-full bg-sun px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-white shadow-sm">
+                <span className="mb-2 inline-flex items-center rounded-full bg-sun px-3 py-1 text-xs font-semibold text-white shadow-sm">
                   {badgeText}
                 </span>
               )}

@@ -161,7 +161,7 @@ export default function PackagesPage({ initialPlan = 'BB' }) {
             <h2 className={`mb-3 ${heading}`}>Dates</h2>
             <DateRangePicker checkIn={checkIn} checkOut={checkOut} blocked={blocked} onChange={(start, end) => { setCheckIn(start); setCheckOut(end) }} />
             <div className="mt-4 border-t border-black/10 pt-4" aria-live="polite">
-              <p className="text-sm">{checkIn ? fmtDate(checkIn) : 'Check-in'} → {checkOut ? fmtDate(checkOut) : 'Check-out'}</p>
+              <p className="text-sm">{checkIn ? fmtDate(checkIn) : 'Check-in'} to {checkOut ? fmtDate(checkOut) : 'check-out'}</p>
               {!hostRequired
                 ? lines.map((line) => <p key={line.room.id} className="mt-2 flex justify-between gap-3 text-sm"><span>{line.room.name} · {line.guests}</span><span className="shrink-0">{line.price.kind === 'exact' ? formatNpr(line.price.total) : 'Host confirms'}</span></p>)
                 : <p className="mt-2 text-sm">{current.name} · {guests} guests. The host confirms layout and rate.</p>}

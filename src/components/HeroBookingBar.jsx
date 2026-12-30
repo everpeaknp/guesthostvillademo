@@ -7,22 +7,25 @@ import { BedDouble, Search, Users, X } from 'lucide-react'
 import { CustomSelect } from './ui.jsx'
 import HeroDateField from './HeroDateField.jsx'
 import { GuestTypeFields } from './GuestTypeSelect.jsx'
-import { MAX_GUESTS, rooms } from '../data/rooms.js'
+import { MAX_GUESTS } from '../data/rooms.js'
 import { fmtDate, stayQuery } from '../lib/booking.js'
 import { lockScroll } from '../lib/smoothScroll.js'
 import { useBackendData } from '../lib/backend.jsx'
-import { DEFAULT_GUEST_TYPES, guestTotal, guestTypesSummary } from '../lib/guestTypes.js'
+import { DEFAULT_GUEST_TYPES, STAY_TYPES, guestTotal, guestTypesSummary, stayTypeFor } from '../lib/guestTypes.js'
 
 export default function HeroBookingBar() {
   const backend = useBackendData()
   const maxGuests = Math.max(2, Math.min(MAX_GUESTS, backend?.stays?.MAX_GUESTS ?? MAX_GUESTS))
-  const availableRooms = (backend?.stays?.rooms ?? rooms).filter((room) => room.catalog)
   const router = useRouter()
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
-  const [roomType, setRoomType] = useState('')
   const [guestTypes, setGuestTypes] = useState(DEFAULT_GUEST_TYPES)
   const guests = guestTotal(guestTypes)
+  const guestText = `${guests} ${guests === 1 ? 'guest' : 'guests'}`
+  const stayType = stayTypeFor(guests)
+  const chooseStayType = (type) => {
+    if (type !== stayType) setGuestTypes({ adults: Math.min(maxGuests, STAY_TYPES.find((item) => item.value === type).adults), children: 0 })
+  }
   const [guestsOpen, setGuestsOpen] = useState(false)
   const guestRef = useRef(null)
   const guestButton = useRef(null)
@@ -71,12 +74,12 @@ export default function HeroBookingBar() {
     setActiveDate(null)
     setGuestsOpen(false)
     setMobileOpen(false)
-    router.push(`${roomType ? `/rooms/${roomType}` : '/rooms'}${stayQuery({ guests, guestTypes, checkIn, checkOut: checkIn && checkOut > checkIn ? checkOut : '' })}`)
+    router.push(`/rooms${stayQuery({ guests, guestTypes, checkIn, checkOut: checkIn && checkOut > checkIn ? checkOut : '' })}`)
   }
-  const label = 'block text-[0.6rem] font-bold uppercase tracking-[0.15em] text-forest/55'
+  const label = 'block text-[0.95rem] leading-tight text-forest/70'
 
   const searchForm = (
-    <form onSubmit={submit} aria-label="Check availability" className={`hero-booking-bar relative mx-auto w-full max-w-[960px] cursor-auto text-left ${mobileOpen ? 'hero-booking-mobile-open' : ''}`}>
+    <form onSubmit={submit} aria-label="Check availability" className={`hero-booking-bar site-serif relative mx-auto w-full max-w-[960px] cursor-auto text-left ${mobileOpen ? 'hero-booking-mobile-open' : ''}`}>
       <HeroDateField mode="in" active={activeDate} setActive={setActiveDate} checkIn={checkIn} checkOut={checkOut} onChange={(start,end) => { setCheckIn(start); setCheckOut(end) }} />
       <HeroDateField mode="out" active={activeDate} setActive={setActiveDate} checkIn={checkIn} checkOut={checkOut} onChange={(start,end) => { setCheckIn(start); setCheckOut(end) }} />
       <div className="hero-booking-field hero-room-select">
@@ -84,10 +87,10 @@ export default function HeroBookingBar() {
         <div className="min-w-0 flex-1"><span className={label}>Room type</span>
           <CustomSelect
             ariaLabel="Room type"
-            value={roomType}
-            onChange={setRoomType}
-            options={[{ value: '', label: 'All rooms' }, ...availableRooms.map((room) => ({ value: room.id, label: room.name }))]}
-            triggerClassName="mt-1.5 min-h-6 text-[0.85rem] font-semibold text-forest hover:text-sun-text sm:text-[0.9rem]"
+            value={stayType}
+            onChange={chooseStayType}
+            options={STAY_TYPES}
+            triggerClassName="mt-0.5 min-h-6 text-[1.1rem] leading-tight font-semibold text-forest hover:text-sun-text"
           />
         </div>
       </div>
@@ -99,7 +102,7 @@ export default function HeroBookingBar() {
           </div>
         ) : (
         <button ref={guestButton} type="button" aria-label={`Guests: ${guests}. ${guestTypesSummary(guestTypes)}`} aria-expanded={guestsOpen} aria-controls="hero-guest-options" onClick={() => { setActiveDate(null); setGuestsOpen(!guestsOpen) }} className="flex min-h-[64px] w-full items-center justify-start gap-2 px-3 text-forest transition hover:bg-forest/5">
-          <Users className="h-5 w-5 shrink-0 text-sun-text" aria-hidden="true" /><span className="text-left"><span className="block text-[0.6rem] font-bold uppercase tracking-[0.15em] text-forest/55">People</span><span className="mt-1.5 block whitespace-nowrap text-sm font-semibold">{guests} guests</span></span>
+          <Users className="h-5 w-5 shrink-0 text-sun-text" aria-hidden="true" /><span className="text-left"><span className={label}>People</span><span className="mt-0.5 block whitespace-nowrap text-[1.1rem] leading-tight font-semibold">{guestText}</span></span>
         </button>
         )}
         {guestsOpen && (
@@ -112,7 +115,7 @@ export default function HeroBookingBar() {
           </div>
         )}
       </div>
-      <button type="submit" className="hero-booking-search inline-flex min-h-[64px] items-center justify-center gap-2 bg-sun px-4 text-sm font-bold text-forest-dark transition hover:bg-sun-dark">
+      <button type="submit" className="hero-booking-search inline-flex min-h-[64px] items-center justify-center gap-2 bg-sun px-4 text-[1.15rem] font-semibold text-forest-dark transition hover:bg-sun-dark">
         <Search className="h-5 w-5" aria-hidden="true" /><span>Find a stay</span>
       </button>
     </form>
@@ -120,10 +123,10 @@ export default function HeroBookingBar() {
 
   return (
     <>
-      <button ref={mobileTrigger} type="button" aria-haspopup="dialog" aria-expanded={mobileOpen} aria-controls={mobileOpen ? 'mobile-stay-search' : undefined} onClick={() => setMobileOpen(true)} className="hero-mobile-search mx-auto flex min-h-16 w-full max-w-sm items-center justify-between gap-4 rounded-full border border-white/35 bg-white/95 py-2 pl-5 pr-2 text-left text-forest shadow-soft backdrop-blur-md transition hover:bg-white focus-visible:outline-sun lg:hidden">
+      <button ref={mobileTrigger} type="button" aria-haspopup="dialog" aria-expanded={mobileOpen} aria-controls={mobileOpen ? 'mobile-stay-search' : undefined} onClick={() => setMobileOpen(true)} className="hero-mobile-search site-serif mx-auto flex min-h-16 w-full max-w-sm items-center justify-between gap-4 rounded-full bg-white py-2 pl-5 pr-2 text-left text-forest shadow-xl transition focus-visible:outline-sun lg:hidden">
         <span className="min-w-0">
-          <span className="block text-sm font-semibold">Find your stay</span>
-          <span className="mt-0.5 block truncate text-xs text-forest/60">{checkIn ? `${fmtDate(checkIn, { day: 'numeric', month: 'short' })}${checkOut ? ` – ${fmtDate(checkOut, { day: 'numeric', month: 'short' })}` : ''}` : 'Choose dates'} · {guests} guests</span>
+          <span className="block text-[1.15rem] font-semibold leading-tight">Find your stay</span>
+          <span className="mt-0.5 block truncate text-[0.95rem] leading-tight text-forest/70">{checkIn ? `${fmtDate(checkIn, { day: 'numeric', month: 'short' })}${checkOut ? ` – ${fmtDate(checkOut, { day: 'numeric', month: 'short' })}` : ''}` : 'Choose dates'} · {guestText}</span>
         </span>
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sun text-forest-dark"><Search className="h-5 w-5" aria-hidden="true" /></span>
       </button>
@@ -144,7 +147,7 @@ export default function HeroBookingBar() {
             }
           }}>
             <div className="mb-3 flex items-center justify-between gap-3">
-              <div><p className="text-xs font-medium text-sun-text">Your hilltop escape</p><h2 id="mobile-stay-title" className="mt-1 text-xl font-semibold text-forest">Find your stay</h2></div>
+              <div><h2 id="mobile-stay-title" className="mt-1 text-xl font-semibold text-forest">Find your stay</h2></div>
               <button type="button" aria-label="Close stay search" onClick={closeMobile} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-forest/5 text-forest transition hover:bg-forest/10"><X className="h-5 w-5" /></button>
             </div>
             {searchForm}

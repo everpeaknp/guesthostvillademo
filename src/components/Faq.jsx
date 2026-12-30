@@ -161,16 +161,15 @@ export default function Faq() {
             </>
           ) : (
             <div className="border-y border-forest/15 py-8">
-              <p className="t-body text-muted">No answer for that yet. Ask the team directly and we’ll reply personally.</p>
+              <p className="t-body text-muted">Nothing here matches that. Send us the question instead.</p>
               <Button href={whatsapp(`Hello G'Host Villa! ${query}`)} icon="chat" arrow={false} className="mt-4">Send on WhatsApp</Button>
             </div>
           )}
 
           <div className="mt-12 md:mt-16">
-            <p className="label">{content?.sectionEyebrow || 'Talk to us'}</p>
             <h2 className="font-display font-semibold text-forest type-sub">{content?.sectionTitle || 'Still have a question?'}</h2>
             <p className="t-body mt-2 text-muted">
-              {content?.sectionLead || 'Message or call the front desk. Custom group rates, transport and dietary requests are no trouble.'}
+              {content?.sectionLead || 'Message or call us. We can also help with group rates, transport and dietary requests.'}
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button href={whatsapp("Hello G'Host Villa! I have a quick question.")} icon="chat" arrow={false}>WhatsApp us</Button>

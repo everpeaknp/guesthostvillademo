@@ -42,13 +42,13 @@ function StayCard({ room, availableBuildings, mapAdd, guests, guestTypes, plan, 
       <div className="relative overflow-hidden bg-forest-dark">
         <img src={backendMediaUrl(room.image)} alt={room.alt} loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
         {tag && (
-          <span className="absolute left-3.5 top-3.5 rounded-full bg-sun px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.12em] text-white">
+          <span className="absolute left-3.5 top-3.5 rounded-full bg-sun px-3 py-1 text-xs font-semibold text-white">
             {tag}
           </span>
         )}
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-sun-text">
+        <p className="text-xs font-semibold text-sun-text">
           {room.building === 'both' ? 'Both buildings' : (availableBuildings.find((item) => item.id === room.building)?.name ?? buildingLabel(room))}
         </p>
         <h3 className="mt-1.5 font-display text-xl font-semibold leading-snug tracking-[-0.025em] text-forest">{room.name}</h3>
@@ -157,7 +157,7 @@ function BookingBar({ availableBuildings, maxGuests, building, setBuilding, chec
               <span className="block truncate text-[0.7rem] text-forest/60">{dateText} · {guestText}</span>
             </span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-forest/15 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-forest">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-forest/15 px-3 py-1 text-xs font-semibold text-forest">
             {mobileOpen ? <><X className="h-3 w-3" aria-hidden="true" />Close</> : 'Search'}
           </span>
         </button>
@@ -173,7 +173,7 @@ function BookingBar({ availableBuildings, maxGuests, building, setBuilding, chec
             >
               <form onSubmit={submit} className="mt-2.5 grid gap-px rounded-2xl border border-forest/15 bg-forest/15 p-px shadow-soft" aria-label="Search G’Host stays mobile">
                 <div className="rounded-t-2xl bg-white px-4 py-3">
-                  <span className="block text-[0.62rem] font-bold uppercase tracking-[0.14em] text-forest/55">Stay type</span>
+                  <span className="block text-xs font-semibold text-forest/55">Stay type</span>
                   <CustomSelect
                     ariaLabel="Stay type"
                     value={building}
@@ -187,11 +187,11 @@ function BookingBar({ availableBuildings, maxGuests, building, setBuilding, chec
                 </div>
                 <div className="grid grid-cols-1 gap-px bg-forest/15 min-[380px]:grid-cols-2">
                   <label className="min-w-0 bg-white px-4 py-3">
-                    <span className="block text-[0.62rem] font-bold uppercase tracking-[0.14em] text-forest/55">Check in</span>
+                    <span className="block text-xs font-semibold text-forest/55">Check in</span>
                     <input aria-label="Check in" type="date" min={todayISO()} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className="mt-1 w-full min-w-0 bg-transparent text-xs font-semibold text-forest outline-none" />
                   </label>
                   <label className="min-w-0 bg-white px-4 py-3">
-                    <span className="block text-[0.62rem] font-bold uppercase tracking-[0.14em] text-forest/55">Check out</span>
+                    <span className="block text-xs font-semibold text-forest/55">Check out</span>
                     <input aria-label="Check out" type="date" min={checkIn || todayISO()} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="mt-1 w-full min-w-0 bg-transparent text-xs font-semibold text-forest outline-none" />
                   </label>
                 </div>
@@ -211,7 +211,7 @@ function BookingBar({ availableBuildings, maxGuests, building, setBuilding, chec
       {/* Desktop horizontal bar */}
       <form onSubmit={submit} className={`relative mx-auto hidden ${isCompact ? 'max-w-[1120px]' : 'max-w-[1440px]'} px-5 transition-all duration-300 sm:px-8 lg:px-12 lg:grid lg:grid-cols-[1.25fr_1fr_1fr_0.75fr] lg:divide-x lg:divide-forest/10`} aria-label="Search G’Host stays">
         <div className={`pr-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
-          <span className={`block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55 ${isCompact ? 'hidden' : ''}`}>Stay type</span>
+          <span className={`block text-xs font-semibold text-forest/55 ${isCompact ? 'hidden' : ''}`}>Stay type</span>
           <CustomSelect
             ariaLabel="Stay type"
             value={building}
@@ -224,15 +224,15 @@ function BookingBar({ availableBuildings, maxGuests, building, setBuilding, chec
           />
         </div>
         <label className={`px-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
-          <span className={`block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55 ${isCompact ? 'hidden' : ''}`}>Check in</span>
+          <span className={`block text-xs font-semibold text-forest/55 ${isCompact ? 'hidden' : ''}`}>Check in</span>
           <input aria-label="Check in" type="date" min={todayISO()} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className={`${isCompact ? '' : 'mt-1'} w-full bg-transparent font-semibold text-forest outline-none`} />
         </label>
         <label className={`px-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
-          <span className={`block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55 ${isCompact ? 'hidden' : ''}`}>Check out</span>
+          <span className={`block text-xs font-semibold text-forest/55 ${isCompact ? 'hidden' : ''}`}>Check out</span>
           <input aria-label="Check out" type="date" min={checkIn || todayISO()} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className={`${isCompact ? '' : 'mt-1'} w-full bg-transparent font-semibold text-forest outline-none`} />
         </label>
         <div className={`px-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
-          <span className={`block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55 ${isCompact ? 'hidden' : ''}`}>Guests</span>
+          <span className={`block text-xs font-semibold text-forest/55 ${isCompact ? 'hidden' : ''}`}>Guests</span>
           <GuestTypeSelect value={guestTypes} onChange={setGuestTypes} maxGuests={maxGuests} allowAny />
         </div>
       </form>
@@ -264,7 +264,7 @@ export default function Rooms() {
   const [building, setBuilding] = useState('all')
   const [guestTypes, setGuestTypes] = useState(null) // null = any group size
   const guests = guestTypes ? guestTotal(guestTypes) : null
-  const setGuests = (total) => setGuestTypes((previous) => total == null ? null : resizeGuestTypes(previous, total, 2, maxGuests))
+  const setGuests = (total) => setGuestTypes((previous) => total == null ? null : resizeGuestTypes(previous, total, 1, maxGuests))
   const [plan, setPlan] = useState('BB')
   const [view, setView] = useState('any')
   const [priceMin, setPriceMin] = useState(0)
@@ -278,7 +278,7 @@ export default function Rooms() {
   // Pick up what the guest entered in the homepage booking bar (?guests=&in=&out=)
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
-    const types = guestTypesFromQuery(q, 2, maxGuests)
+    const types = guestTypesFromQuery(q, 1, maxGuests)
     if (types) setGuestTypes(types)
     const i = q.get('in'), o = q.get('out')
     if (i && i >= todayISO()) { setCheckIn(i); if (o && o > i) setCheckOut(o) }
@@ -335,7 +335,6 @@ export default function Rooms() {
       <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-8 lg:px-12">
         <Reveal className="flex flex-col gap-3 border-b border-forest/10 pb-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
           <div>
-            <p className="label !mb-0.5">{staysData?.roomDetailSettings?.catalogEyebrow || 'Sarangkot, Pokhara'}</p>
             <h1 className="font-display font-semibold text-forest type-page">{staysData?.roomDetailSettings?.catalogTitle || 'Rooms & Stays'}</h1>
           </div>
           <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
@@ -393,11 +392,11 @@ export default function Rooms() {
 
                 <div className="bg-white px-5 py-4">
                   <div className="flex items-baseline justify-between gap-2">
-                    <label className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55">{filterBox.guestsLabel || 'Guests'}</label>
+                    <label className="text-xs font-semibold text-forest/55">{filterBox.guestsLabel || 'Guests'}</label>
                     <span className="text-xs font-semibold text-forest">{guestLabel}</span>
                   </div>
                   <div className="mt-3">
-                    <RangeSlider min={0} max={maxGuests} step={1} value={guests ?? 0} onChange={(n) => setGuests(n === 0 ? null : Math.max(2, n))} labels={['Number of guests']} />
+                    <RangeSlider min={0} max={maxGuests} step={1} value={guests ?? 0} onChange={(n) => setGuests(n === 0 ? null : n)} labels={['Number of guests']} />
                   </div>
                   <div className="mt-1.5 flex justify-between text-[0.7rem] text-forest/50"><span>Any</span><span>{maxGuests}</span></div>
                   {activeHintText && (
@@ -409,7 +408,7 @@ export default function Rooms() {
 
                 <div className="bg-white px-5 py-4">
                   <div className="flex items-baseline justify-between gap-2">
-                    <label className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55">{filterBox.priceLabel || 'Price / night'}</label>
+                    <label className="text-xs font-semibold text-forest/55">{filterBox.priceLabel || 'Price / night'}</label>
                     <span className="text-xs font-semibold text-forest">NPR {priceText(priceMin)} – {priceText(priceMax)}</span>
                   </div>
                   <div className="mt-3">
@@ -419,7 +418,7 @@ export default function Rooms() {
                 </div>
 
                 <div role="group" aria-labelledby="filter-building" className="bg-white px-5 py-4">
-                  <p id="filter-building" className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55">{filterBox.buildingLabel || 'Building'}</p>
+                  <p id="filter-building" className="text-xs font-semibold text-forest/55">{filterBox.buildingLabel || 'Building'}</p>
                   <div className="mt-2 space-y-1">
                     {[{ id: 'all', name: filterBox.bothBuildingsLabel || 'Both buildings' }, ...currentBuildings].map((item) => (
                       <Option key={item.id} name="building" checked={building === item.id} onChange={() => setBuilding(item.id)}>{item.name}</Option>
@@ -432,7 +431,7 @@ export default function Rooms() {
                     type="button"
                     onClick={() => setMoreFiltersOpen((v) => !v)}
                     aria-expanded={moreFiltersOpen}
-                    className="flex w-full items-center justify-between py-1 text-xs font-bold uppercase tracking-[0.12em] text-forest/75 hover:text-forest"
+                    className="flex w-full items-center justify-between py-1 text-xs font-semibold text-forest/75 hover:text-forest"
                   >
                     <span>{filterBox.moreLabel || 'More filters'}</span>
                     <ChevronDown className={`h-4 w-4 transition ${moreFiltersOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -449,14 +448,14 @@ export default function Rooms() {
                       className="space-y-px overflow-hidden"
                     >
                       <div role="group" aria-labelledby="filter-view" className="bg-white px-5 py-4">
-                        <p id="filter-view" className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55">{filterBox.viewLabel || 'View'}</p>
+                        <p id="filter-view" className="text-xs font-semibold text-forest/55">{filterBox.viewLabel || 'View'}</p>
                         <div className="mt-2 space-y-1">
                           {currentViewOptions.map((item) => <Option key={item.id} name="view" checked={view === item.id} onChange={() => setView(item.id)}>{item.label}</Option>)}
                         </div>
                       </div>
 
                       <div role="group" aria-labelledby="filter-plan" className="bg-white px-5 py-4">
-                        <p id="filter-plan" className="text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55">{filterBox.planLabel || 'Meal plan'}</p>
+                        <p id="filter-plan" className="text-xs font-semibold text-forest/55">{filterBox.planLabel || 'Meal plan'}</p>
                         <div className="mt-2 space-y-1">
                           {currentPlans.map((item) => <Option key={item.id} name="plan" checked={plan === item.id} onChange={() => setPlan(item.id)} hint={item.note}>{item.label} ({item.short})</Option>)}
                         </div>
@@ -469,7 +468,7 @@ export default function Rooms() {
                   <button
                     type="button"
                     onClick={() => setFiltersOpen(false)}
-                    className="min-h-10 w-full rounded-full bg-forest px-5 text-xs font-bold uppercase tracking-[0.12em] text-cream transition hover:bg-forest-dark"
+                    className="min-h-10 w-full rounded-full bg-forest px-5 text-xs font-semibold text-cream transition hover:bg-forest-dark"
                   >
                     Show {visible.length} {visible.length === 1 ? 'stay' : 'stays'}
                   </button>
@@ -516,8 +515,7 @@ export default function Rooms() {
 
         <Reveal className="mt-8 grid gap-5 rounded-2xl bg-forest p-5 text-cream sm:mt-10 sm:gap-6 sm:p-7 md:grid-cols-[1fr_auto] md:items-center md:p-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-sun">{groupBanner.eyebrow || 'Group or custom stay?'}</p>
-            <h2 className="mt-1.5 font-display font-semibold sm:mt-2 type-sub">{groupBanner.title || 'Tell us your group size and we’ll suggest the best fit.'}</h2>
+            <h2 className="font-display font-semibold type-sub">{groupBanner.title || 'Coming as a group? Tell us how many and we’ll suggest rooms.'}</h2>
           </div>
           <Button href={currentWhatsApp(groupBanner.whatsappText || "Hello G'Host Villa! I would like help planning a custom stay, group booking or full villa buyout.")} variant="light" className="w-full sm:w-auto">{groupBanner.ctaLabel || 'Ask on WhatsApp'}</Button>
         </Reveal>

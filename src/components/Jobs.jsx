@@ -15,17 +15,15 @@ export default function Jobs() {
 
   return (
     <section id="jobs" className="border-t border-forest/15 section-y">
-      <div className="wrap grid gap-3 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
-        <p className="label !mb-0">{content?.sectionEyebrow || 'Careers'}</p>
-
+      <div className="wrap">
         <div className="min-w-0 max-w-3xl">
           <h2 className="font-display font-semibold text-forest type-section">
-            {empty ? content?.emptyTitle || 'Interested in joining our hilltop team?' : content?.sectionTitle || 'Work where the view never gets old.'}
+            {empty ? content?.emptyTitle || 'Work with us' : content?.sectionTitle || 'Work with us'}
           </h2>
           <p className="t-body mt-3 text-muted">
             {empty
-              ? content?.emptyText || 'We have no open listings today, but we always welcome introductions from friendly kitchen, service and housekeeping staff in Pokhara.'
-              : content?.sectionLead || 'We are a small, friendly team above Pokhara. If you like looking after people, we would love to hear from you.'}
+              ? content?.emptyText || 'No openings right now. If you do kitchen, service or housekeeping work in Pokhara, send us a message.'
+              : content?.sectionLead || 'These jobs are open at the villa now.'}
           </p>
 
           {!empty && (

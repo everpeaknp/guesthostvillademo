@@ -283,7 +283,7 @@ export default function EsewaPaymentModal({
                     <h3 className="font-display text-lg font-bold text-forest">
                       eSewa Intent Checkout
                     </h3>
-                    <span className="rounded-full bg-[#60BB46]/20 px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-[#2d6a1e]">
+                    <span className="rounded-full bg-[#60BB46]/20 px-2 py-0.5 text-xs font-semibold text-[#2d6a1e]">
                       {ESEWA_PRODUCT_CODE}
                     </span>
                   </div>
@@ -307,7 +307,7 @@ export default function EsewaPaymentModal({
               <div className="rounded-2xl border border-forest/15 bg-cream/35 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-forest/55">
+                    <p className="text-xs font-semibold text-forest/55">
                       Stay Reservation
                     </p>
                     <h4 className="mt-0.5 font-display text-base font-bold text-forest">
@@ -322,7 +322,7 @@ export default function EsewaPaymentModal({
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-forest/55">
+                    <p className="text-xs font-semibold text-forest/55">
                       Amount
                     </p>
                     <p className="font-display text-xl font-bold text-forest">

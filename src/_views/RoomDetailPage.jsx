@@ -8,11 +8,11 @@ import {
   BedDouble, Building2, CalendarCheck, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Coffee, CreditCard, DoorOpen,
   Eye, Heart, Images, KeyRound, Mail, MapPin, MessageCircle, Mountain, Send, Share2, ShieldCheck, Sparkles, Star, Sun, User,
   Users, Utensils, Wallet, Wifi, Bath, Wine, X, ArrowRight,
+  ArrowLeft,
 } from 'lucide-react'
 import { Stars } from '../components/Icons.jsx'
 import RoomCard from '../components/RoomCard.jsx'
 import { Button, Reveal } from '../components/ui.jsx'
-import CtaBanner from '../components/CtaBanner.jsx'
 import BookingPanel from '../components/BookingPanel.jsx'
 import { guestTotal, guestTypesFromQuery, guestTypesSummary, normalizeGuestTypes } from '../lib/guestTypes.js'
 import EsewaPaymentModal from '../components/EsewaPaymentModal.jsx'
@@ -305,12 +305,12 @@ export default function RoomDetailPage({ room: initialRoom }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/rooms"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-forest/65 transition hover:text-forest"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest/65 transition hover:text-forest"
           >
-            ← All rooms
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> All rooms
           </Link>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sun-text">
-            {room.eyebrow || getBuildingLabel(room).toUpperCase()}
+          <span className="text-xs font-semibold text-sun-text">
+            {room.eyebrow || getBuildingLabel(room)}
           </span>
         </div>
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-6">
@@ -323,7 +323,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
             </div>
           </div>
           <div className="flex items-baseline justify-between gap-3 rounded-2xl border border-forest/15 bg-white px-4 py-3 text-left sm:block sm:px-5 sm:py-3.5 sm:text-right">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-forest/55">
+            <p className="text-xs font-semibold text-forest/55">
               {barPrice.label || 'Rate'}
             </p>
             <p className="font-display text-xl font-semibold tabular-nums text-forest sm:mt-1 sm:text-2xl">
@@ -403,7 +403,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
             <span className="absolute inset-0 bg-forest-dark/0 transition group-hover:bg-forest-dark/15" />
           </button>
 
-          {room.badge && <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest">{room.badge}</span>}
+          {room.badge && <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-forest">{room.badge}</span>}
           <button type="button" onClick={() => setPhoto(0)} className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-white px-3.5 py-1.5 text-xs font-semibold text-forest shadow-soft transition hover:bg-white sm:gap-2 sm:px-4 sm:py-2 sm:text-sm">
             <Images className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />{photosLabel}
           </button>
@@ -464,11 +464,11 @@ export default function RoomDetailPage({ room: initialRoom }) {
                     Back
                   </button>
                 </div>
-                <label className="block text-xs font-bold uppercase tracking-[0.12em] text-forest/55">Your name
+                <label className="block text-xs font-semibold text-forest/55">Your name
                   <input value={enquiry.name} onChange={(e) => setEnquiry({ ...enquiry, name: e.target.value })} autoComplete="name" className={`${field} rounded-lg normal-case tracking-normal`} placeholder="Full name" /></label>
-                <label className="block text-xs font-bold uppercase tracking-[0.12em] text-forest/55">Phone or WhatsApp
+                <label className="block text-xs font-semibold text-forest/55">Phone or WhatsApp
                   <input value={enquiry.phone} onChange={(e) => setEnquiry({ ...enquiry, phone: e.target.value })} autoComplete="tel" inputMode="tel" className={`${field} rounded-lg normal-case tracking-normal`} placeholder="+977…" /></label>
-                <label className="block text-xs font-bold uppercase tracking-[0.12em] text-forest/55">Message
+                <label className="block text-xs font-semibold text-forest/55">Message
                   <textarea rows={3} value={enquiry.message} onChange={(e) => setEnquiry({ ...enquiry, message: e.target.value })} className={`${field} rounded-lg normal-case tracking-normal`} placeholder="Dates, group size, questions…" /></label>
                 <button type="submit" className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-sun px-4 text-sm font-semibold text-white transition hover:bg-sun-dark"><Send className="h-4 w-4" aria-hidden="true" />Send on WhatsApp</button>
               </form>
@@ -683,7 +683,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
             ) : (
               <div className="mt-5 overflow-x-auto rounded-2xl border border-forest/15">
                 <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="bg-white text-[0.65rem] font-bold uppercase tracking-[0.12em] text-forest/60 sm:text-xs">
+                  <thead className="bg-white text-xs font-semibold text-forest/60 sm:text-xs">
                     <tr><th className="px-3.5 py-3 sm:px-5 sm:py-3.5">Guests</th><th className="px-3.5 py-3 sm:px-5 sm:py-3.5">Bed &amp; Breakfast</th><th className="px-3.5 py-3 sm:px-5 sm:py-3.5">With meal plan</th></tr>
                   </thead>
                   <tbody>
@@ -705,13 +705,13 @@ export default function RoomDetailPage({ room: initialRoom }) {
             <SectionTitle id="included">{cfg.includedTitle || 'What’s included'}</SectionTitle>
             <div className="mt-5 grid gap-8 md:grid-cols-2">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-leaf">{cfg.includedHeading || 'Included'}</h3>
+                <h3 className="text-xs font-semibold text-leaf">{cfg.includedHeading || 'Included'}</h3>
                 <ul className="mt-3 space-y-2.5">
                   {included.map((item) => <li key={item} className="flex gap-2.5 text-[0.95rem] leading-snug text-forest/80"><Check className="mt-0.5 h-5 w-5 shrink-0 text-leaf" aria-hidden="true" />{item}</li>)}
                 </ul>
               </div>
               <div>
-                <h3 id="excluded" className="text-xs font-bold uppercase tracking-[0.14em] text-meat">{cfg.excludedHeading || 'Not included'}</h3>
+                <h3 id="excluded" className="text-xs font-semibold text-meat">{cfg.excludedHeading || 'Not included'}</h3>
                 <ul className="mt-3 space-y-2.5">
                   {excluded.map((item) => <li key={item} className="flex gap-2.5 text-[0.95rem] leading-snug text-forest/80"><X className="mt-0.5 h-5 w-5 shrink-0 text-meat" aria-hidden="true" />{item}</li>)}
                 </ul>
@@ -779,14 +779,12 @@ export default function RoomDetailPage({ room: initialRoom }) {
               <RoomCard
                 key={item.id}
                 room={item}
-                buildingName={getBuildingLabel(item).toUpperCase()}
+                buildingName={getBuildingLabel(item)}
               />
             ))}
           </div>
         </div>
       </section>
-
-      <CtaBanner />
 
       <Lightbox photos={photos} index={photo} setIndex={setPhoto} alt={room.alt} />
 

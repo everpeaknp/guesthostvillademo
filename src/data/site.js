@@ -49,6 +49,5 @@ export const navLinks = [
 export const stats = [
   { value: 4.5, suffix: '★', label: 'Google rating (379+ reviews)' },
   { value: 15, suffix: ' max', label: 'guests for whole-villa stays' },
-  { value: 1500, suffix: ' pp', label: 'NPR group packages from' },
   { value: 20, suffix: ' mins', label: 'scenic drive from Lakeside' },
 ]

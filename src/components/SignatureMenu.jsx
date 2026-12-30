@@ -34,7 +34,7 @@ function ItemRow({ item }) {
           {item.name}
         </span>
         {item.pick && (
-          <span className="shrink-0 rounded-full bg-sun px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-[0.06em] text-forest-dark">
+          <span className="shrink-0 rounded-full bg-sun px-2 py-0.5 text-xs font-semibold text-forest-dark">
             Chef&apos;s pick
           </span>
         )}
@@ -255,7 +255,7 @@ export default function SignatureMenu() {
                 </span>
               </span>
             </span>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-forest/15 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-forest">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-forest/15 px-3 py-1 text-xs font-semibold text-forest">
               {mobileFilterOpen ? (
                 <>
                   <X className="h-3 w-3" aria-hidden="true" />
@@ -280,7 +280,7 @@ export default function SignatureMenu() {
               >
                 <div className="mt-2.5 grid gap-px rounded-2xl border border-forest/15 bg-forest/15 p-px shadow-soft">
                   <div className="rounded-t-2xl bg-white px-4 py-3">
-                    <span className="block text-[0.62rem] font-bold uppercase tracking-[0.14em] text-forest/55">
+                    <span className="block text-xs font-semibold text-forest/55">
                       Category
                     </span>
                     <CustomSelect
@@ -296,7 +296,7 @@ export default function SignatureMenu() {
                   </div>
 
                   <div className="bg-white px-4 py-3">
-                    <span className="block text-[0.62rem] font-bold uppercase tracking-[0.14em] text-forest/55">
+                    <span className="block text-xs font-semibold text-forest/55">
                       Dietary preference
                     </span>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -331,7 +331,7 @@ export default function SignatureMenu() {
                   </div>
 
                   <div className="bg-white px-4 py-3">
-                    <span className="block text-[0.62rem] font-bold uppercase tracking-[0.14em] text-forest/55">
+                    <span className="block text-xs font-semibold text-forest/55">
                       Search dish or drink
                     </span>
                     <div className="relative mt-1 flex items-center">
@@ -369,7 +369,7 @@ export default function SignatureMenu() {
                     <button
                       type="button"
                       onClick={() => setMobileFilterOpen(false)}
-                      className="min-h-10 flex-1 rounded-full bg-sun px-5 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-sun-dark"
+                      className="min-h-10 flex-1 rounded-full bg-sun px-5 text-xs font-semibold text-white transition hover:bg-sun-dark"
                     >
                       Show {activeCount} {activeCount === 1 ? 'item' : 'items'}
                     </button>
@@ -389,7 +389,7 @@ export default function SignatureMenu() {
           {/* Cell 1: Category Dropdown */}
           <div className={`pr-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
             <span
-              className={`block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55 ${
+              className={`block text-xs font-semibold text-forest/55 ${
                 isCompact ? 'hidden' : ''
               }`}
             >
@@ -410,7 +410,7 @@ export default function SignatureMenu() {
           {/* Cell 2: Dietary Filter */}
           <div className={`px-5 transition-all duration-300 ${isCompact ? 'py-2' : 'py-3.5'}`}>
             <span
-              className={`block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55 ${
+              className={`block text-xs font-semibold text-forest/55 ${
                 isCompact ? 'hidden' : ''
               }`}
             >
@@ -467,7 +467,7 @@ export default function SignatureMenu() {
           {/* Cell 3: Search Input */}
           <label className={`block px-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
             <span
-              className={`block text-[0.65rem] font-bold uppercase tracking-[0.14em] text-forest/55 ${
+              className={`block text-xs font-semibold text-forest/55 ${
                 isCompact ? 'hidden' : ''
               }`}
             >
@@ -498,7 +498,7 @@ export default function SignatureMenu() {
 
           {/* Cell 4: Count / Reset */}
           <div className="flex items-center gap-2.5 py-2 pl-5">
-            <span className="whitespace-nowrap rounded-full bg-sun px-4 py-2 text-xs font-bold uppercase tracking-[0.1em] text-white">
+            <span className="whitespace-nowrap rounded-full bg-sun px-4 py-2 text-xs font-semibold text-white">
               {activeCount} {activeCount === 1 ? 'item' : 'items'}
             </span>
             {hasActiveFilters && (
@@ -548,7 +548,7 @@ export default function SignatureMenu() {
                 setQuery('')
                 setDietFilter('all')
               }}
-              className="mt-4 rounded-full bg-sun px-5 py-2 text-xs font-bold uppercase tracking-[0.08em] text-white transition hover:bg-sun-dark"
+              className="mt-4 rounded-full bg-sun px-5 py-2 text-xs font-semibold text-white transition hover:bg-sun-dark"
             >
               Show full menu
             </button>

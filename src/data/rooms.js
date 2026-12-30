@@ -59,7 +59,7 @@ const RAW_ROOMS = [
     bhk: '1 bedroom · Pyramid Building',
     bed: 'Double bed',
     capacity: '2 guests · up to 4',
-    minGuests: 2, maxGuests: 4, defaultGuests: 2,
+    minGuests: 1, maxGuests: 4, defaultGuests: 2,
     pricing: { type: 'base+extra', base: 7200, included: 2, extra: 1500, mapBase: 1000 },
     price: 7200, rateType: 'per night',
     badge: 'Mountain view',
@@ -82,7 +82,7 @@ const RAW_ROOMS = [
     bhk: '1 bedroom · Pyramid Building',
     bed: 'Double bed',
     capacity: '2 guests · up to 4',
-    minGuests: 2, maxGuests: 4, defaultGuests: 2,
+    minGuests: 1, maxGuests: 4, defaultGuests: 2,
     pricing: { type: 'base+extra', base: 5800, included: 2, extra: 1500, mapBase: 1000 },
     price: 5800, rateType: 'per night',
     badge: 'Best value',
@@ -129,7 +129,7 @@ const RAW_ROOMS = [
     bhk: 'Suite section · Main Villa',
     bed: '2 rooms + mini single bedroom',
     capacity: '2 guests · up to 4',
-    minGuests: 2, maxGuests: 4, defaultGuests: 2,
+    minGuests: 1, maxGuests: 4, defaultGuests: 2,
     pricing: { type: 'base+extra', base: 4800, included: 2, extra: 1500 },
     price: 4800, rateType: 'per night',
     badge: 'Lowest price',
@@ -324,7 +324,7 @@ export const buildingLabel = (room) => (room.building === 'both' ? 'Both buildin
 export const rooms = RAW_ROOMS.map((room) => ({
   ...room,
   slug: room.id,
-  eyebrow: buildingLabel(room).toUpperCase(),
+  eyebrow: buildingLabel(room),
   intro: room.blurb,
   guests: room.capacity,
   bedType: room.bed,
@@ -345,7 +345,8 @@ export const formatNpr = (value) => `NPR ${Math.round(value).toLocaleString('en-
 
 // ── Which stays to suggest for each group size (from the owner's notes) ──
 export const GROUP_RULES = [
-  { min: 1, max: 2, ids: ['mountain-view-room', 'city-view-room', 'suite'], hint: 'A couple: choose the Mountain View, City View or the Suite. Minimum 2 guests per booking.' },
+  { min: 1, max: 1, ids: ['mountain-view-room', 'city-view-room', 'suite'], hint: 'One guest: choose the Mountain View, City View or the Suite. The price is the same as for 2 guests.' },
+  { min: 2, max: 2, ids: ['mountain-view-room', 'city-view-room', 'suite'], hint: 'A couple: choose the Mountain View, City View or the Suite.' },
   { min: 3, max: 3, ids: ['mountain-view-room', 'city-view-room', 'suite'], hint: '3 guests: choose 2 rooms, or share 1 room as a couple plus 1 extra adult (NPR 1,500 extra per night on BB).' },
   { min: 4, max: 4, ids: ['pyramid-dome-house', 'mountain-view-room', 'city-view-room', 'suite', 'group-section'], hint: '4 guests = 2 couple rooms. Group rooms and room-sharing options are also available.' },
   { min: 5, max: 5, ids: ['pyramid-dome-house', 'group-section', 'villa-top-floor'], hint: 'Group of 5: MV + CV (popular), the group section or the entire 2BHK top floor.' },
@@ -369,7 +370,8 @@ export function recommendedFor(guests) {
 export const WHATSAPP_FROM = 8
 
 /** Extra nightly charge for the MAP meal plan, matching the owner's handwritten rate card. */
-export function mapAddFor(room, guests, mapAdd = MAP_ADD) {
+export function mapAddFor(room, count, mapAdd = MAP_ADD) {
+  const guests = Math.max(2, count) // one guest pays the two-guest rate
   const rule = room.pricing
   if (rule?.mapBase != null && guests >= rule.included) {
     return rule.mapBase + Math.max(0, guests - rule.included) * mapAdd
@@ -414,7 +416,7 @@ export function describePrice(room, guests, plan = 'BB', mapAdd = MAP_ADD) {
     return {
       label,
       main: `${formatNpr(result.min)} – ${result.max.toLocaleString('en-US')}`,
-      note: `per night · ${result.guests} guests${planTag}`,
+      note: `per night · ${result.guests} ${result.guests === 1 ? 'guest' : 'guests'}${planTag}`,
       perPerson: ppRange,
       perHeadAmount: `${formatNpr(result.perPersonMin)}–${result.perPersonMax.toLocaleString('en-US')}`,
     }
@@ -426,7 +428,7 @@ export function describePrice(room, guests, plan = 'BB', mapAdd = MAP_ADD) {
   return {
     label,
     main: formatNpr(result.total),
-    note: `per night · ${result.guests} guests${planTag}`,
+    note: `per night · ${result.guests} ${result.guests === 1 ? 'guest' : 'guests'}${planTag}`,
     perPerson: `${formatNpr(result.perPerson)} per head`,
     perHeadAmount: formatNpr(result.perPerson),
   }
@@ -442,7 +444,7 @@ const niceDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB'
 
 export const stayMessage = (room, { guests, plan, checkIn, checkOut } = {}) => {
   const parts = [`Hello G'Host Villa! I would like to book the ${room.name}`]
-  if (guests) parts.push(`for ${guests} guests`)
+  if (guests) parts.push(`for ${guests} ${guests === 1 ? 'guest' : 'guests'}`)
   if (plan) parts.push(`on the ${plan} plan`)
   if (checkIn) {
     const nights = checkOut ? Math.round((new Date(`${checkOut}T00:00:00`) - new Date(`${checkIn}T00:00:00`)) / 86400000) : 0
@@ -453,7 +455,7 @@ export const stayMessage = (room, { guests, plan, checkIn, checkOut } = {}) => {
 
 // Short note under the guest filter, taken from the owner's group-size notes
 export function groupHint(guests) {
-  if (guests == null) return 'Choose how many are coming and we show only the stays that fit, best match first. Minimum 2 guests per booking.'
+  if (guests == null) return 'Choose how many are coming and we show only the stays that fit, best match first.'
   const rule = ruleFor(guests)
   const base = rule?.hint ?? ''
   return guests >= WHATSAPP_FROM ? `${base} Booked directly on WhatsApp, and the team confirms the price.` : base

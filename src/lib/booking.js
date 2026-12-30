@@ -60,9 +60,9 @@ export function stayQuote(room, guests, plan, nights, mapAdd = MAP_ADD) {
   if (bb.kind === 'ask') return { kind: 'ask', nights: n, guests: g }
   const mealPerNight = plan === 'MAP' ? mapAddFor(room, g, mapAdd) : 0
   const mealText = mealPerNight
-    ? (room.pricing?.mapBase != null && g >= room.pricing.included
+    ? (room.pricing?.mapBase != null && Math.max(2, g) >= room.pricing.included
       ? `MAP meal plan × ${n} ${n === 1 ? 'night' : 'nights'}`
-      : `NPR ${mapAdd} × ${g} guests × ${n} ${n === 1 ? 'night' : 'nights'}`)
+      : `NPR ${mapAdd} × ${Math.max(2, g)} guests × ${n} ${n === 1 ? 'night' : 'nights'}`)
     : null
   if (bb.kind === 'range') {
     const minTotal = (bb.min + mealPerNight) * n

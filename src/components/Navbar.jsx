@@ -3,31 +3,39 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { motion, useMotionValue, useTransform } from 'framer-motion'
 import { User } from 'lucide-react'
 import Icon from './Icons.jsx'
 import { lockScroll } from '../lib/smoothScroll.js'
 import { directionsLink, navLinks, site, telLink, waLink } from '../data/site.js'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
 
-function usePastHero() {
-  const [past, setPast] = useState(false)
-  const pathname = usePathname()
+// Pages that open on a white background: the bar is glass from the start.
+const PLAIN_PAGES = ['/rooms', '/about', '/packages', '/menu', '/faq', '/jobs', '/user']
+const BLEND = 300 // px of scrolling over which the bar turns from clear to glass, ending where the hero ends
+
+/** 0 = clear, over the hero; 1 = glass, past it. Follows the scroll in between. */
+function useGlass(pathname) {
+  const plain = PLAIN_PAGES.some((page) => pathname.startsWith(page))
+  const glass = useMotionValue(plain ? 1 : 0)
 
   useEffect(() => {
-    const check = () => {
+    const update = () => {
       const hero = document.querySelector('[data-hero]')
-      setPast(window.scrollY > (hero ? hero.offsetHeight - 84 : 36))
+      const end = hero ? hero.offsetHeight - 84 : 36
+      const start = Math.max(0, end - BLEND)
+      glass.set(plain ? 1 : Math.min(1, Math.max(0, (window.scrollY - start) / (end - start))))
     }
-    check()
-    window.addEventListener('scroll', check, { passive: true })
-    window.addEventListener('resize', check)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
     return () => {
-      window.removeEventListener('scroll', check)
-      window.removeEventListener('resize', check)
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
     }
-  }, [pathname])
+  }, [glass, plain, pathname])
 
-  return past
+  return glass
 }
 
 function NavLink({ to, className, children, ...rest }) {
@@ -40,13 +48,13 @@ function NavLink({ to, className, children, ...rest }) {
   )
 }
 
-function Brand({ light = false, solid = false, siteData = site }) {
+function Brand({ siteData = site }) {
   return (
     <Link href="/" className="group flex items-center gap-2.5" aria-label={`${siteData.name}, home`}>
       <span className="grid h-8 w-8 place-items-center">
         <img src={backendMediaUrl(siteData.logoImage || '/images/logo-icon.webp')} alt="" width="36" height="26" className="h-5 w-auto" />
       </span>
-      <span className={`font-display text-[1.25rem] font-semibold tracking-[-0.04em] ${light ? 'text-white' : solid ? 'text-forest' : 'text-white'}`}>
+      <span className="text-[1.55rem] font-semibold leading-none tracking-[-0.03em]">
         {siteData.name || "G'Host Villa"}
       </span>
     </Link>
@@ -66,8 +74,9 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [hideOnRoomsScroll, setHideOnRoomsScroll] = useState(false)
   const pathname = usePathname()
-  const solid = usePastHero() || ['/rooms', '/about', '/packages', '/menu', '/faq', '/jobs', '/user'].some((p) => pathname.startsWith(p))
-  const text = solid ? 'text-forest' : 'text-white'
+  const glass = useGlass(pathname)
+  const color = useTransform(glass, [0.45, 0.53], ['#FFFFFF', '#1F3D2B'])
+  const textShadow = useTransform(glass, [0, 0.4], ['0 1px 14px rgba(7,18,15,0.55)', '0 1px 14px rgba(7,18,15,0)'])
 
   useEffect(() => setOpen(false), [pathname])
 
@@ -94,9 +103,10 @@ export default function Navbar() {
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${hideOnRoomsScroll ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'} ${solid ? 'border-b border-forest/10 bg-white/95 shadow-[0_10px_30px_rgba(29,45,35,0.08)] backdrop-blur-xl' : 'bg-gradient-to-b from-black/35 to-transparent'}`}>
-        <div className="mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
-          <Brand solid={solid} siteData={currentSite} />
+      <motion.header style={{ color, textShadow }} className={`site-serif fixed inset-x-0 top-0 z-40 transition-[translate,transform,opacity] duration-300 ${hideOnRoomsScroll ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}>
+        <motion.div aria-hidden="true" style={{ opacity: glass }} className="nav-glass" />
+        <div className="relative mx-auto flex h-[4.5rem] max-w-[1440px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
+          <Brand siteData={currentSite} />
 
           <div className="flex items-center gap-7">
             <nav aria-label="Main" className="hidden items-center gap-6 lg:flex">
@@ -104,7 +114,7 @@ export default function Navbar() {
                 <NavLink
                   key={link.to}
                   to={link.to}
-                  className={({ isActive }) => `text-[0.68rem] font-bold uppercase tracking-[0.16em] transition-opacity ${text} ${isActive ? 'opacity-100' : 'opacity-70 hover:opacity-100'}`}
+                  className={({ isActive }) => `text-[1.15rem] font-semibold transition-opacity ${isActive ? 'opacity-100 underline decoration-sun decoration-2 underline-offset-8' : 'opacity-90 hover:opacity-100'}`}
                 >
                   {link.label}
                 </NavLink>
@@ -115,7 +125,7 @@ export default function Navbar() {
               <Link
                 href="/user"
                 aria-label="User account"
-                className={`inline-flex items-center justify-center p-1 transition-opacity ${text} ${pathname.startsWith('/user') ? 'opacity-100' : 'opacity-80 hover:opacity-100'}`}
+                className={`inline-flex items-center justify-center p-1 transition-opacity ${pathname.startsWith('/user') ? 'opacity-100' : 'opacity-80 hover:opacity-100'}`}
               >
                 <User className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
               </Link>
@@ -124,25 +134,25 @@ export default function Navbar() {
                 onClick={() => setOpen(true)}
                 aria-label="Open menu"
                 aria-expanded={open}
-                className={`grid h-10 w-10 place-items-center rounded-full border transition-colors lg:hidden ${solid ? 'border-forest/25 text-forest' : 'border-white/45 text-white'}`}
+                className="grid h-10 w-10 place-items-center rounded-full border border-[color-mix(in_srgb,currentColor_40%,transparent)] lg:hidden"
               >
                 <Icon name="menu" className="h-5 w-5" />
               </button>
             </div>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {open && (
-        <div role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent className="fixed inset-0 z-50 flex flex-col lg:hidden">
+        <div role="dialog" aria-modal="true" aria-label="Menu" data-lenis-prevent className="site-serif fixed inset-0 z-50 flex flex-col lg:hidden">
           <div
             aria-hidden="true"
             onClick={() => setOpen(false)}
             className="fixed inset-0 bg-forest-dark/35 backdrop-blur-xs"
           />
-          <div className="relative z-10 mx-3 mt-3 max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl border border-forest/15 bg-white text-forest shadow-[0_24px_60px_rgba(20,41,29,0.22)]">
+          <div className="relative z-10 mx-3 mt-3 max-h-[calc(100dvh-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl border border-white/60 bg-white/85 text-forest backdrop-blur-xl shadow-[0_24px_60px_rgba(20,41,29,0.22)]">
             <div className="flex h-16 items-center justify-between border-b border-forest/10 px-5">
-              <Brand solid siteData={currentSite} />
+              <Brand siteData={currentSite} />
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -158,7 +168,7 @@ export default function Navbar() {
                   key={link.to}
                   to={link.to}
                   className={({ isActive }) =>
-                    `flex min-h-[3.25rem] items-center justify-between font-display text-xl font-semibold tracking-[-0.03em] transition-colors ${
+                    `flex min-h-[3.25rem] items-center justify-between text-2xl font-semibold transition-colors ${
                       isActive ? 'text-sun-text' : 'text-forest hover:text-sun-text'
                     }`
                   }
@@ -173,14 +183,14 @@ export default function Navbar() {
                 href={bookingLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-11 items-center justify-center rounded-full bg-sun px-5 text-xs font-bold uppercase tracking-[0.14em] text-white transition hover:bg-sun-dark"
+                className="flex min-h-11 items-center justify-center rounded-full bg-sun px-5 text-lg font-semibold text-white transition hover:bg-sun-dark"
               >
                 {ctaLabel}
               </a>
               <div className="grid grid-cols-2 gap-2">
                 <a
                   href={currentTelLink}
-                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-forest/20 bg-white px-3 text-xs font-semibold text-forest transition hover:border-forest"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-forest/20 bg-white px-3 text-base font-semibold text-forest transition hover:border-forest"
                 >
                   <Icon name="phone" className="h-3.5 w-3.5" />
                   <span>Call us</span>
@@ -189,7 +199,7 @@ export default function Navbar() {
                   href={currentDirectionsLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-forest/20 bg-white px-3 text-xs font-semibold text-forest transition hover:border-forest"
+                  className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-forest/20 bg-white px-3 text-base font-semibold text-forest transition hover:border-forest"
                 >
                   <Icon name="nav" className="h-3.5 w-3.5" />
                   <span>Directions</span>
@@ -209,11 +219,11 @@ export function MobileBar() {
   const currentTelLink = currentSite.phoneTel ? `tel:${currentSite.phoneTel}` : telLink
   const bookingLink = backendWhatsAppLink(currentSite) ?? waLink()
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-px bg-forest/20 pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Quick contact">
-      <a href={currentTelLink} className="flex min-h-14 items-center justify-center gap-2 bg-white text-xs font-bold uppercase tracking-[0.12em] text-forest">
+    <div className="site-serif fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-px bg-forest/20 pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Quick contact">
+      <a href={currentTelLink} className="flex min-h-14 items-center justify-center gap-2 bg-white text-lg font-semibold text-forest">
         <Icon name="phone" className="h-4 w-4" /> Call
       </a>
-      <a href={bookingLink} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center gap-2 bg-forest text-xs font-bold uppercase tracking-[0.12em] text-cream">
+      <a href={bookingLink} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center gap-2 bg-forest text-lg font-semibold text-cream">
         <Icon name="chat" className="h-4 w-4" /> Book a stay
       </a>
     </div>

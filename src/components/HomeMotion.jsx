@@ -1,9 +1,9 @@
 'use client'
 
-import { forwardRef, useEffect, useId, useRef, useState } from 'react'
+import { forwardRef, useId, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Pause, Play, Plus, X } from 'lucide-react'
-import { useStill, WindowDrift } from './Parallax.jsx'
+import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react'
+import { useStill } from './Parallax.jsx'
 
 // Shared feel for the home page: long, soft arrivals and quick, firm answers to a click.
 const ARRIVE = [0.22, 0.61, 0.36, 1]
@@ -32,10 +32,10 @@ export function RiseHeading({ children, className = '' }) {
 export function ViewTabs({ label, options, value, onChange }) {
   const id = useId()
   return (
-    <div role="group" className="mb-6 flex gap-6 border-b border-forest/10" aria-label={label}>
+    <div role="group" className="no-scrollbar flex gap-6 overflow-x-auto overflow-y-hidden border-b border-forest/15" aria-label={label}>
       {options.map((option) => (
         <button key={option.id} type="button" aria-pressed={value === option.id} onClick={() => onChange(option.id)}
-          className={`relative -mb-px py-3 text-sm font-semibold transition-colors ${value === option.id ? 'text-forest' : 'text-forest/65 hover:text-forest'}`}>
+          className={`relative shrink-0 whitespace-nowrap py-3 text-sm font-semibold transition-colors ${value === option.id ? 'text-forest' : 'text-forest/65 hover:text-forest'}`}>
           {option.label}
           {value === option.id && <motion.span layoutId={id} transition={ANSWER} className="absolute inset-x-0 bottom-0 h-0.5 bg-forest" aria-hidden="true" />}
         </button>
@@ -68,79 +68,12 @@ const swipe = (go) => ({
   },
 })
 
-/** The chosen guest review. Moves the way you go; can be swiped. */
-export function ReviewSlide({ quote, direction, onGo }) {
-  return (
-    <div aria-live="polite">
-      <AnimatePresence mode="wait" initial={false} custom={direction}>
-        <motion.div key={quote.name} custom={direction} variants={slide} initial="enter" animate="rest" exit="leave" transition={{ duration: 0.32, ease: ARRIVE }}
-          {...swipe(onGo)} style={{ touchAction: 'pan-y' }}>
-          <blockquote className="mt-2 max-w-xl font-display text-2xl leading-[1.14] text-forest sm:text-3xl lg:min-h-[7em]">{quote.text}</blockquote>
-          <div className="mt-6 flex items-center gap-4">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sun text-lg font-semibold text-forest-dark" aria-hidden="true">{quote.name.charAt(0)}</span>
-            <div>
-              <p className="font-semibold text-forest">
-                {quote.name}{' '}
-                <span className="rounded-full border border-forest/15 px-2.5 py-0.5 text-[0.68rem] font-semibold text-forest/70">{quote.trip}</span>
-              </p>
-              <p className="mt-0.5 text-xs text-forest/70">
-                {quote.country} · {quote.source} · <span role="img" aria-label={`${quote.rating} out of 5 stars`}>{'★'.repeat(quote.rating)}</span>
-              </p>
-            </div>
-          </div>
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  )
-}
-
-/** Background clip with a working pause button. Plays only while on screen, and never by itself for reduced motion. */
-export function ClipPanel({ src, poster, caption }) {
-  const ref = useRef(null)
-  const stopped = useRef(false) // the guest pressed pause
-  const [playing, setPlaying] = useState(false)
-
-  useEffect(() => {
-    const el = ref.current
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) el.pause()
-      else if (!reduce && !stopped.current) el.play().catch(() => {})
-    }, { threshold: 0.25 })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-
-  const toggle = () => {
-    const el = ref.current
-    stopped.current = !el.paused
-    if (el.paused) el.play().catch(() => {})
-    else el.pause()
-  }
-
-  return (
-    <>
-      <WindowDrift>
-        <video ref={ref} src={src} poster={poster} muted playsInline loop preload="metadata" aria-hidden="true"
-          onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} className="absolute inset-0 h-full w-full object-cover" />
-      </WindowDrift>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest-dark/70 via-forest-dark/10 to-transparent" />
-      <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-4 text-white sm:inset-x-7 sm:bottom-7">
-        <p className="text-sm font-semibold">{caption}</p>
-        <RoundButton label={playing ? 'Pause video' : 'Play video'} onClick={toggle} className="bg-white/90 text-forest hover:bg-white">
-          {playing ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
-        </RoundButton>
-      </div>
-    </>
-  )
-}
-
 /** Question and answer list; one answer open at a time. */
 export function Answers({ items }) {
   const id = useId()
   const [open, setOpen] = useState(-1)
   return (
-    <div className="mt-5 divide-y divide-forest/15 border-y border-forest/15">
+    <div className="divide-y divide-forest/15 border-y border-forest/15">
       {items.map((item, i) => (
         <div key={item.q}>
           <h3 className="!font-body !text-sm !font-semibold !tracking-normal text-forest">

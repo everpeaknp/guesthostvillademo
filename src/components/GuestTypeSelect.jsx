@@ -5,7 +5,7 @@ import { ChevronDown, Minus, Plus, Users } from 'lucide-react'
 import { MAX_GUESTS } from '../data/rooms.js'
 import { GUEST_TYPES, guestTotal, guestTypesSummary, normalizeGuestTypes } from '../lib/guestTypes.js'
 
-export function GuestTypeFields({ value, onChange, minGuests = 2, maxGuests = MAX_GUESTS }) {
+export function GuestTypeFields({ value, onChange, minGuests = 1, maxGuests = MAX_GUESTS }) {
   const counts = normalizeGuestTypes(value, minGuests, maxGuests)
   const total = guestTotal(counts)
   const step = 'grid h-11 w-11 shrink-0 place-items-center rounded-full border border-forest/20 text-forest transition hover:border-forest hover:bg-forest hover:text-white disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-forest'
@@ -21,12 +21,12 @@ export function GuestTypeFields({ value, onChange, minGuests = 2, maxGuests = MA
           </div>
         </div>
       ))}
-      <p className="border-t border-forest/10 pt-3 text-xs text-forest/60" aria-live="polite">{total} guests total · {minGuests}–{maxGuests} per stay</p>
+      <p className="border-t border-forest/10 pt-3 text-xs text-forest/60" aria-live="polite">{total} {total === 1 ? 'guest' : 'guests'} total · {minGuests}–{maxGuests} per stay</p>
     </div>
   )
 }
 
-export default function GuestTypeSelect({ value, onChange, minGuests = 2, maxGuests = MAX_GUESTS, allowAny = false, className = '' }) {
+export default function GuestTypeSelect({ value, onChange, minGuests = 1, maxGuests = MAX_GUESTS, allowAny = false, className = '' }) {
   const [open, setOpen] = useState(false)
   const root = useRef(null)
   const trigger = useRef(null)
@@ -47,7 +47,7 @@ export default function GuestTypeSelect({ value, onChange, minGuests = 2, maxGue
   return (
     <div ref={root} className={`relative min-w-0 ${className}`} onBlur={(event) => { if (!root.current?.contains(event.relatedTarget)) setOpen(false) }}>
       <button ref={trigger} type="button" aria-label={total == null ? 'Guests: any. Choose guest types' : `Guests: ${total}. ${guestTypesSummary(value)}`} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-forest">
-        <span className="flex min-w-0 items-center gap-2"><Users className="h-5 w-5 shrink-0 text-sun-text" aria-hidden="true" /><span className="min-w-0"><span className="block text-sm font-semibold">{total == null ? 'Any guests' : `${total} guests`}</span>{value && <span className="block truncate text-[0.65rem] text-forest/60">{guestTypesSummary(value)}</span>}</span></span>
+        <span className="flex min-w-0 items-center gap-2"><Users className="h-5 w-5 shrink-0 text-sun-text" aria-hidden="true" /><span className="min-w-0"><span className="block text-sm font-semibold">{total == null ? 'Any guests' : `${total} ${total === 1 ? 'guest' : 'guests'}`}</span>{value && <span className="block truncate text-[0.65rem] text-forest/60">{guestTypesSummary(value)}</span>}</span></span>
         <ChevronDown className={`h-4 w-4 shrink-0 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
