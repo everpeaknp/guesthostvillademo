@@ -1,6 +1,7 @@
 import 'lenis/dist/lenis.css'
 import './globals.css'
 import { seasonScript } from '../data/seasons.js'
+import { introScript } from '../data/intro.js'
 import Providers from '../components/Providers.jsx'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '')
@@ -53,6 +54,7 @@ export default function RootLayout({ children }) {
       <head>
         {/* The season the guest chose last time, set before anything is painted */}
         <script dangerouslySetInnerHTML={{ __html: seasonScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <link rel="preload" as="image" href="/images/hero/villa-dusk.webp" fetchPriority="high" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />

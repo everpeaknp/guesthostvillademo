@@ -106,7 +106,7 @@ export default function BookingPanel({
             </span>
           </div>
           {hasDates && !ask && quote && (
-            <span className="rounded-full bg-forest/10 px-2.5 py-1 text-[0.7rem] font-bold text-forest">
+            <span className="rounded-full bg-forest/10 px-2.5 py-1 text-[0.8125rem] font-bold text-forest">
               {nightsText(nights)} · {quote.kind === 'range' ? range(quote.min, quote.max) : formatNpr(quote.total)}
             </span>
           )}
@@ -153,7 +153,7 @@ export default function BookingPanel({
                         }`}
                       >
                         <span className="block text-xs font-semibold">{item.label}</span>
-                        <span className={`mt-0.5 block text-[0.7rem] ${on ? 'text-cream/75' : 'text-forest/55'}`}>{item.note}</span>
+                        <span className={`mt-0.5 block text-[0.8125rem] ${on ? 'text-cream/75' : 'text-forest/55'}`}>{item.note}</span>
                       </button>
                     )
                   })}

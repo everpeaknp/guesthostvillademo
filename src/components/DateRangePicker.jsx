@@ -118,17 +118,17 @@ export default function DateRangePicker({ checkIn, checkOut, onChange, blocked =
       <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-forest/10 pt-3">
         {checkIn && !checkOut ? (
           <>
-            <span className="mr-0.5 text-[0.7rem] font-semibold text-forest/60">Stay for</span>
+            <span className="mr-0.5 text-[0.8125rem] font-semibold text-forest/60">Stay for</span>
             {QUICK.map((n) => {
               const out = addDays(checkIn, n)
               const off = rangeBlocked(blocked, checkIn, out)
-              return <button key={n} type="button" disabled={off} onClick={() => quick(n)} className="rounded-full border border-forest/25 px-2.5 py-1 text-[0.7rem] font-semibold text-forest transition hover:border-forest hover:bg-forest hover:text-cream disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-forest">{n} {n === 1 ? 'night' : 'nights'}</button>
+              return <button key={n} type="button" disabled={off} onClick={() => quick(n)} className="rounded-full border border-forest/25 px-2.5 py-1 text-[0.8125rem] font-semibold text-forest transition hover:border-forest hover:bg-forest hover:text-cream disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-forest">{n} {n === 1 ? 'night' : 'nights'}</button>
             })}
           </>
         ) : (
-          <p className="text-[0.7rem] text-forest/60">{checkOut ? `${nightsBetween(checkIn, checkOut)} ${nightsBetween(checkIn, checkOut) === 1 ? 'night' : 'nights'} selected.` : 'Pick your check-in date, then your check-out date.'}</p>
+          <p className="text-[0.8125rem] text-forest/60">{checkOut ? `${nightsBetween(checkIn, checkOut)} ${nightsBetween(checkIn, checkOut) === 1 ? 'night' : 'nights'} selected.` : 'Pick your check-in date, then your check-out date.'}</p>
         )}
-        {(checkIn || checkOut) && <button type="button" onClick={() => onChange('', '')} className="ml-auto text-[0.7rem] font-semibold text-forest underline decoration-sun decoration-2 underline-offset-4">Clear</button>}
+        {(checkIn || checkOut) && <button type="button" onClick={() => onChange('', '')} className="ml-auto text-[0.8125rem] font-semibold text-forest underline decoration-sun decoration-2 underline-offset-4">Clear</button>}
       </div>
     </div>
   )

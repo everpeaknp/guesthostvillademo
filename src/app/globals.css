@@ -185,7 +185,8 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 }
 
 /* Home page: Apple-like air. One value above and below every section, one under every heading. */
-.air { padding-block: clamp(6rem, 4rem + 8vw, 11rem); }
+.air { padding-block: clamp(4.25rem, 2.6rem + 7vw, 11rem); }
+@media (min-width: 768px) { .air { padding-block: clamp(6rem, 4rem + 8vw, 11rem); } }
 .air-gap { margin-bottom: clamp(2.5rem, 1.75rem + 3.2vw, 4.75rem); }
 .type-air { font-size: clamp(2.5rem, 1.6rem + 3.9vw, 5rem); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
 
@@ -247,8 +248,8 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 :root[data-season="winter"] .hero-grade { background: radial-gradient(115% 95% at 54% 38%, transparent 45%, rgb(14 26 50 / .52) 100%); }
 /* The booking bar opens from its middle on a spring, then its parts pop in one after another. Nothing stays transformed afterwards. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-book .hero-booking-bar, .hero-book .hero-mobile-search { animation: bar-open 1.05s .55s backwards; }
-  .hero-book .hero-booking-bar > *, .hero-book .hero-mobile-search > * { animation: bar-pop .75s calc(.95s + var(--n, 0) * .09s) backwards; }
+  .hero-book .hero-booking-bar, .hero-book .hero-mobile-search { animation: bar-open 1.05s calc(var(--intro, 0s) + .55s) backwards; }
+  .hero-book .hero-booking-bar > *, .hero-book .hero-mobile-search > * { animation: bar-pop .75s calc(var(--intro, 0s) + .95s + var(--n, 0) * .09s) backwards; }
   .hero-book :is(.hero-booking-bar, .hero-mobile-search) > :nth-child(2) { --n: 1; }
   .hero-book .hero-booking-bar > :nth-child(3) { --n: 2; }
   .hero-book .hero-booking-bar > :nth-child(4) { --n: 3; }
@@ -286,15 +287,44 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 .hero-book { bottom: 6.5rem; }
 @media (min-width: 1024px) { .hero-book { bottom: max(6.25rem, calc(16.7vw - 108px)); } }
 @media (max-aspect-ratio: 1/1) {
-  .hero { --f: min(13vw, calc(var(--h) * .12)); }
+  .hero { --f: min(12.5vw, calc(var(--h) * .12)); }
   .hero-plate { left: calc(50vw - var(--w) * .722); }
   .hero-title { left: 72.2%; right: auto; width: 100vw; margin-left: -50vw; }
 }
+/* Upright tablets: smaller and higher, so the tree on the right does not cover the last letters. */
+@media (max-aspect-ratio: 1/1) and (min-width: 600px) { .hero { --f: min(10.5vw, calc(var(--h) * .1)); } .hero-title { top: calc(48.85% - var(--f) * 2.75); } }
+
+/* The opening of the home page (Intro.jsx): a misty sky, the logo in one pen line, clouds that part to both sides. The hero's own entrance waits for it. */
+:root:not([data-intro]) { --intro: 1.75s; }
+:root[data-intro="seen"] .intro { display: none; }
+.intro { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; color: #fff; animation: intro-gone 0s 2.9s forwards; }
+:root[data-intro="skip"] .intro { animation: intro-fade .4s ease-out forwards; }
+.intro-sky { position: absolute; inset: 0; background: linear-gradient(#5f7f88, #a9bdc0 58%, #6f8b90); background: linear-gradient(color-mix(in srgb, rgb(var(--c-forest-dark)) 38%, #86a3ad), color-mix(in srgb, rgb(var(--c-forest)) 12%, #b9cacc) 58%, color-mix(in srgb, rgb(var(--c-forest-dark)) 40%, #90a8ab)); animation: intro-fade 1s 1.75s both ease-in-out; }
+.intro-cloud { position: absolute; width: max(130vw, 62rem); aspect-ratio: 2048 / 420; background: url('/images/hero/cloud-bank.webp') center / 100% 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); will-change: transform, opacity; animation: intro-part 1.5s 1.55s both cubic-bezier(.6, 0, .3, 1); }
+.intro-cloud-1 { left: -45%; top: 2%; --x: -70vw; --y: -14vh; }
+.intro-cloud-2 { right: -50%; top: 16%; --x: 72vw; --y: -10vh; scale: -1 1; }
+.intro-cloud-3 { left: -60%; top: 44%; --x: -78vw; --y: 6vh; }
+.intro-cloud-4 { right: -48%; top: 58%; --x: 76vw; --y: 12vh; }
+.intro-cloud-5 { left: -38%; top: 66%; --x: -80vw; --y: 20vh; --s: 1.7; }
+.intro-cloud-6 { right: -40%; top: 74%; --x: 80vw; --y: 22vh; --s: 1.7; scale: -1 1; }
+/* scale: -1 mirrors the picture and also turns its sideways travel round, so --m turns that back. */
+.intro-cloud-2, .intro-cloud-6 { --m: -1; }
+.intro-logo { position: absolute; left: 50%; top: 44%; width: min(46vw, 15rem); translate: -50% -50%; text-align: center; animation: intro-leave .75s 1.65s both cubic-bezier(.5, 0, .8, .4); }
+.intro-line { stroke-dasharray: 1; animation: intro-draw 1.35s .1s both cubic-bezier(.55, .1, .3, 1); }
+.intro-sun { fill: rgb(var(--c-sun)); animation: intro-sun .8s .85s both ease-out; }
+.intro-name { margin-top: 1.1rem; font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem); line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; animation: word .8s .7s both cubic-bezier(.22, .61, .36, 1); }
+@keyframes intro-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes intro-sun { from { opacity: 0; } to { opacity: .42; } }
+@keyframes intro-fade { from { opacity: 1; } to { opacity: 0; } }
+@keyframes intro-leave { to { opacity: 0; transform: scale(1.22); filter: blur(6px); } }
+@keyframes intro-part { from { transform: none; opacity: 1; } 60% { opacity: .9; } to { transform: translate(calc(var(--x) * var(--m, 1)), var(--y)) scale(var(--s, 1.35)); opacity: 0; } }
+@keyframes intro-gone { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } }
 
 /* The opening: the words arrive one by one over the photo, then the booking box. */
 @media (prefers-reduced-motion: no-preference) {
-  .hero-word { animation: word 1s calc(.2s + var(--i) * .13s) both cubic-bezier(.22, .61, .36, 1); }
-  .hero-book { animation: develop .8s .7s both ease-out; }
+  .hero-word { animation: word 1s calc(var(--intro, 0s) + .2s + var(--i) * .13s) both cubic-bezier(.22, .61, .36, 1); }
+  .hero-book { animation: develop .8s calc(var(--intro, 0s) + .7s) both ease-out; }
 }
 @keyframes develop { from { opacity: 0; } to { opacity: 1; } }
 @keyframes word { from { opacity: 0; filter: blur(12px); transform: translateY(.12em); } to { opacity: 1; filter: blur(0); transform: none; } }

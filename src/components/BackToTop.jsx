@@ -3,11 +3,17 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icons.jsx'
 
-/** Round leaf-icon "back to top" button; sits above the mobile quick-action bar. */
+/** Round leaf-icon "back to top" button; on phones it only comes when scrolling back up, so it never lies over the text being read. */
 export default function BackToTop() {
   const [show, setShow] = useState(false)
   useEffect(() => {
-    const on = () => setShow(window.scrollY > 700)
+    let last = window.scrollY
+    const on = () => {
+      const y = window.scrollY
+      if (Math.abs(y - last) < 6 && y > 700) return
+      setShow(y > 700 && (y < last || window.innerWidth >= 768))
+      last = y
+    }
     on()
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)

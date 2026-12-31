@@ -50,7 +50,7 @@ export default function Hero() {
         <div
           aria-hidden="true"
           data-mountain-ridge
-          className="pointer-events-none absolute inset-x-0 -bottom-px z-[1] h-24 w-full translate-y-10 sm:h-28 md:h-auto md:aspect-[1024/217] md:translate-y-28 lg:translate-y-32"
+          className="pointer-events-none absolute inset-x-0 -bottom-px z-[1] h-24 w-full translate-y-10 sm:h-28 md:h-auto md:aspect-[1024/217] md:translate-y-[4.5rem] lg:translate-y-32"
           style={{
             backgroundColor: 'rgb(var(--c-ground))',
             WebkitMaskImage: mask,

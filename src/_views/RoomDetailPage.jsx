@@ -305,7 +305,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/rooms"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-forest/65 transition hover:text-forest"
+            className="-my-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-forest/65 transition hover:text-forest"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> All rooms
           </Link>
@@ -531,7 +531,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
                         onClick={() => setPlan(p.id)}
                         aria-label={`Select ${p.label}`}
                         aria-pressed={selected}
-                        className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition ${
+                        className={`relative grid h-6 w-6 shrink-0 place-items-center rounded-full transition after:absolute after:-inset-2.5 ${
                           selected
                             ? 'bg-sun text-white'
                             : 'border-2 border-forest/25 bg-transparent hover:border-forest/50'
@@ -556,7 +556,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
                       type="button"
                       onClick={() => setExpandedPlan(isExpanded ? null : p.id)}
                       aria-expanded={isExpanded}
-                      className="mt-3 self-start text-xs font-semibold text-forest underline decoration-forest/40 underline-offset-4 transition hover:decoration-sun"
+                      className="mt-1 min-h-11 self-start text-sm font-semibold text-forest underline decoration-forest/40 underline-offset-4 transition hover:decoration-sun"
                     >
                       {isExpanded ? 'Show less' : 'Read more'}
                     </button>
@@ -594,7 +594,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
                         <button
                           type="button"
                           onClick={goToBooking}
-                          className="mt-0.5 text-sm font-medium text-forest/75 hover:text-forest hover:underline"
+                          className="min-h-11 text-sm font-medium text-forest/75 hover:text-forest hover:underline"
                         >
                           Choose a date
                         </button>
@@ -613,7 +613,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
                             ? `${guests} ${guests === 1 ? 'Guest' : 'Guests'} × ${nights} ${nights === 1 ? 'night' : 'nights'}`
                             : `${guests} ${guests === 1 ? 'Guest' : 'Guests'} · ${price.note}`}
                         </p>
-                        <p className="mt-0.5 text-[0.7rem] text-forest/50">
+                        <p className="mt-0.5 text-[0.8125rem] text-forest/50">
                           {room.whatsappOnly ? 'Confirmed directly on WhatsApp' : 'No payment now · confirmed on WhatsApp'}
                         </p>
                       </div>

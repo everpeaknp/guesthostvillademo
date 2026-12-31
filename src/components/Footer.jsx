@@ -49,7 +49,7 @@ export default function Footer() {
           <div>
             <h2 className="font-display font-semibold text-white type-sub">{footer.socialTitle || "Follow G'Host Villa"}</h2>
           </div>
-          <a href={currentSite.social.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-lg font-semibold text-sun hover:text-white">
+          <a href={currentSite.social.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-lg font-semibold text-sun hover:text-white">
             {footer.socialHandle || '@the_g_host_villa_pokhara'} <Icon name="arrow" className="h-4 w-4" />
           </a>
         </div>
@@ -59,7 +59,7 @@ export default function Footer() {
         <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-10 sm:px-8 md:grid-cols-[1.3fr_0.7fr_0.9fr] lg:px-14 lg:py-14">
           <div>
             <p className="max-w-md font-display text-3xl font-semibold leading-[1.05] tracking-[-0.04em] text-white">{footer.exploreTitle || 'Villa, restaurant and bar in Sarangkot, Pokhara'}</p>
-            <a href={currentDirectionsLink} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-2 text-lg font-semibold text-sun hover:text-white">
+            <a href={currentDirectionsLink} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 text-lg font-semibold text-sun hover:text-white">
               {footer.exploreCtaLabel || 'Get directions'} <Icon name="arrow" className="h-4 w-4" />
             </a>
           </div>

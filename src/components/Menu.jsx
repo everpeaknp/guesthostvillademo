@@ -33,7 +33,7 @@ function Item({ item }) {
         <Mark veg={item.veg} />
         <span className="font-semibold text-forest">{item.name}</span>
         {item.pick && (
-          <span className="inline-flex items-center gap-1 self-center rounded-full bg-sun px-2.5 py-0.5 text-[0.65rem] font-bold uppercase leading-tight tracking-[0.06em] text-forest-dark">
+          <span className="inline-flex items-center gap-1 self-center rounded-full bg-sun px-2.5 py-0.5 text-[0.8125rem] font-bold uppercase leading-tight tracking-[0.06em] text-forest-dark">
             Chef&apos;s pick
           </span>
         )}
@@ -254,7 +254,7 @@ export default function Menu() {
                   }`}
                 >
                   <span>{c.label}</span>
-                  <span className={`rounded-full px-1.5 py-0.5 text-[0.65rem] ${on ? 'bg-white/20 text-white' : 'bg-sun/25 text-forest-dark'}`}>
+                  <span className={`rounded-full px-1.5 py-0.5 text-[0.8125rem] ${on ? 'bg-white/20 text-white' : 'bg-sun/25 text-forest-dark'}`}>
                     {count}
                   </span>
                 </button>

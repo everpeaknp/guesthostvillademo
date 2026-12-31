@@ -250,7 +250,7 @@ export default function SignatureMenu() {
                 <span className="block truncate text-xs font-bold text-forest">
                   {query.trim() ? `“${query.trim()}”` : activeTabLabel}
                 </span>
-                <span className="block truncate text-[0.7rem] text-forest/60">
+                <span className="block truncate text-[0.8125rem] text-forest/60">
                   {dietLabel} · {activeCount} {activeCount === 1 ? 'item' : 'items'}
                 </span>
               </span>

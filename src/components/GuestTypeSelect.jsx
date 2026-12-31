@@ -47,7 +47,7 @@ export default function GuestTypeSelect({ value, onChange, minGuests = 1, maxGue
   return (
     <div ref={root} className={`relative min-w-0 ${className}`} onBlur={(event) => { if (!root.current?.contains(event.relatedTarget)) setOpen(false) }}>
       <button ref={trigger} type="button" aria-label={total == null ? 'Guests: any. Choose guest types' : `Guests: ${total}. ${guestTypesSummary(value)}`} aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen(!open)} className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-forest">
-        <span className="flex min-w-0 items-center gap-2"><Users className="h-5 w-5 shrink-0 text-sun-text" aria-hidden="true" /><span className="min-w-0"><span className="block text-sm font-semibold">{total == null ? 'Any guests' : `${total} ${total === 1 ? 'guest' : 'guests'}`}</span>{value && <span className="block truncate text-[0.65rem] text-forest/60">{guestTypesSummary(value)}</span>}</span></span>
+        <span className="flex min-w-0 items-center gap-2"><Users className="h-5 w-5 shrink-0 text-sun-text" aria-hidden="true" /><span className="min-w-0"><span className="block text-sm font-semibold">{total == null ? 'Any guests' : `${total} ${total === 1 ? 'guest' : 'guests'}`}</span>{value && <span className="block truncate text-[0.8125rem] text-forest/60">{guestTypesSummary(value)}</span>}</span></span>
         <ChevronDown className={`h-4 w-4 shrink-0 transition ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (
