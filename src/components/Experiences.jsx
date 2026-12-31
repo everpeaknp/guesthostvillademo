@@ -21,7 +21,7 @@ function Moment({ item, index, active, onReach }) {
   useEffect(() => { if (middle) onReach(index) }, [middle])
   return (
     <li ref={ref} className="lg:flex lg:min-h-[68vh] lg:items-center">
-      <div className="mb-5 aspect-[4/3] overflow-hidden rounded-[1.75rem] lg:hidden">{picture(item)}</div>
+      <div className="mb-5 aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-soft lg:hidden">{picture(item)}</div>
       <div className={`border-l-2 pl-6 transition-[opacity,border-color] duration-500 ${active ? 'border-sun' : 'border-forest/15 lg:opacity-40'}`}>
         <p className="text-lg text-forest/70">{item.when}</p>
         <h3 className="mt-1 font-display text-[2rem] leading-[1.05] text-forest lg:text-5xl">{item.title}</h3>
@@ -40,7 +40,7 @@ export default function Experiences() {
         {experiences.map((item, index) => <Moment key={item.title} item={item} index={index} active={index === active} onReach={setActive} />)}
       </ol>
       <div className="relative hidden lg:block">
-        <div className="sticky top-[8vh] h-[84vh] overflow-hidden rounded-[1.75rem] bg-forest/5">
+        <div className="sticky top-[8vh] h-[84vh] overflow-hidden rounded-[1.75rem] shadow-soft bg-forest/5">
           {experiences.map((item, index) => (
             <motion.div key={item.title} aria-hidden={index !== active} className="absolute inset-0" initial={false}
               animate={{ opacity: index === active ? 1 : 0, scale: index === active ? 1 : 1.08 }} transition={{ duration: 0.9, ease: [0.22, 0.61, 0.36, 1] }}>

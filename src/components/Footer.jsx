@@ -97,7 +97,7 @@ export default function Footer() {
         </div>
       </section>
 
-      <div className="border-t border-white/10 px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-8 text-center sm:px-8 md:pb-0">
+      <div className="border-t border-white/10 px-4 pb-[calc(var(--phone-bar,0px)+env(safe-area-inset-bottom))] pt-8 text-center sm:px-8 md:pb-0">
         <p data-water-wordmark aria-label={currentSite.name || "G'Host Villa"} className="whitespace-nowrap font-display text-[13.5vw] font-semibold leading-[0.72] tracking-[-0.075em] text-white sm:text-[12vw]">
           {letters.map((letter, index) => (
             <span key={`${letter}-${index}`} aria-hidden="true" className="inline-block cursor-default transition-colors duration-300 hover:text-[#F3D6A4]">

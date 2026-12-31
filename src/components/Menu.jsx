@@ -67,7 +67,7 @@ function Item({ item }) {
 
 function Group({ group, tag }) {
   return (
-    <section className="min-w-0 rounded-2xl border border-forest/15 bg-white p-6 shadow-soft md:p-7">
+    <section className="card-lift min-w-0 rounded-2xl border border-forest/15 bg-white p-6 shadow-soft md:p-7">
       <div className="flex items-start justify-between gap-3 border-b border-forest/10 pb-3.5">
         <div>
           {tag && <p className="text-[0.68rem] font-bold uppercase tracking-[0.14em] text-sun-text">{tag}</p>}

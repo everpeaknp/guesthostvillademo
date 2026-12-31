@@ -19,7 +19,7 @@ const amenities = [
 
 function DetailCard({ value, suffix, label, className }) {
   return (
-    <div className={`absolute rounded-2xl border border-forest/10 bg-white px-5 py-3.5 text-forest shadow-[0_16px_36px_rgba(20,41,29,0.14)] sm:px-6 sm:py-4 ${className}`}>
+    <div className={`absolute rounded-2xl border border-forest/10 bg-white px-5 py-3.5 text-forest shadow-soft sm:px-6 sm:py-4 ${className}`}>
       <p className="site-serif text-3xl leading-none sm:text-4xl"><KineticNumber value={value} suffix={suffix} /></p>
       <p className="mt-1.5 text-sm leading-snug text-forest/75">{label}</p>
     </div>
@@ -44,15 +44,15 @@ export default function VillaDetails({ home }) {
           <div className="grid grid-cols-2 items-start gap-4 sm:gap-6">
             <div className="space-y-4 sm:space-y-6">
               <div className="relative pl-3 pt-4 sm:pl-5 sm:pt-5">
-                <img src={backendMediaUrl(intro?.imageMain || '/images/day-aerial.webp')} alt={intro?.imageMainAlt || 'The villa buildings on the forested ridge above Pokhara'} loading="lazy" className="h-56 w-full rounded-[1.75rem] object-cover object-[50%_58%] sm:h-72" />
+                <img src={backendMediaUrl(intro?.imageMain || '/images/day-aerial.webp')} alt={intro?.imageMainAlt || 'The villa buildings on the forested ridge above Pokhara'} loading="lazy" className="h-56 card-lift w-full rounded-[1.75rem] object-cover shadow-soft object-[50%_58%] sm:h-72" />
                 <DetailCard value={Number(intro?.badgeNumber) || 20} suffix=" min" label="from Lakeside" className="left-0 top-0" />
               </div>
               <div className="ml-3 sm:ml-5">
-                <img src={backendMediaUrl(intro?.imageGarden || '/images/garden.webp')} alt={intro?.imageGardenAlt || 'The garden with its white elephant statue and lawn'} loading="lazy" className="h-36 w-full rounded-[1.75rem] object-cover sm:h-48" />
+                <img src={backendMediaUrl(intro?.imageGarden || '/images/garden.webp')} alt={intro?.imageGardenAlt || 'The garden with its white elephant statue and lawn'} loading="lazy" className="h-36 card-lift w-full rounded-[1.75rem] object-cover shadow-soft sm:h-48" />
               </div>
             </div>
             <div className="relative mt-8 pb-8 sm:mt-10 sm:pb-9">
-              <img src={backendMediaUrl(intro?.imagePyramid || '/images/pyramid.webp')} alt={intro?.imagePyramidAlt || 'The pyramid house and restaurant with the mountains behind it'} loading="lazy" className="h-80 w-full rounded-[1.75rem] object-cover object-[32%_50%] sm:h-[28rem]" />
+              <img src={backendMediaUrl(intro?.imagePyramid || '/images/pyramid.webp')} alt={intro?.imagePyramidAlt || 'The pyramid house and restaurant with the mountains behind it'} loading="lazy" className="h-80 card-lift w-full rounded-[1.75rem] object-cover shadow-soft object-[32%_50%] sm:h-[28rem]" />
               <DetailCard value={15} label="guests at most" className="bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap text-center" />
             </div>
           </div>

@@ -119,7 +119,7 @@ export function IncludesExplorer() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-4">
           {/* Feature tile: private space */}
-          <motion.div {...fade()} className="group relative min-h-[18rem] overflow-hidden rounded-3xl bg-forest-dark sm:min-h-[22rem] md:col-span-2 lg:row-span-2 lg:min-h-[26rem]">
+          <motion.div {...fade()} className="group relative min-h-[18rem] overflow-hidden rounded-3xl bg-forest-dark shadow-soft sm:min-h-[22rem] md:col-span-2 lg:row-span-2 lg:min-h-[26rem]">
             <img src={backendMediaUrl(hero.image)} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-[1200ms] group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-forest-dark/90 via-forest-dark/35 to-transparent" aria-hidden="true" />
             <div className="absolute inset-x-0 bottom-0 p-6 text-white md:p-8">
@@ -136,7 +136,7 @@ export function IncludesExplorer() {
             const Ico = customItem?.icon ? lucideByName(customItem.icon, it.icon) : it.icon
             const tileTitle = customItem?.label || it.title
             return (
-              <motion.div key={id} {...fade(0.08 * (i + 1))} className="flex flex-col rounded-3xl bg-forest/[0.045] p-5 sm:p-6 lg:p-7 transition-colors hover:bg-forest/[0.075]">
+              <motion.div key={id} {...fade(0.08 * (i + 1))} className="card-lift flex flex-col rounded-3xl bg-white shadow-soft p-5 sm:p-6 lg:p-7">
                 <Ico className="h-7 w-7 text-forest md:h-8 md:w-8" strokeWidth={1.5} aria-hidden="true" />
                 <h3 className="mt-4 text-base font-semibold leading-snug text-forest sm:text-lg">{tileTitle}</h3>
                 <p className="mt-2 text-[0.9375rem] leading-relaxed text-forest/70">{it.text}</p>
@@ -146,7 +146,7 @@ export function IncludesExplorer() {
           })}
 
           {/* Free cancellation, full width */}
-          <motion.div {...fade()} className="grid gap-6 rounded-3xl bg-forest-dark p-6 text-white sm:p-8 md:col-span-2 md:gap-8 lg:col-span-4 lg:grid-cols-[1fr_1.3fr] lg:items-center lg:gap-12 lg:p-10">
+          <motion.div {...fade()} className="grid gap-6 rounded-3xl bg-forest-dark shadow-soft p-6 text-white sm:p-8 md:col-span-2 md:gap-8 lg:col-span-4 lg:grid-cols-[1fr_1.3fr] lg:items-center lg:gap-12 lg:p-10">
             <div>
               <CancelIcon className="h-8 w-8" strokeWidth={1.5} aria-hidden="true" />
               <h3 className="mt-4 font-display text-xl font-semibold leading-tight sm:text-2xl md:text-3xl">{cancel.title}</h3>
@@ -315,7 +315,7 @@ export function BookingFlow({ whatsapp, tel }) {
 
       {/* Quick CTA row */}
       <div className="wrap section-pb">
-        <div className="flex flex-col gap-5 rounded-3xl bg-forest-dark p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="flex flex-col gap-5 rounded-3xl bg-forest-dark shadow-soft p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
           <div>
             <p className="type-sub font-display font-semibold text-white">Ready to plan your stay?</p>
             <p className="t-body mt-1 text-white/75">Message us directly — no booking fees, no prepayment.</p>
@@ -417,7 +417,7 @@ export function PackagePicker({ packages, whatsapp, terms = [] }) {
         >
           {/* Photos (left, top) */}
           <div className="lg:col-start-1 lg:row-start-1">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-forest-dark lg:aspect-[5/4]">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-forest-dark shadow-soft lg:aspect-[5/4]">
               <AnimatePresence initial={false}>
                 <motion.img
                   key={gallery[shot]}

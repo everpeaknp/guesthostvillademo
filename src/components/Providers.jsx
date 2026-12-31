@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { motion, MotionConfig, useScroll, useSpring } from 'framer-motion'
 import { initSmoothScroll, scrollToTop } from '../lib/smoothScroll.js'
-import Navbar, { MobileBar } from './Navbar.jsx'
+import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import BackToTop from './BackToTop.jsx'
 
@@ -49,7 +49,6 @@ export default function Providers({ children }) {
         </motion.div>
       </main>
       <Footer />
-      <MobileBar />
       <BackToTop />
     </MotionConfig>
   )

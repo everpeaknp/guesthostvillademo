@@ -1068,7 +1068,7 @@ export default function UserPage() {
                   ))}
 
                   {filteredOrders.length === 0 && (
-                    <div className="rounded-3xl border border-neutral-200/80 bg-white p-12 text-center">
+                    <div className="rounded-3xl border border-neutral-200/80 bg-white p-12 shadow-soft text-center">
                       <ShoppingBag className="mx-auto h-8 w-8 text-neutral-400" />
                       <p className="mt-3 text-base font-semibold text-neutral-800">
                         No orders in this status
@@ -1085,7 +1085,7 @@ export default function UserPage() {
             {/* ── TAB 2: PROFILE (Zod + React Hook Form) ── */}
             {activeTab === 'profile' && (
               <div className="mt-8 grid gap-8 lg:grid-cols-[320px_minmax(0,1fr)]">
-                <div className="rounded-3xl border border-neutral-200/80 bg-white p-7 text-center shadow-xs">
+                <div className="rounded-3xl border border-neutral-200/80 bg-white p-7 text-center shadow-soft">
                   <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-neutral-900 font-sans text-2xl font-bold text-white">
                     {(session.profile?.fullName || 'G')[0]}
                   </div>
@@ -1103,7 +1103,7 @@ export default function UserPage() {
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-neutral-200/80 bg-white p-7 shadow-xs sm:p-9">
+                <div className="rounded-3xl border border-neutral-200/80 bg-white p-7 shadow-soft sm:p-9">
                   <h2 className="text-lg font-bold text-neutral-900">Personal Information</h2>
                   <p className="mt-1 text-xs text-neutral-500">
                     Validated with Zod and React Hook Form. Changes sync with your G&apos;Host Villa guest account.
@@ -1230,7 +1230,7 @@ export default function UserPage() {
                     {wishlistRooms.map((room) => (
                       <div
                         key={room.id}
-                        className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-xs transition hover:shadow-md"
+                        className="overflow-hidden rounded-3xl border border-neutral-200/80 bg-white shadow-soft transition hover:shadow-md"
                       >
                         <div className="relative aspect-[16/10] bg-neutral-100">
                           <img
@@ -1270,7 +1270,7 @@ export default function UserPage() {
                     ))}
                   </div>
                 ) : (
-                  <div className="mt-6 rounded-3xl border border-neutral-200/80 bg-white p-12 text-center">
+                  <div className="mt-6 rounded-3xl border border-neutral-200/80 bg-white p-12 shadow-soft text-center">
                     <Heart className="mx-auto h-8 w-8 text-neutral-300" />
                     <p className="mt-3 text-base font-semibold text-neutral-800">
                       Your wishlist is empty
@@ -1300,7 +1300,7 @@ export default function UserPage() {
                   {addresses.map((addr) => (
                     <div
                       key={addr.id}
-                      className="flex items-start justify-between gap-4 rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-xs"
+                      className="flex items-start justify-between gap-4 rounded-3xl border border-neutral-200/80 bg-white p-6 shadow-soft"
                     >
                       <div>
                         <div className="flex items-center gap-2">
@@ -1332,7 +1332,7 @@ export default function UserPage() {
                   ))}
                 </div>
 
-                <div className="rounded-3xl border border-neutral-200/80 bg-white p-7 shadow-xs">
+                <div className="rounded-3xl border border-neutral-200/80 bg-white p-7 shadow-soft">
                   <h3 className="text-base font-bold text-neutral-900">Add New Address</h3>
                   <p className="mt-1 text-xs text-neutral-500">
                     Validated with Zod &amp; React Hook Form.
@@ -1458,7 +1458,7 @@ export default function UserPage() {
 
             {/* ── TAB 5: CHANGE PASSWORD (Zod + React Hook Form) ── */}
             {activeTab === 'password' && (
-              <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-neutral-200/80 bg-white p-7 shadow-xs sm:p-9">
+              <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-neutral-200/80 bg-white p-7 shadow-soft sm:p-9">
                 <div className="flex items-center gap-3">
                   <span className="grid h-10 w-10 place-items-center rounded-2xl bg-neutral-900 text-white">
                     <Shield className="h-5 w-5" />

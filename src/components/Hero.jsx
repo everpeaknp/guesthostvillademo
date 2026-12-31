@@ -44,6 +44,9 @@ export default function Hero() {
         </motion.div>
         <Weather />
         <div aria-hidden="true" className="hero-shade" />
+        <div aria-hidden="true" className="hero-tone" />
+        <div aria-hidden="true" className="hero-light" />
+        <div aria-hidden="true" className="hero-grade" />
         <div
           aria-hidden="true"
           data-mountain-ridge

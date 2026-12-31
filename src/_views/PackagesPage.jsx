@@ -77,7 +77,7 @@ export default function PackagesPage({ initialPlan = 'BB' }) {
   const current = SPACES.find((item) => item.id === space)
   const total = nightly != null ? formatNpr(nightly * (nights || 1)) : 'Ask for price'
   const step = 'grid h-11 w-11 shrink-0 place-items-center rounded-full border border-strong/25 transition hover:border-strong disabled:pointer-events-none disabled:opacity-25'
-  const choice = (on) => `min-h-11 rounded-xl border px-4 py-2.5 text-left text-sm transition ${on ? 'border-strong bg-strong text-white' : 'border-strong/15 hover:border-strong'}`
+  const choice = (on) => `min-h-11 rounded-xl border px-4 py-2.5 text-left text-sm transition ${on ? 'border-strong bg-strong text-white shadow-tile' : 'border-strong/10 bg-white shadow-tile hover:border-strong'}`
   const heading = 'text-base font-semibold'
 
   return (
@@ -157,7 +157,7 @@ export default function PackagesPage({ initialPlan = 'BB' }) {
             )}
           </div>
 
-          <aside id="your-dates" className="min-w-0 scroll-mt-24 rounded-2xl border border-strong/15 p-5 lg:sticky lg:top-24">
+          <aside id="your-dates" className="min-w-0 scroll-mt-24 rounded-2xl border border-strong/10 bg-white shadow-soft p-5 lg:sticky lg:top-24">
             <h2 className={`mb-3 ${heading}`}>Dates</h2>
             <DateRangePicker checkIn={checkIn} checkOut={checkOut} blocked={blocked} onChange={(start, end) => { setCheckIn(start); setCheckOut(end) }} />
             <div className="mt-4 border-t border-strong/10 pt-4" aria-live="polite">

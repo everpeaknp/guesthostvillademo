@@ -60,7 +60,7 @@ function FeaturedCategoryTile({ block, index }) {
   return (
     <Reveal
       delay={Math.min((index % 2) * 0.05, 0.1)}
-      className="group flex h-full flex-col rounded-2xl border border-forest/15 bg-white p-6 shadow-soft transition-colors duration-300 hover:border-forest/35 sm:p-7"
+      className="card-lift group flex h-full flex-col rounded-2xl border border-forest/15 bg-white p-6 shadow-soft transition-colors duration-300 hover:border-forest/35 sm:p-7"
     >
       <div className="flex items-center justify-between gap-4 border-b border-ink/10 pb-4">
         <div className="min-w-0">
@@ -103,7 +103,7 @@ function PrintedListTile({ block, index }) {
   return (
     <Reveal
       delay={Math.min((index % 2) * 0.05, 0.1)}
-      className="flex h-full flex-col rounded-2xl border border-forest/15 bg-white p-6 shadow-soft transition-colors duration-300 hover:border-forest/35 sm:p-7"
+      className="card-lift flex h-full flex-col rounded-2xl border border-forest/15 bg-white p-6 shadow-soft transition-colors duration-300 hover:border-forest/35 sm:p-7"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink/10 pb-4">
         <div>

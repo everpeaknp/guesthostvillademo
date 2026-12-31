@@ -215,20 +215,3 @@ export default function Navbar() {
     </>
   )
 }
-
-export function MobileBar() {
-  const backend = useBackendData()
-  const currentSite = backend?.site ?? site
-  const currentTelLink = currentSite.phoneTel ? `tel:${currentSite.phoneTel}` : telLink
-  const bookingLink = backendWhatsAppLink(currentSite) ?? waLink()
-  return (
-    <div className="site-serif fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-px bg-forest/20 pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="Quick contact">
-      <a href={currentTelLink} className="flex min-h-14 items-center justify-center gap-2 bg-white text-lg font-semibold text-forest">
-        <Icon name="phone" className="h-4 w-4" /> Call
-      </a>
-      <a href={bookingLink} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center justify-center gap-2 bg-forest text-lg font-semibold text-cream">
-        <Icon name="chat" className="h-4 w-4" /> Book a stay
-      </a>
-    </div>
-  )
-}

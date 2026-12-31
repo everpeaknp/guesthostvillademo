@@ -342,7 +342,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
 
       {/* 2 · Media mosaic: 1 large video on left + 2 stacked images in middle + 1 tall vertical video/image on right */}
       <section aria-label="Room photos and video" className="wrap mt-4 sm:mt-5">
-        <div className="relative grid h-[15rem] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-2xl sm:h-[22rem] lg:h-[26rem]">
+        <div className="relative grid h-[15rem] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-2xl shadow-soft sm:h-[22rem] lg:h-[26rem]">
           {/* Left: Wide primary video slot (col-span-2 row-span-2) */}
           <button
             type="button"
@@ -435,7 +435,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
       <div className="wrap grid grid-cols-[minmax(0,1fr)] gap-8 py-8 sm:gap-10 sm:py-10 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-14">
         {/* Sidebar: first on phones, floating sticky beside the details on desktop */}
         <aside className="space-y-4 lg:sticky lg:top-20 lg:order-2 lg:self-start">
-          <div className="rounded-2xl border border-forest/15 bg-white p-4 shadow-[0_18px_45px_rgba(35,70,53,0.08)] sm:p-4">
+          <div className="rounded-2xl border border-forest/15 bg-white p-4 shadow-soft sm:p-4">
             {tab === 'booking' ? (
               <BookingPanel
                 room={room}
@@ -722,7 +722,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
                 <h3 className="mt-8 text-sm font-bold text-forest">{cfg.combinesHeading || 'This stay combines'}</h3>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   {includes.map((item) => (
-                    <Link key={item.id} href={`/rooms/${item.id}`} className="group flex gap-4 rounded-2xl border border-forest/15 bg-white p-3 transition hover:border-forest/40">
+                    <Link key={item.id} href={`/rooms/${item.id}`} className="group flex gap-4 rounded-2xl border border-forest/15 bg-white shadow-soft p-3 transition hover:border-forest/40">
                       <img src={backendMediaUrl(item.image)} alt={item.alt} loading="lazy" className="h-20 w-24 shrink-0 rounded-xl object-cover" />
                       <span className="min-w-0 self-center"><span className="block font-display text-lg leading-tight text-forest">{item.name}</span><span className="mt-1 block text-xs text-forest/60">{getBuildingLabel(item)}</span></span>
                     </Link>
@@ -789,7 +789,7 @@ export default function RoomDetailPage({ room: initialRoom }) {
       <Lightbox photos={photos} index={photo} setIndex={setPhoto} alt={room.alt} />
 
       {/* Phone booking bar: appears when the full panel has scrolled away */}
-      <div className={`fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 border-t border-forest/15 bg-white/95 px-4 py-2.5 shadow-[0_-10px_30px_rgba(35,70,53,0.12)] backdrop-blur transition duration-300 sm:px-5 sm:py-3 md:bottom-0 lg:hidden ${panelVisible ? 'pointer-events-none translate-y-full opacity-0' : 'translate-y-0 opacity-100'}`} aria-hidden={panelVisible}>
+      <div data-phone-bar className={`fixed inset-x-0 bottom-0 z-40 border-t border-forest/15 bg-white/95 px-4 pt-2.5 pb-[calc(.625rem+env(safe-area-inset-bottom))] shadow-[0_-10px_30px_rgba(35,70,53,0.12)] backdrop-blur transition duration-300 sm:px-5 lg:hidden ${panelVisible ? 'pointer-events-none translate-y-full opacity-0' : 'translate-y-0 opacity-100'}`} aria-hidden={panelVisible}>
         <div className="mx-auto flex max-w-xl items-center justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
             {quote ? (

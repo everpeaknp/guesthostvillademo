@@ -227,6 +227,54 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 @media (prefers-reduced-motion: reduce) { .hero-cloud { animation-play-state: paused; } }
 .hero-front { position: absolute; left: 0; top: 34.26%; width: 100%; height: 37.04%; }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(rgb(var(--c-forest-dark) / .35), transparent 22%, transparent 62%, rgb(var(--c-forest-dark) / .45)); }
+/* Cinematic light: a soft golden glow from the upper right (no sun rays: owner), warm highlights against cool shadows, and a vignette. */
+.hero-tone { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; background: linear-gradient(225deg, rgb(255 158 54 / .95) 0%, rgb(255 190 110 / .5) 32%, transparent 52%, rgb(16 70 104 / .75) 100%); }
+.hero-light { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(rgb(0 0 0 / .28) 56px, #000 190px); mask-image: linear-gradient(rgb(0 0 0 / .28) 56px, #000 190px); }
+.hero-light::after { content: ''; position: absolute; inset: 0; background: radial-gradient(75% 85% at 96% 6%, rgb(255 206 140 / .5), rgb(255 180 100 / .2) 45%, transparent 100%), radial-gradient(70% 26% at 62% 40%, rgb(255 196 120 / .26), transparent 100%); animation: hero-breathe 9s ease-in-out infinite; }
+.hero-grade { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; background: radial-gradient(105% 90% at 62% 36%, transparent 44%, rgb(14 30 40 / .62) 100%); }
+@keyframes hero-breathe { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hero-light::after { animation: none; } }
+
+/* Each season has its own daylight. Only the usual look and autumn have the golden sun; in spring, monsoon and winter the sun is damped. */
+:root[data-season="spring"] .hero-tone { background: linear-gradient(200deg, rgb(255 246 214 / .5) 0%, transparent 46%, rgb(38 74 52 / .5) 100%); }
+:root[data-season="spring"] .hero-light::after { background: radial-gradient(90% 60% at 74% 8%, rgb(238 244 222 / .26), transparent 100%), radial-gradient(80% 24% at 45% 42%, rgb(232 242 236 / .16), transparent 100%); }
+:root[data-season="spring"] .hero-grade { background: radial-gradient(115% 100% at 54% 38%, transparent 48%, rgb(18 36 26 / .5) 100%); }
+:root[data-season="monsoon"] .hero-tone { background: linear-gradient(180deg, rgb(176 196 200 / .35) 0%, transparent 45%, rgb(8 44 50 / .6) 100%); }
+:root[data-season="monsoon"] .hero-light::after { background: radial-gradient(85% 42% at 50% 6%, rgb(206 220 222 / .2), transparent 100%), radial-gradient(90% 22% at 50% 44%, rgb(196 214 216 / .14), transparent 100%); }
+:root[data-season="monsoon"] .hero-grade { background: radial-gradient(115% 95% at 50% 40%, transparent 40%, rgb(8 26 32 / .6) 100%); }
+:root[data-season="winter"] .hero-tone { background: linear-gradient(200deg, rgb(255 226 200 / .32) 0%, transparent 42%, rgb(24 52 96 / .55) 100%); }
+:root[data-season="winter"] .hero-light::after { background: radial-gradient(80% 50% at 72% 10%, rgb(240 232 228 / .2), transparent 100%), radial-gradient(90% 20% at 50% 43%, rgb(222 230 244 / .16), transparent 100%); }
+:root[data-season="winter"] .hero-grade { background: radial-gradient(115% 95% at 54% 38%, transparent 45%, rgb(14 26 50 / .52) 100%); }
+/* The booking bar opens from its middle on a spring, then its parts pop in one after another. Nothing stays transformed afterwards. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-book .hero-booking-bar, .hero-book .hero-mobile-search { animation: bar-open 1.05s .55s backwards; }
+  .hero-book .hero-booking-bar > *, .hero-book .hero-mobile-search > * { animation: bar-pop .75s calc(.95s + var(--n, 0) * .09s) backwards; }
+  .hero-book :is(.hero-booking-bar, .hero-mobile-search) > :nth-child(2) { --n: 1; }
+  .hero-book .hero-booking-bar > :nth-child(3) { --n: 2; }
+  .hero-book .hero-booking-bar > :nth-child(4) { --n: 3; }
+  .hero-book .hero-booking-bar > :nth-child(5) { --n: 4; }
+  .hero-booking-mobile-open > * { animation: bar-pop .6s calc(.06s + var(--n, 0) * .05s) backwards; }
+  .hero-booking-mobile-open > :nth-child(2) { --n: 1; }
+  .hero-booking-mobile-open > :nth-child(3) { --n: 2; }
+  .hero-booking-mobile-open > :nth-child(4) { --n: 3; }
+  .hero-booking-mobile-open > :nth-child(5) { --n: 4; }
+  .hero-guest-menu { transform-origin: 80% 100%; animation: bar-pop .5s; }
+}
+@keyframes bar-open {
+  0% { opacity: 0; transform: translateY(26px) scale(.86); clip-path: inset(0 44% round 999px); box-shadow: 0 20px 60px -18px transparent; animation-timing-function: cubic-bezier(.22, .7, .3, 1); }
+  50% { opacity: 1; transform: translateY(-5px) scale(1.025); clip-path: inset(0 0 round 999px); box-shadow: 0 20px 60px -18px transparent; animation-timing-function: ease-in-out; }
+  50.1% { clip-path: inset(-70px -70px -110px round 90px); }
+  74% { transform: translateY(2px) scale(.993); }
+  100% { opacity: 1; transform: none; clip-path: inset(-70px -70px -110px round 90px); }
+}
+@keyframes bar-pop {
+  0% { opacity: 0; transform: translateY(12px) scale(.8); animation-timing-function: cubic-bezier(.22, .7, .3, 1); }
+  48% { opacity: 1; transform: translateY(-2px) scale(1.06); animation-timing-function: ease-in-out; }
+  74% { transform: scale(.985); }
+  100% { opacity: 1; transform: none; }
+}
+/* The room page has a price bar at the bottom on phones: the footer and the back-to-top button make room for it. */
+:root:has([data-phone-bar]) { --phone-bar: 4.25rem; }
 .hero-title { position: absolute; left: 0; right: 0; top: calc(48.85% - var(--f) * 2.08); font-size: var(--f); font-weight: 400; line-height: 1; color: #fff; }
 .hero-words { position: relative; display: block; width: 6.9em; height: 2.7em; margin-inline: auto; font-family: 'Crimson Text', Georgia, serif; letter-spacing: -.045em; text-shadow: 0 0 .35em rgb(255 255 255 / .28); }
 .hero-word { position: absolute; white-space: nowrap; }
@@ -281,6 +329,16 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 .line-words .valley-title + p { margin-top: clamp(1.5rem, 3.5svh, 2.25rem); }
 
 
+/* One natural shadow for every card: a thin contact line, then soft light falling from above, tinted with the dark of the season. */
+:root {
+  --card-shadow: 0 1px 2px rgb(var(--c-forest-dark) / .1), 0 4px 8px -2px rgb(var(--c-forest-dark) / .1), 0 16px 28px -8px rgb(var(--c-forest-dark) / .2), 0 40px 64px -20px rgb(var(--c-forest-dark) / .34);
+  --card-shadow-up: 0 2px 4px rgb(var(--c-forest-dark) / .1), 0 10px 18px -4px rgb(var(--c-forest-dark) / .14), 0 28px 44px -12px rgb(var(--c-forest-dark) / .26), 0 60px 90px -24px rgb(var(--c-forest-dark) / .42);
+}
+/* Under the pointer a card rises towards you. Forms, the map and pinned pictures (no card-lift, not a link or list card) stay put. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, li, figure, article, .card-lift).shadow-soft { transition: translate .5s cubic-bezier(.24, 1.34, .38, 1), box-shadow .4s ease-out, border-color .3s, background-color .3s; }
+  :is(a, li, figure, article, .card-lift).shadow-soft:hover { translate: 0 -6px; box-shadow: var(--card-shadow-up); }
+}
 /* The colours of the site. Without a season it is forest green and gold; each season has its own set. */
 :root { --c-strong: 0 0 0; --c-ground: 255 255 255; --c-forest: 31 61 43; --c-forest-dark: 20 41 29; --c-sage: 143 166 138; --c-sage-dark: 74 99 76; --c-sage-light: 210 221 211; --c-sun: 229 169 36; --c-sun-dark: 201 143 18; --c-sun-text: 138 93 0; --c-mist: 90 122 111; --c-ink: 24 41 30; --c-muted: 77 97 83; --c-leaf: 46 111 64; }
 :root[data-season="spring"] { --c-strong: var(--c-forest-dark); --c-ground: 250 253 245; --c-forest: 47 88 28; --c-forest-dark: 29 58 17; --c-sage: 156 184 128; --c-sage-dark: 84 114 62; --c-sage-light: 222 235 205; --c-sun: 168 207 79; --c-sun-dark: 132 172 47; --c-sun-text: 74 110 14; --c-mist: 92 120 76; --c-ink: 24 43 15; --c-muted: 78 98 66; --c-leaf: 78 135 35; }
@@ -315,13 +373,13 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 
 /* Rooms page: each stay is a picture that the next one slides over */
 .stack { display: grid; row-gap: 1.25rem; }
-.stack-card { position: sticky; top: 1rem; height: calc(100svh - 6rem); min-height: 30rem; max-height: 54rem; transform-origin: 50% 0; }
+.stack-card { box-shadow: var(--card-shadow); position: sticky; top: 1rem; height: calc(100svh - 6rem); min-height: 30rem; max-height: 54rem; transform-origin: 50% 0; }
 @media (min-width: 768px) { .stack-card { height: calc(100svh - 2rem); } }
 @media (max-height: 560px), (prefers-reduced-motion: reduce) { .stack-card { position: relative; top: 0; } }
 .stack-shade { background: linear-gradient(transparent 30%, rgb(8 12 10 / .55) 60%, rgb(8 12 10 / .88)); }
 
 /* Guest reviews: one slow strip. It waits while being read. */
-.marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); padding-block: 1rem 5rem; margin-block: -1rem -5rem; }
 .marquee-track { display: flex; width: max-content; animation: marquee 70s linear infinite; }
 .marquee:hover .marquee-track, .marquee:focus-within .marquee-track, .marquee[data-paused] .marquee-track { animation-play-state: paused; }
 @keyframes marquee { to { translate: -50% 0; } }

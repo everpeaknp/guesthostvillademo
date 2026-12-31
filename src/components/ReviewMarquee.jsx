@@ -10,7 +10,7 @@ export default function ReviewMarquee({ reviews }) {
   const set = reviews.length < 6 ? [...reviews, ...reviews] : reviews
   const list = (copy) => set.map((review, index) => (
     <li key={`${copy}-${review.name}-${index}`} aria-hidden={copy > 0 || index >= reviews.length || undefined}
-      className={`${copy > 0 || index >= reviews.length ? 'marquee-copy' : ''} mr-5 flex w-[19rem] shrink-0 flex-col justify-between rounded-[1.75rem] border border-forest/15 p-7 sm:w-[28rem] sm:p-9`}>
+      className={`${copy > 0 || index >= reviews.length ? 'marquee-copy' : ''} mr-5 flex w-[19rem] shrink-0 flex-col justify-between rounded-[1.75rem] border border-forest/10 bg-white p-7 shadow-soft sm:w-[28rem] sm:p-9`}>
       <blockquote className="font-display text-xl leading-[1.3] text-forest sm:text-2xl">{review.text}</blockquote>
       <p className="mt-6 text-base text-forest/70"><span className="font-semibold text-forest">{review.name}</span>, {review.country}</p>
     </li>

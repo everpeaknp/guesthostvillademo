@@ -182,7 +182,7 @@ export default function AboutPage() {
             src={backendMediaUrl(content.profileImage || '/images/day-aerial.webp')}
             alt={content.profileImageAlt || 'Aerial view of G’Host Villa buildings along the Sarangkot ridge'}
             decoding="async"
-            className="mt-12 aspect-[5/4] w-full rounded-2xl object-cover object-[50%_58%] sm:aspect-[16/9] md:mt-16 lg:aspect-[21/9]"
+            className="mt-12 aspect-[5/4] w-full rounded-2xl object-cover shadow-soft object-[50%_58%] sm:aspect-[16/9] md:mt-16 lg:aspect-[21/9]"
           />
       </PageHeader>
 
@@ -257,7 +257,7 @@ export default function AboutPage() {
               transition={{ duration: 0.3, ease }}
               className="mt-8 grid gap-8 lg:grid-cols-2 lg:gap-16"
             >
-              <div className="overflow-hidden rounded-3xl bg-forest-dark">
+              <div className="overflow-hidden rounded-3xl bg-forest-dark shadow-soft">
                 <motion.img
                   src={backendMediaUrl(activeZone.image)}
                   alt={activeZone.alt}

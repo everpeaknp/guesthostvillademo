@@ -222,7 +222,7 @@ export default function HomeEditorial() {
       <section id="location" className="air">
         <div className="wrap mb-10 md:mb-14"><RiseHeading className="font-display type-air text-forest">{editorial?.locationSection?.title || 'Getting here'}</RiseHeading></div>
         <div className="wrap relative">
-          <iframe title="G'Host Villa location map" src={currentSite.mapEmbed ?? mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-[24rem] w-full rounded-[1.75rem] border-0 bg-forest/5 lg:h-[44rem]" />
+          <iframe title="G'Host Villa location map" src={currentSite.mapEmbed ?? mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-[24rem] w-full rounded-[1.75rem] border-0 bg-forest/5 lg:h-[44rem] shadow-soft" />
           <div className="relative -mt-16 rounded-[1.75rem] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,.35)] sm:mx-8 sm:p-10 lg:absolute lg:bottom-8 lg:left-[4.5rem] lg:m-0 lg:w-[27rem]">
             <dl className="text-base text-forest sm:text-lg">
               {[['Lakeside', times.lakeside], ['Pokhara Airport', times.airport]].map(([place, time]) => (

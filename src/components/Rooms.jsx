@@ -201,7 +201,7 @@ export default function Rooms() {
         <h1 className="font-display type-air text-center text-forest">{staysData?.roomDetailSettings?.catalogTitle || 'Rooms & Stays'}</h1>
         <p className="mx-auto mt-4 max-w-[52ch] text-center text-lg text-forest/75">Two houses on the Sarangkot ridge. Every stay has breakfast, hot water and Wi-Fi.</p>
 
-        <aside ref={planner} aria-label="Filter stays" className="mt-10 rounded-[1.75rem] border border-forest/15 p-5 sm:p-7">
+        <aside ref={planner} aria-label="Filter stays" className="mt-10 rounded-[1.75rem] border border-forest/10 bg-white shadow-soft p-5 sm:p-7">
           <div className="grid gap-4 md:grid-cols-[1.15fr_1fr_1fr] md:gap-5">
             <div className="min-w-0 text-[.95rem] text-forest/75">How many are coming
               <div className="mt-1 flex h-11 items-center rounded-xl border border-forest/20 px-3 [&>div]:w-full"><GuestTypeSelect value={guestTypes} onChange={setGuestTypes} maxGuests={maxGuests} allowAny /></div>
@@ -285,7 +285,7 @@ export default function Rooms() {
           </div>
         )}
 
-        <div className="mt-10 grid gap-5 rounded-[1.75rem] bg-forest p-7 text-white md:grid-cols-[1fr_auto] md:items-center md:p-10">
+        <div className="mt-10 grid gap-5 rounded-[1.75rem] bg-forest shadow-soft p-7 text-white md:grid-cols-[1fr_auto] md:items-center md:p-10">
           <h2 className="font-display type-sub">{groupBanner.title || 'Coming as a group? Tell us how many and we’ll suggest rooms.'}</h2>
           <Button href={currentWhatsApp(groupBanner.whatsappText || "Hello G'Host Villa! I would like help planning a custom stay, group booking or full villa buyout.")} variant="light" className="w-full sm:w-auto">{groupBanner.ctaLabel || 'Ask on WhatsApp'}</Button>
         </div>

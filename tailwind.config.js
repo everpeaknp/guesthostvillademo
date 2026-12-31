@@ -27,7 +27,7 @@ export default {
       },
       boxShadow: {
         warm: '0 14px 34px -16px rgba(47,74,58,.35)',
-        soft: '0 6px 18px -8px rgba(47,74,58,.25)',
+        soft: 'var(--card-shadow)', tile: '0 1px 2px rgb(var(--c-forest-dark) / .1), 0 10px 18px -8px rgb(var(--c-forest-dark) / .26)',
       },
     },
   },

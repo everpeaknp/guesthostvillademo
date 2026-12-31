@@ -14,7 +14,7 @@ export default function RoomIndex({ stays }) {
 
   return (
     <div className="grid gap-x-16 lg:grid-cols-[1.05fr_1fr] xl:gap-x-24">
-      <div className="relative hidden min-h-[34rem] overflow-hidden rounded-[1.75rem] bg-forest/5 lg:block">
+      <div className="relative hidden min-h-[34rem] overflow-hidden rounded-[1.75rem] bg-forest/5 shadow-soft lg:block">
         {stays.map((room) => (
           <img key={room.id} src={backendMediaUrl(room.image)} alt={room === shown ? room.alt || room.name : ''} aria-hidden={room !== shown} loading="lazy" data-active={room === shown || undefined} className="view-layer room-photo h-full w-full object-cover" />
         ))}
@@ -24,7 +24,7 @@ export default function RoomIndex({ stays }) {
           <li key={room.id} className="border-b border-forest/15">
             <Link href={`/rooms/${room.slug || room.id}`} onMouseEnter={() => setPicked(room.id)} onFocus={() => setPicked(room.id)} data-active={room === shown || undefined}
               className="room-row group grid grid-cols-[5.5rem_1fr] items-center gap-x-5 py-4 text-forest sm:grid-cols-[7rem_1fr_auto] lg:grid-cols-[1fr_auto] lg:py-6">
-              <img src={backendMediaUrl(room.image)} alt="" loading="lazy" className="row-span-2 aspect-square w-full rounded-2xl object-cover sm:row-span-1 lg:hidden" />
+              <img src={backendMediaUrl(room.image)} alt="" loading="lazy" className="row-span-2 aspect-square w-full rounded-2xl object-cover shadow-soft sm:row-span-1 lg:hidden" />
               <span className="min-w-0">
                 <span className="site-serif block text-[1.6rem] leading-[1.05] lg:text-3xl">{shortName(room)}</span>
                 <span className="mt-1.5 block text-base text-forest/75">{room.capacity}</span>
