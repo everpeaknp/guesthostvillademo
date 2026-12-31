@@ -123,10 +123,10 @@ export default function HeroBookingBar() {
 
   return (
     <>
-      <button ref={mobileTrigger} type="button" aria-haspopup="dialog" aria-expanded={mobileOpen} aria-controls={mobileOpen ? 'mobile-stay-search' : undefined} onClick={() => setMobileOpen(true)} className="hero-mobile-search site-serif mx-auto flex min-h-16 w-full max-w-sm items-center justify-between gap-4 rounded-full bg-white py-2 pl-5 pr-2 text-left text-forest shadow-xl transition focus-visible:outline-sun lg:hidden">
+      <button ref={mobileTrigger} type="button" aria-haspopup="dialog" aria-expanded={mobileOpen} aria-controls={mobileOpen ? 'mobile-stay-search' : undefined} onClick={() => setMobileOpen(true)} className="hero-mobile-search site-serif mx-auto flex min-h-16 w-full max-w-sm items-center justify-between gap-5 rounded-full bg-white py-2.5 pl-7 pr-2.5 text-left text-forest shadow-xl transition focus-visible:outline-sun lg:hidden">
         <span className="min-w-0">
           <span className="block text-[1.15rem] font-semibold leading-tight">Find your stay</span>
-          <span className="mt-0.5 block truncate text-[0.95rem] leading-tight text-forest/70">{checkIn ? `${fmtDate(checkIn, { day: 'numeric', month: 'short' })}${checkOut ? ` – ${fmtDate(checkOut, { day: 'numeric', month: 'short' })}` : ''}` : 'Choose dates'} · {guestText}</span>
+          <span className="mt-1 block truncate text-[0.95rem] leading-tight text-forest/70">{checkIn ? `${fmtDate(checkIn, { day: 'numeric', month: 'short' })}${checkOut ? ` – ${fmtDate(checkOut, { day: 'numeric', month: 'short' })}` : ''}` : 'Choose dates'} · {guestText}</span>
         </span>
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sun text-forest-dark"><Search className="h-5 w-5" aria-hidden="true" /></span>
       </button>

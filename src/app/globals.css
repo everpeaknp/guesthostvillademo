@@ -172,6 +172,14 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 .view-layer[data-active] { z-index: 1; opacity: 1; transition: opacity .9s ease; }
 .view-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(transparent 42%, rgb(10 14 12 / .32) 66%, rgb(10 14 12 / .6)); }
 /* A neutral shade, the same in every season, so the photos keep their own colours. The words carry a soft shadow of their own. */
+/* Phones: the whole 16:9 picture, uncropped and still, with the title and buttons under it. */
+@media (max-width: 767px) {
+  .view-stage { display: grid; height: auto; clip-path: none !important; }
+  .view-stage .view-layer { position: relative; grid-area: 1 / 1; aspect-ratio: 16 / 9; }
+  .view-stage .view-layer > div { height: 100%; transform: none !important; }
+  .view-stage .view-shade { display: none; }
+  .view-stage > .wrap { padding-block: 1.75rem 2.5rem; }
+}
 .view-stage h2, .view-name { text-shadow: 0 1px 18px rgb(0 0 0 / .45), 0 1px 2px rgb(0 0 0 / .35); }
 @media (max-width: 767px) { .view-shade { background: linear-gradient(transparent 24%, rgb(10 14 12 / .38) 48%, rgb(10 14 12 / .62)); } }
 .view-name { min-height: 2.75rem; font-family: 'Crimson Text', Georgia, serif; font-size: clamp(1.35rem, 1.1rem + .8vw, 1.85rem); line-height: 1.1; background: linear-gradient(currentColor, currentColor) 0 calc(50% + .72em) / 0 1.5px no-repeat; opacity: .92; transition: background-size .6s cubic-bezier(.22, .61, .36, 1), opacity .3s; }
