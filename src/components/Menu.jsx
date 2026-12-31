@@ -47,7 +47,7 @@ function Item({ item }) {
         )}
       </div>
       {item.desc && <p className="mt-0.5 pl-6 text-xs leading-relaxed text-forest/70">{item.desc}</p>}
-      {item.note && <p className="mt-0.5 pl-6 text-xs italic leading-relaxed text-forest/65">{item.note}</p>}
+      {item.note && <p className="mt-0.5 pl-6 text-xs leading-relaxed text-forest/65">{item.note}</p>}
       {hasOptions && (
         <ul className="mt-2 flex flex-wrap gap-2 pl-6">
           {item.options.map((o) => (

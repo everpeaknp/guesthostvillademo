@@ -8,7 +8,7 @@
 //    desc    short description (optional)
 //    veg     true = vegetarian, false = non-veg, omit = unknown / mixed (no marker)
 //    pick    true = shows a "Chef's pick" tag (placeholders: choose your own!)
-//    note    small italic note under the item (optional)
+//    note    small note under the item (optional)
 //
 //  Structure: categories (the tabs) → groups (headings) → items.
 // ─────────────────────────────────────────────────────────────

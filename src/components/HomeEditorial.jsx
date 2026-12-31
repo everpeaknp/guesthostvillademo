@@ -40,10 +40,8 @@ const stayFilters = [
 
 // To show a clip in a view, add  video: '...'  with the path of a file in public/videos. The image stays as its cover.
 const views = [
-  { name: 'The mountains', seasonal: true, video: '/videos/hero-ridge.mp4', image: '/images/hero-ridge.jpg', position: '72% 40%', alt: 'Machhapuchhre and the Annapurna range above the villa and Pokhara valley' },
-  { name: 'The valley', image: '/images/about-aerial.jpg', position: '60% 50%', alt: 'The main villa and the pyramid building on the ridge, with Pokhara and a forested hill behind them' },
-  { name: 'From above', video: '/videos/hero-rooftops.mp4', image: '/images/hero-rooftops.jpg', position: '68% 50%', alt: 'The tiled villa roof and the glass-topped pyramid roof seen from directly above' },
-  { name: 'After dark', image: '/images/night-aerial.webp', position: '62% 60%', alt: 'The villa lit up at night among dark forested hills, with the lights of Pokhara behind' },
+  // Only the aerial clip. It is a still picture in the other seasons (public/images/seasons/rooftops-*.webp), so the view changes with the season.
+  { name: 'From above', video: '/videos/hero-rooftops.mp4', seasonal: true, image: '/images/hero-rooftops.jpg', position: '68% 50%', alt: 'The tiled villa roof and the glass-topped pyramid roof seen from directly above' },
 ]
 
 /** The one heading pattern of the page: title, a line of text, and at most one thing on the right. */
@@ -143,7 +141,7 @@ export default function HomeEditorial() {
     <div className="bg-white">
       {/* The headline of the hero ends here */}
       <VillaScene>
-        <RiseHeading className="valley-title font-display text-forest">with <span className="script">Pokhara</span> <em>at your feet</em></RiseHeading>
+        <RiseHeading className="valley-title font-display text-forest">A private stay experience in the heart of nature</RiseHeading>
         <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-forest/80">
           {editorial?.intro?.paragraph1 || 'Two houses on the Sarangkot ridge: a main villa, and a pyramid-roofed house with our restaurant. Book one room, one floor or everything, for up to 15 people.'}
         </p>

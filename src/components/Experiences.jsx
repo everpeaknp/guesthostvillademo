@@ -23,7 +23,7 @@ function Moment({ item, index, active, onReach }) {
     <li ref={ref} className="lg:flex lg:min-h-[68vh] lg:items-center">
       <div className="mb-5 aspect-[4/3] overflow-hidden rounded-[1.75rem] lg:hidden">{picture(item)}</div>
       <div className={`border-l-2 pl-6 transition-[opacity,border-color] duration-500 ${active ? 'border-sun' : 'border-forest/15 lg:opacity-40'}`}>
-        <p className="text-lg italic text-forest/70">{item.when}</p>
+        <p className="text-lg text-forest/70">{item.when}</p>
         <h3 className="mt-1 font-display text-[2rem] leading-[1.05] text-forest lg:text-5xl">{item.title}</h3>
         <p className="mt-4 max-w-md text-lg leading-relaxed text-forest/75">{item.text}</p>
       </div>

@@ -23,7 +23,7 @@ Picked the first: the drawing is traced from this building and this range, so it
 - Screenshot: half pen line, half morning mist.
 
 ## The places the drawing appears
-0. Hero: the headline "Stay above the Clouds" stands behind the roofs. The owner does not want a drawing over the hero photo. Clouds drift between the valley and the houses (`cloud-bank.webp`, `cloud-wisp.webp`); the thick bank stays below the headline so the white words stay readable. Under the mountain edge the valley ends the sentence: "with Pokhara at your feet". There the villa, the pavilion and the pyramid house stand in one unbroken pen line, drawn by scrolling while the stage holds still (`VillaScene`). Finished, it pauses, then scrolls away with the page (no parallax backdrop: owner). Trees are loose one-line sketches: open trunk, wavy open clumps of leaves (owner’s references). No mountains in it (owner). The line is traced from `about-aerial.jpg` by `scripts/villa-line.mjs`.
+0. Hero: the headline "Stay above the Clouds" stands behind the roofs. The owner does not want a drawing over the hero photo. Clouds drift between the valley and the houses (`cloud-bank.webp`, `cloud-wisp.webp`); the thick bank stays below the headline so the white words stay readable. Under the mountain edge the valley ends the sentence: "A private stay experience in the heart of nature". There the villa, the pavilion and the pyramid house stand in one unbroken pen line, drawn by scrolling while the stage holds still (`VillaScene`). Finished, it pauses, then scrolls away with the page (no parallax backdrop: owner). Trees are loose one-line sketches: open trunk, wavy open clumps of leaves (owner’s references). No mountains in it (owner). The line is traced from `about-aerial.jpg` by `scripts/villa-line.mjs`.
 2. "Around the villa": no drawing and no green ground (the owner turned both down). One full-width window with four views; the names under the heading switch between them (`ViewStage.jsx`).
    The little details sit under the ratings (`VillaDetails.jsx`): the 27 December photo collage with two number cards, brought back at the owner's request, and the amenities (no checklist: owner).
    Rooms are one price list beside one picture (`RoomIndex.jsx`). Experiences follow one day: the words scroll past a large picture that changes with the hour (`Experiences.jsx`). Guest reviews pass slowly in one strip that can be paused (`ReviewMarquee.jsx`). Icons are Lucide, the set Bencho draws with; under the pointer they rise and swell on the spring of its free dock (globals.css), and the amenities, listed in two columns, use its swelling icons (`IconDock.jsx`, MIT); only things the villa already offers, plus paragliding and Phewa Lake nearby.
@@ -35,7 +35,7 @@ The dropdown in the menu bar (`SeasonMenu.jsx`) changes the whole site: colours,
 
 ## System
 - Ground #FFFFFF, ink #1F3D2B, muted ink at 75%, hairline ink at 15%, accent #E5A924.
-- No second typeface. The word that used to be in script ("above", "Pokhara") is Crimson Text italic.
+- No second typeface. Italic is only for the hero headline (owner); everything else stands upright.
 - Crimson Text for everything: headings at 400, copy, labels, prices and forms. Running text uses font-size-adjust 0.46 so it stays easy to read. Section headings 2.5rem to 5rem, tracking -0.035em.
 - Apple-like spacing: `.air` 6rem to 11rem above and below, `.air-gap` 2.5rem to 5rem under a heading, 1.25rem between tiles.
 - One radius: 1.75rem. Hairlines, no shadows on content.

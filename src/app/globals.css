@@ -276,7 +276,9 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 
 .valley-title { font-size: clamp(2.6rem, 1.4rem + 5.2vw, 6.25rem); line-height: .95; letter-spacing: -.04em; }
 .valley-title em { white-space: nowrap; }
-.valley-title .script { display: inline-block; padding-inline: .08em .16em; font-style: italic; line-height: .95; letter-spacing: -.02em; }
+/* Room above the headline, so the pen line never touches it; balanced lines; a little air between the two lines. */
+.line-words .valley-title { font-size: clamp(2.3rem, 1.3rem + 3vw, 4.25rem); margin-top: clamp(1.5rem, 3svh, 2.5rem); line-height: 1.02; text-wrap: balance; max-width: 24ch; margin-inline: auto; }
+.line-words .valley-title + p { margin-top: clamp(1.5rem, 3.5svh, 2.25rem); }
 
 
 /* The colours of the site. Without a season it is forest green and gold; each season has its own set. */
@@ -299,6 +301,9 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 :root[data-season="winter"] img[src*="/images/hero/villa-front.webp"] { content: url('/images/seasons/front-winter.webp'); }
 :root[data-season="winter"] img[src*="/images/hero-ridge.jpg"] { content: url('/images/seasons/winter.webp'); }
 :root[data-season="winter"] img[src*="/images/room-couple.webp"] { content: url('/images/seasons/room-winter.webp'); }
+:root[data-season="monsoon"] img[src*="/images/hero-rooftops.jpg"] { content: url('/images/seasons/rooftops-monsoon.webp'); }
+:root[data-season="autumn"] img[src*="/images/hero-rooftops.jpg"] { content: url('/images/seasons/rooftops-autumn.webp'); }
+:root[data-season="winter"] img[src*="/images/hero-rooftops.jpg"] { content: url('/images/seasons/rooftops-winter.webp'); }
 .season-view { display: none; }
 /* Spring shows our real photos and video: no recoloured pictures. */
 :root[data-season]:not([data-season="spring"]) .season-view { display: block; }

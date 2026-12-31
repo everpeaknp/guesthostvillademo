@@ -61,11 +61,11 @@ export default function ViewStage({ title, views, photoCount, onOpen }) {
         <div className="wrap relative z-[3] pb-24 text-white">
           <h2 className="font-display type-air">{title}</h2>
           <div className="mt-7 flex flex-col gap-6 md:mt-10 md:flex-row md:items-center md:justify-between">
-            <div role="group" aria-label="Choose a view" className="flex flex-wrap gap-x-8 gap-y-1 md:gap-x-10">
+            {views.length > 1 && (<div role="group" aria-label="Choose a view" className="flex flex-wrap gap-x-8 gap-y-1 md:gap-x-10">
               {views.map((item, index) => (
                 <button key={item.name} type="button" aria-pressed={index === active} onClick={() => setActive(index)} className="view-name">{item.name}</button>
               ))}
-            </div>
+            </div>)}
             <div className="flex shrink-0 items-center gap-3">
               <button type="button" onClick={onOpen(active)} className="inline-flex min-h-12 items-center gap-2.5 rounded-full bg-white px-6 text-[0.95rem] font-semibold text-forest transition-colors hover:bg-sun">
                 <Images className="h-4 w-4" aria-hidden="true" /> See all {photoCount} photos
