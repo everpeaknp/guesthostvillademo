@@ -31,7 +31,7 @@ export async function setSeason(id) {
     else localStorage.removeItem(SEASON_KEY)
   } catch { /* private window: the season lasts until the page is reloaded */ }
 
-  if (id && document.querySelector('[data-hero]')) {
+  if (id && id !== 'spring' && document.querySelector('[data-hero]')) {
     await Promise.race([
       Promise.all(['hero', 'front'].map((name) => load(`/images/seasons/${name}-${id}.webp`))),
       new Promise((resolve) => setTimeout(resolve, 1500)),

@@ -1,13 +1,12 @@
 'use client'
 
-import { Bath, Car, Check, CheckCircle2, Clock, Coffee, Utensils, Wifi } from 'lucide-react'
+import { Bath, Car, CheckCircle2, Clock, Coffee, Drumstick, Flame, Utensils, Wifi } from 'lucide-react'
 import { lucideByName } from '../lib/lucideByName'
-import { isCancellationClaim } from '../lib/roomDetails.js'
 import { backendMediaUrl } from '../lib/backend.jsx'
+import IconDock from './IconDock.jsx'
 import KineticNumber from './KineticNumber.jsx'
 import { Button, Reveal } from './ui.jsx'
 
-const directBenefits = [{ label: 'Best direct rate' }, { label: 'Instant WhatsApp reply' }]
 const amenityIcons = [Wifi, Bath, Car, Coffee, Clock, Utensils]
 const amenities = [
   { label: 'Free Wi-Fi' },
@@ -27,11 +26,17 @@ function DetailCard({ value, suffix, label, className }) {
   )
 }
 
-/** The little details of the villa: three photos with two number cards, a short checklist, and amenities that open to show their name. */
+const evenings = [
+  { label: 'Bonfire', Icon: Flame, match: /bonfire/i },
+  { label: 'BBQ', Icon: Drumstick, match: /bbq|barbecue/i },
+]
+
+/** The little details of the villa: three photos with two number cards, and the amenities in two columns. */
 export default function VillaDetails({ home }) {
   const intro = home?.editorial?.intro
-  const benefits = (home?.directBenefits?.length ? home.directBenefits : directBenefits).filter((item) => !isCancellationClaim(item.label))
-  const items = home?.amenities?.length ? home.amenities : amenities
+  const listed = home?.amenities?.length ? home.amenities : amenities
+  // Evenings on the lawn, added unless the list already names them
+  const items = [...listed.map(({ icon, label }, index) => ({ label, Icon: lucideByName(icon, amenityIcons[index] ?? CheckCircle2) })), ...evenings.filter((extra) => !listed.some((item) => extra.match.test(item.label)))]
   return (
     <section id="details" className="air">
       <div className="wrap grid items-center gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20">
@@ -56,24 +61,7 @@ export default function VillaDetails({ home }) {
         <Reveal delay={0.08} className="max-w-lg">
           <h2 className="font-display type-air text-forest">{(intro?.title || 'Stay, dine & gather').replace(/\.$/, '')}</h2>
           <p className="mt-5 text-lg leading-relaxed text-forest/75">Rooms in two houses, a restaurant under the pyramid roof, and a garden to sit out in.</p>
-          <ul className="mt-7 space-y-3 text-base text-forest">
-            {benefits.map(({ label }) => (
-              <li key={label} className="flex items-center gap-3"><Check className="h-5 w-5 shrink-0" strokeWidth={2} aria-hidden="true" />{label}</li>
-            ))}
-          </ul>
-          <ul aria-label="Villa amenities" className="amenities mt-7 flex flex-wrap content-start gap-2">
-            {items.map(({ icon, label }, index) => {
-              const Ico = lucideByName(icon, amenityIcons[index] ?? CheckCircle2)
-              return (
-                <li key={label}>
-                  <button type="button" aria-label={label} className="amenity group">
-                    <Ico className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    <span className="amenity-name">{label}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+          <div className="mt-7"><IconDock label="Villa amenities" items={items} /></div>
           <div className="mt-9"><Button href={intro?.primaryCtaHref || '/rooms'} variant="solid" arrow={false}>{intro?.primaryCtaLabel || 'Explore rooms'}</Button></div>
         </Reveal>
       </div>

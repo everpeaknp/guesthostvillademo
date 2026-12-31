@@ -4,10 +4,10 @@ import { useEffect, useRef } from 'react'
 import { useSeason } from '../lib/season.js'
 import { useStill } from './Parallax.jsx'
 
-// Rain in the monsoon, a few rhododendron petals in spring, a few leaves in autumn. Winter only has its mist.
+// Rain in the monsoon, a few young green leaves in spring, a few dry ones in autumn. Winter only has its mist.
 const kinds = {
   monsoon: { every: 7, max: 200 },
-  spring: { every: 60, max: 24, colors: ['#F4A9B8', '#E8738C', '#FBD3DB'] },
+  spring: { every: 60, max: 24, colors: ['#A8CF4F', '#7FB13A', '#CFE59A'] },
   autumn: { every: 70, max: 20, colors: ['#E08A2B', '#B9551C', '#D9A441'] },
 }
 
@@ -55,7 +55,7 @@ export default function Weather() {
           ctx.stroke()
           return
         }
-        // Petals and leaves sway down and show their edge as they turn.
+        // Leaves sway down and show their edge as they turn.
         const r = 4 + item.near * 6
         item.y += (22 + item.near * 34) * seconds
         item.x += (Math.sin(now / 1100 + item.phase) * 26 - 12) * seconds

@@ -7,15 +7,15 @@ import { ArrowRight } from 'lucide-react'
 import { faqs } from '../data/faq.js'
 import { gallery } from '../data/gallery.js'
 import { reviews } from '../data/reviews.js'
-import { MAP_ADD, rooms } from '../data/rooms.js'
+import { rooms } from '../data/rooms.js'
 import { directionsLink, mapEmbed, site, stats, waLink } from '../data/site.js'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
 import { Answers, PhotoViewer, RiseHeading, ViewTabs } from './HomeMotion.jsx'
 import KineticNumber from './KineticNumber.jsx'
-import { ValleyScene, RoadScene } from './LineScenes.jsx'
+import { VillaScene } from './LineScenes.jsx'
 import Experiences from './Experiences.jsx'
+import ReviewMarquee from './ReviewMarquee.jsx'
 import RoomIndex from './RoomIndex.jsx'
-import StayPlanner from './StayPlanner.jsx'
 import VillaDetails from './VillaDetails.jsx'
 import ViewStage from './ViewStage.jsx'
 import { Button } from './ui.jsx'
@@ -142,13 +142,13 @@ export default function HomeEditorial() {
   return (
     <div className="bg-white">
       {/* The headline of the hero ends here */}
-      <ValleyScene>
+      <VillaScene>
         <RiseHeading className="valley-title font-display text-forest">with <span className="script">Pokhara</span> <em>at your feet</em></RiseHeading>
         <p className="mx-auto mt-8 max-w-2xl text-lg leading-relaxed text-forest/80">
           {editorial?.intro?.paragraph1 || 'Two houses on the Sarangkot ridge: a main villa, and a pyramid-roofed house with our restaurant. Book one room, one floor or everything, for up to 15 people.'}
         </p>
         <div className="mt-3"><MoreLink href="/about">About the villa</MoreLink></div>
-      </ValleyScene>
+      </VillaScene>
 
       {/* Ratings and partners */}
       <section aria-label="Ratings and partners" className="pt-16 md:pt-24">
@@ -191,14 +191,6 @@ export default function HomeEditorial() {
         </div>
       </section>
 
-      {/* Meals, groups and the price */}
-      <section id="packages" className="air">
-        <div className="wrap">
-          <SectionHead title="Plan your stay" />
-          <StayPlanner rooms={allRooms} mapAdd={backend?.stays?.MAP_ADD ?? MAP_ADD} whatsApp={whatsApp} />
-        </div>
-      </section>
-
       {/* Experiences */}
       <section id="experiences" className="air">
         <div className="wrap">
@@ -224,41 +216,41 @@ export default function HomeEditorial() {
       <section aria-label="Guest reviews" className="air">
         <div className="wrap">
           <SectionHead title={editorial?.testimonialsSection?.title || 'Guest reviews'} action={<MoreLink href={currentSite.social?.tripadvisor ?? site.social.tripadvisor}>Read them on Google</MoreLink>} />
-          <ul className="grid gap-x-16 md:grid-cols-2">
-            {currentReviews.slice(0, 4).map((review) => (
-              <li key={review.name} className="border-t border-forest/15 py-10">
-                <blockquote className="font-display text-2xl leading-[1.25] text-forest lg:text-3xl lg:leading-[1.2]">{review.text}</blockquote>
-                <p className="mt-5 text-sm text-forest/70"><span className="font-semibold text-forest">{review.name}</span>, {review.country}</p>
-              </li>
-            ))}
-          </ul>
         </div>
+        <ReviewMarquee reviews={currentReviews} />
       </section>
 
-      {/* Getting here */}
-      <section id="location" className="air overflow-x-clip">
-        <div className="wrap relative z-10">
-          <RiseHeading className="font-display type-air text-forest">{editorial?.locationSection?.title || 'Getting here'}</RiseHeading>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-forest/75">
-            {`${times.lakeside} from Lakeside, ${times.airport} from Pokhara Airport. We are on ${currentSite.address}.`}
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button href={currentSite.directionsLink ?? directionsLink} variant="solid" arrow={false}>Get directions</Button>
-            <Button href={whatsApp("Hello G'Host Villa! Could you share directions to the villa?")} variant="outline" arrow={false}>Ask on WhatsApp</Button>
+      {/* Getting here: the map, with the way to us written on it */}
+      <section id="location" className="air">
+        <div className="wrap mb-10 md:mb-14"><RiseHeading className="font-display type-air text-forest">{editorial?.locationSection?.title || 'Getting here'}</RiseHeading></div>
+        <div className="wrap relative">
+          <iframe title="G'Host Villa location map" src={currentSite.mapEmbed ?? mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-[24rem] w-full rounded-[1.75rem] border-0 bg-forest/5 lg:h-[44rem]" />
+          <div className="relative -mt-16 rounded-[1.75rem] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,.35)] sm:mx-8 sm:p-10 lg:absolute lg:bottom-8 lg:left-[4.5rem] lg:m-0 lg:w-[27rem]">
+            <dl className="text-base text-forest sm:text-lg">
+              {[['Lakeside', times.lakeside], ['Pokhara Airport', times.airport]].map(([place, time]) => (
+                <div key={place} className="flex items-baseline justify-between gap-3 border-t border-forest/15 py-3.5 first:border-t-0 first:pt-0">
+                  <dt className="text-forest/75">From {place}</dt>
+                  <dd className="whitespace-nowrap text-right font-semibold">{time}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="border-t border-forest/15 pt-3.5 text-lg text-forest/75">{currentSite.address}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Button href={currentSite.directionsLink ?? directionsLink} variant="solid" arrow={false}>Get directions</Button>
+              <Button href={whatsApp("Hello G'Host Villa! Could you share directions to the villa?")} variant="outline" arrow={false}>Ask on WhatsApp</Button>
+            </div>
           </div>
         </div>
-        <RoadScene from="Lakeside" to="G’Host Villa" />
       </section>
 
-      {/* Map and questions */}
+      {/* Questions */}
       <section className="pb-24 md:pb-44">
-        <div className="wrap grid items-start gap-14 lg:grid-cols-2 lg:gap-20">
-          <iframe title="G'Host Villa location map" src={currentSite.mapEmbed ?? mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-80 w-full rounded-[1.75rem] border-0 bg-forest/5 lg:h-[34rem]" />
+        <div className="wrap grid items-start gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
           <div>
             <h2 className="font-display type-section text-forest">{editorial?.locationSection?.faqTitle || 'Common questions'}</h2>
-            <div className="mt-8"><Answers items={currentFaqs.slice(0, 6)} /></div>
             <div className="mt-6"><MoreLink href={faqHref}>{editorial?.locationSection?.faqCtaLabel || 'Read all FAQs'}</MoreLink></div>
           </div>
+          <Answers items={currentFaqs.slice(0, 6)} />
         </div>
       </section>
 

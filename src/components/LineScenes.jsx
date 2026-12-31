@@ -2,86 +2,64 @@
 
 import { useEffect, useRef } from 'react'
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
-import { roadLine } from '../data/lineArt.js'
+import { villaLine } from '../data/villaLine.js'
 import { PEN, useStill } from './Parallax.jsx'
 
-// Each drawing takes key={still}: switching to reduced motion starts it afresh, already drawn, with no half-drawn styles left on it.
-const pen = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round' }
+const START = 0.05 // the ground line is already there when the stage comes in
 
-/** How far a drawing that is wider than the screen may slide each way, as a share of its own width. */
-function useSlack(ref) {
-  const slack = useMotionValue(0)
-  useEffect(() => {
-    const measure = () => {
-      const { offsetWidth: width, parentElement } = ref.current
-      slack.set(Math.max(0, (width - parentElement.offsetWidth) / 2 / width))
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [ref, slack])
-  return slack
-}
-/** Slides the drawing so that `focus` (0 to 1 across it) is as near the middle of the screen as its edges allow. */
-const slide = (focus, slack) => `${Math.max(-slack, Math.min(slack, 0.5 - focus)) * 100}%`
-
-/** What lies below the villa: scrolling sweeps a pencil across the paper and Pokhara valley appears, drawn from /images/hero-ridge.jpg. */
-export function ValleyScene({ children }) {
-  const ref = useRef(null)
-  const sheet = useRef(null)
-  const still = useStill()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.9', 'end 0.75'] })
-  const p = useSpring(scrollYProgress, PEN)
-  const slack = useSlack(sheet)
-  const x = useTransform([p, slack], ([v, s]) => slide(0.36 + 0.2 * v, s))
-  const paper = useTransform(p, [0, 1], ['-20%', '100%'])
-  const y = useTransform(p, [0, 1], ['-7%', '0%'])
-
-  return (
-    <section className="valley">
-      <div ref={ref} className="relative flex justify-center overflow-hidden">
-        <motion.div ref={sheet} key={`sheet-${still}`} style={still ? undefined : { x, y }} className="valley-sheet">
-          <img src="/images/hero/valley-pencil.webp" width="2200" height="909" loading="lazy" alt="Pencil drawing of the pyramid building with Pokhara and its hills spread out below" className="block h-auto w-full" />
-        </motion.div>
-        {!still && <motion.div aria-hidden="true" style={{ x: paper }} className="valley-paper" />}
-      </div>
-      <div className="wrap relative text-center">{children}</div>
-    </section>
-  )
+/** Keeps a point of a drawing (0 to 1 across it) near the middle of the screen when the drawing is wider than the screen. */
+function useFollow(sheet) {
+  const target = useMotionValue(0)
+  const x = useSpring(target, { stiffness: 180, damping: 28 })
+  const look = (share, now) => {
+    const { offsetWidth: width, parentElement } = sheet.current
+    const room = Math.max(0, (width - parentElement.offsetWidth) / 2)
+    target.set(Math.max(-room, Math.min(room, (0.5 - share) * width)))
+    if (now) x.jump(target.get())
+  }
+  return [x, look]
 }
 
-/** The way up: the pen leaves the lake, takes the bends and stops at the villa. A gold dot travels at its tip. */
-export function RoadScene({ from, to }) {
-  const ref = useRef(null)
+/**
+ * What stands above Pokhara: the villa in one unbroken pen line, traced from /images/about-aerial.jpg.
+ * Scrolling moves the pen; the finished drawing then holds still for a while and scrolls away with the page.
+ */
+export function VillaScene({ children }) {
+  const runway = useRef(null)
   const sheet = useRef(null)
   const path = useRef(null)
   const dot = useRef(null)
-  const still = useStill()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.7'] })
-  const p = useSpring(scrollYProgress, PEN)
-  const slack = useSlack(sheet)
-  const x = useTransform([p, slack], ([v, s]) => slide(0.18 + 0.7 * v, s))
-  const pathLength = useTransform(p, [0, 1], [0.03, 1])
-  const arrived = useTransform(p, [0.8, 0.95], [0, 1])
   const length = useRef(0)
+  const still = useStill()
+  const { scrollYProgress } = useScroll({ target: runway, offset: ['start 0.75', 'end end'] })
+  const p = useSpring(scrollYProgress, PEN)
+  // 0 to 0.7 drawing, then nothing moves
+  const drawn = useTransform(p, [0, 0.7], [START, 1])
+  const pen = useTransform(p, [0, 0.02, 0.67, 0.7], [0, 1, 1, 0])
+  const [x, look] = useFollow(sheet)
 
-  useMotionValueEvent(pathLength, 'change', (value) => {
+  const follow = (share, now) => {
     if (!path.current || !dot.current) return
     length.current ||= path.current.getTotalLength()
-    const { x: cx, y: cy } = path.current.getPointAtLength(length.current * Math.min(1, value))
-    dot.current.setAttribute('transform', `translate(${cx.toFixed(1)} ${cy.toFixed(1)})`)
-  })
+    const point = path.current.getPointAtLength(length.current * Math.min(1, Math.max(0, share)))
+    dot.current.setAttribute('transform', `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`)
+    // Once the line runs out to the right, come back to rest on the pyramid house
+    look(share > 0.93 || still ? 0.56 : (point.x + 260) / 1560, now)
+  }
+  useMotionValueEvent(drawn, 'change', (share) => follow(share))
+  useEffect(() => { follow(drawn.get(), true) }, [still])
 
   return (
-    <div ref={ref} className="road">
-      <motion.div key={`div-${still}`} ref={sheet} style={still ? undefined : { x }} className="road-sheet text-forest">
-        <svg aria-hidden="true" viewBox="0 90 1600 540" className="block h-auto w-full overflow-visible">
-          <motion.path key={`path-${still}`} ref={path} d={roadLine} {...pen} strokeWidth="2.5" style={still ? undefined : { pathLength }} />
-          {!still && <g ref={dot} transform="translate(-60 588)"><circle r="9" className="fill-sun" /></g>}
-        </svg>
-        <p className="absolute left-[21.2%] top-[97%] -translate-x-1/2 whitespace-nowrap text-base font-semibold">{from}</p>
-        <motion.p key={`p-${still}`} style={still ? undefined : { opacity: arrived }} className="absolute left-[85.1%] top-[45%] -translate-x-1/2 whitespace-nowrap text-base font-semibold">{to}</motion.p>
-      </motion.div>
+    <div className="line-scene" data-still={still || undefined}>
+      <div className="line-stage">
+        <motion.div ref={sheet} style={{ x }} className="line-sheet">
+          <svg viewBox="-260 360 1560 560" role="img" aria-label="One-line pen drawing of the main villa, the garden pavilion and the pyramid house among trees" className="block h-auto w-full overflow-visible text-forest">
+            <motion.path key={`line-${still}`} ref={path} d={villaLine} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={still ? undefined : { pathLength: drawn }} />
+            <motion.g ref={dot} style={{ opacity: still ? 0 : pen }}><circle r="5.5" className="fill-sun" /></motion.g>
+          </svg>
+        </motion.div>
+      </div>
+      <section ref={runway} className="line-runway"><div className="line-words"><div className="wrap text-center">{children}</div></div></section>
     </div>
   )
 }

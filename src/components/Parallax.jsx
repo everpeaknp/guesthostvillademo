@@ -12,5 +12,5 @@ export function useStill() {
 }
 
 // The pen: a little heavier, with no bounce, so a line never draws backwards on its own.
-export const PEN = { stiffness: 70, damping: 24, mass: 0.6, restDelta: 0.0001, restSpeed: 0.0001 }
+export const PEN = { stiffness: 240, damping: 28, mass: 0.6, restDelta: 0.0001, restSpeed: 0.0001 }
 

@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, Droplet, Leaf, Mountain, Sprout, Sun } from 'lucide-react'
+import { Check, ChevronDown, Droplet, Leaf, Snowflake, Sprout, Sun } from 'lucide-react'
 import { seasons } from '../data/seasons.js'
 import { setSeason, useSeason } from '../lib/season.js'
 
-const icons = { spring: Sprout, monsoon: Droplet, autumn: Leaf, winter: Mountain }
+const icons = { spring: Sprout, monsoon: Droplet, autumn: Leaf, winter: Snowflake }
 
 /** The season dropdown in the menu bar. It changes the colours and photos of the whole site. */
 export default function SeasonMenu() {

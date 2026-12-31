@@ -2,13 +2,13 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowRight, ArrowUpDown, Bath, BedDouble, ChevronDown, Coffee, Minus, Mountain, Plus, RotateCcw, Search, SlidersHorizontal, Users, Wifi, X } from 'lucide-react'
+import { motion, useScroll, useTransform } from 'framer-motion'
+import { ArrowRight, ArrowUpDown, ChevronDown, SlidersHorizontal } from 'lucide-react'
 import RangeSlider from './RangeSlider.jsx'
-import GuestTypeSelect, { GuestTypeFields } from './GuestTypeSelect.jsx'
+import GuestTypeSelect from './GuestTypeSelect.jsx'
+import { useStill } from './Parallax.jsx'
 import { guestTotal, guestTypesFromQuery, resizeGuestTypes } from '../lib/guestTypes.js'
-import RoomCard from './RoomCard.jsx'
-import { Button, CustomSelect, Reveal } from './ui.jsx'
+import { Button, CustomSelect } from './ui.jsx'
 import {
   rooms, buildings, plans, MAX_GUESTS, MAP_ADD,
   recommendedFor, groupHint, describePrice, costSpan, buildingLabel,
@@ -17,77 +17,62 @@ import { waLink } from '../data/site.js'
 import { nightsBetween, stayQuery, stayQuote, todayISO } from '../lib/booking.js'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
 
-function cardTag(room) {
-  if (room.catalogBadge) return room.catalogBadge
-  if (room.id === 'mountain-view-room') return 'Most popular'
-  if (room.id === 'whole-villa' || room.id === 'group-section') return 'Best for groups'
-  return room.badge
+const shortPlan = { BB: 'Breakfast', MAP: 'Breakfast and a meal' }
+
+const shortName = (room) => room.name.replace(/\s*\(.*\)$/, '').replace(/^Entire /, '')
+
+/** Nightly price, or the whole stay once both dates are chosen. */
+function priceLines(room, guests, plan, nights, mapAdd) {
+  const price = describePrice(room, guests, plan, mapAdd)
+  if (room.whatsappOnly) return [price.main, 'The team confirms it']
+  if (nights > 0) {
+    const quote = stayQuote(room, guests ?? room.defaultGuests, plan, nights, mapAdd)
+    return [`NPR ${(quote.kind === 'range' ? quote.min : quote.total).toLocaleString('en-US')}${quote.kind === 'range' ? '+' : ''}`, `for ${nights} ${nights === 1 ? 'night' : 'nights'}`]
+  }
+  return [price.main, price.note]
 }
 
-function StayCard({ room, availableBuildings, mapAdd, guests, guestTypes, plan, checkIn, checkOut }) {
-  const price = describePrice(room, guests, plan, mapAdd)
-  const nights = nightsBetween(checkIn, checkOut)
-  const quote = nights > 0 && !room.whatsappOnly ? stayQuote(room, guests ?? room.defaultGuests, plan, nights, mapAdd) : null
-  const href = `/rooms/${room.id}${stayQuery({ guests, guestTypes, plan, checkIn, checkOut })}`
-  const tag = cardTag(room)
-  const roomAmenities = [
-    { icon: Wifi, label: 'Wi-Fi' },
-    { icon: Bath, label: 'Hot water' },
-    { icon: Coffee, label: plan === 'MAP' ? 'Meals' : 'Breakfast' },
-    ...(room.views?.length ? [{ icon: Mountain, label: room.views.includes('mountain') ? 'Mountain view' : 'City view' }] : []),
-  ]
+/** One stay as a screen-filling picture. The next one slides over it, and it steps back. */
+function Stay({ room, index, href, best, lines, top, step }) {
+  const still = useStill()
+  const { scrollY } = useScroll()
+  // How far the next card has come over this one, from 0 to 1.
+  const covered = useTransform(scrollY, (y) => (step ? Math.min(1, Math.max(0, (y - (top + index * step)) / step)) : 0))
+  const arriving = useTransform(scrollY, (y) => (step ? Math.min(1, Math.max(-1, (y - (top + index * step)) / step)) : 0))
+  const scale = useTransform(covered, [0, 1], [1, 0.92])
+  const dim = useTransform(covered, [0, 1], [0, 0.6])
+  const drift = useTransform(arriving, [-1, 1], ['-6%', '6%'])
+  const view = room.views?.length ? (room.views.length > 1 ? 'Mountain and city view' : room.views[0] === 'mountain' ? 'Mountain view' : 'City view') : null
 
   return (
-    <Link href={href} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-forest/12 bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:border-forest/25 hover:shadow-warm">
-      <div className="relative overflow-hidden bg-forest-dark">
-        <img src={backendMediaUrl(room.image)} alt={room.alt} loading="lazy" className="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
-        {tag && (
-          <span className="absolute left-3.5 top-3.5 rounded-full bg-sun px-3 py-1 text-xs font-semibold text-white">
-            {tag}
+    <motion.article style={still ? undefined : { scale }} className="stack-card group overflow-hidden rounded-[1.75rem] bg-forest-dark text-white">
+      <motion.div style={still ? undefined : { y: drift }} className="absolute inset-[-7%_0]">
+        <img src={backendMediaUrl(room.image)} alt={room.alt || room.name} loading={index ? 'lazy' : 'eager'} className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]" />
+      </motion.div>
+      <div aria-hidden="true" className="stack-shade absolute inset-0" />
+      <div className="absolute inset-x-0 bottom-0 grid gap-x-12 gap-y-4 p-6 sm:p-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end lg:p-14">
+        <div className="min-w-0">
+          {best && <p className="mb-3 inline-block rounded-full bg-sun px-3 py-0.5 text-sm font-semibold text-forest-dark">Best match</p>}
+          <h2 className="font-display text-[2.25rem] leading-[1] sm:text-5xl lg:text-6xl">
+            <Link href={href} className="after:absolute after:inset-0 after:rounded-[1.75rem] focus-visible:outline-none focus-visible:after:ring-4 focus-visible:after:ring-inset focus-visible:after:ring-sun">{shortName(room)}</Link>
+          </h2>
+          <p className="mt-3 text-lg text-white/90">{[room.capacity, room.bed, view].filter(Boolean).join(' · ')}</p>
+          <p className="mt-2 hidden max-w-[56ch] text-base text-white/80 sm:block">{room.blurb || room.intro}</p>
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-4 md:block md:text-right">
+          <p>
+            <span className="block text-2xl font-semibold tabular-nums leading-tight sm:text-3xl">{lines[0]}</span>
+            <span className="text-base text-white/80">{lines[1]}</span>
+          </p>
+          <span aria-hidden="true" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-base font-semibold text-forest transition-colors group-hover:bg-sun md:mt-4">
+            View and book <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1.5" />
           </span>
-        )}
-      </div>
-      <div className="flex flex-1 flex-col p-5">
-        <p className="text-xs font-semibold text-sun-text">
-          {room.building === 'both' ? 'Both buildings' : (availableBuildings.find((item) => item.id === room.building)?.name ?? buildingLabel(room))}
-        </p>
-        <h3 className="mt-1.5 font-display text-xl font-semibold leading-snug tracking-[-0.025em] text-forest">{room.name}</h3>
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-forest/65">
-          <span className="inline-flex items-center gap-1.5"><Users className="h-3.5 w-3.5 text-forest/50" aria-hidden="true" />{room.capacity}</span>
-          {room.bed && <span className="inline-flex items-center gap-1.5"><BedDouble className="h-3.5 w-3.5 text-forest/50" aria-hidden="true" />{room.bed}</span>}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {roomAmenities.map(({ icon: Ico, label }) => (
-            <span key={label} className="inline-flex items-center gap-1 rounded-full border border-forest/15 bg-white px-2.5 py-1 text-[0.7rem] font-medium text-forest/80">
-              <Ico className="h-3 w-3 text-sun-text" aria-hidden="true" />
-              {label}
-            </span>
-          ))}
-        </div>
-        <div className="mt-auto pt-5">
-          <div className="flex items-center justify-between gap-3 border-t border-forest/10 pt-4">
-            <div className="min-w-0">
-              <p className="font-display text-lg font-bold leading-none text-forest">
-                {quote
-                  ? (quote.kind === 'range' ? `NPR ${quote.min.toLocaleString('en-US')}+` : `NPR ${quote.total.toLocaleString('en-US')}`)
-                  : price.main}
-              </p>
-              <p className="mt-1 truncate text-xs text-forest/55">
-                {quote
-                  ? `${nights} ${nights === 1 ? 'night' : 'nights'} · ${plan}`
-                  : (room.whatsappOnly ? 'Custom quote' : `per night · ${plan}`)}
-              </p>
-            </div>
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-forest transition group-hover:bg-sun group-hover:text-forest-dark">
-              View &amp; book<ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" aria-hidden="true" />
-            </span>
-          </div>
         </div>
       </div>
-    </Link>
+      <motion.div aria-hidden="true" style={still ? { display: 'none' } : { opacity: dim }} className="pointer-events-none absolute inset-0 bg-black" />
+    </motion.article>
   )
 }
-
 
 const PRICE_MAX = 25000
 const PRICE_STEP = 500
@@ -103,142 +88,6 @@ const viewOptions = [
 ]
 
 const priceText = (n) => (n >= PRICE_MAX ? `${PRICE_MAX.toLocaleString('en-US')}+` : n.toLocaleString('en-US'))
-
-function Option({ name, checked, onChange, children, hint }) {
-  return (
-    <label className="flex cursor-pointer items-start gap-3 py-1.5 text-sm text-forest/80">
-      <input type="radio" name={name} checked={checked} onChange={onChange} className="mt-1 accent-forest" />
-      <span>{children}{hint && <small className="block text-xs text-forest/55">{hint}</small>}</span>
-    </label>
-  )
-}
-
-function BookingBar({ availableBuildings, maxGuests, building, setBuilding, checkIn, setCheckIn, checkOut, setCheckOut, guests, guestTypes, setGuestTypes }) {
-  const [isCompact, setIsCompact] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const bookingBarRef = useRef(null)
-
-  useEffect(() => {
-    if (!bookingBarRef.current) return
-    const dockY = window.scrollY + bookingBarRef.current.getBoundingClientRect().top
-    const updateCompactState = () => setIsCompact(window.scrollY >= dockY)
-    updateCompactState()
-    window.addEventListener('scroll', updateCompactState, { passive: true })
-    return () => window.removeEventListener('scroll', updateCompactState)
-  }, [])
-
-  const submit = (event) => {
-    event.preventDefault()
-    setMobileOpen(false)
-    document.getElementById('stay-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  const buildingName = building === 'all' ? 'Any space' : (availableBuildings.find((b) => b.id === building)?.name ?? 'Any space')
-  const dateText = checkIn && checkOut ? `${checkIn.slice(5)} → ${checkOut.slice(5)}` : checkIn ? checkIn.slice(5) : 'Add dates'
-  const guestCountLabel = guests >= maxGuests ? `${maxGuests}+` : `${guests}`
-  const guestText = guests == null ? 'Any guests' : `${guestCountLabel} ${guests === 1 ? 'guest' : 'guests'}`
-
-  return (
-    <div ref={bookingBarRef} className={`sticky top-0 z-30 border-b border-forest/10 bg-white/95 backdrop-blur-md transition-all duration-300 ${isCompact ? 'shadow-md shadow-forest/5' : ''}`}>
-      {/* Mobile compact search pill */}
-      <div className="px-4 py-2 sm:px-8 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-expanded={mobileOpen}
-          className="flex w-full items-center justify-between gap-2.5 rounded-full border border-forest/15 bg-white px-3.5 py-2.5 text-left shadow-soft"
-        >
-          <span className="flex min-w-0 items-center gap-2.5">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sun text-forest-dark">
-              <Search className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="min-w-0">
-              <span className="block truncate text-xs font-bold text-forest">{buildingName}</span>
-              <span className="block truncate text-[0.7rem] text-forest/60">{dateText} · {guestText}</span>
-            </span>
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-forest/15 px-3 py-1 text-xs font-semibold text-forest">
-            {mobileOpen ? <><X className="h-3 w-3" aria-hidden="true" />Close</> : 'Search'}
-          </span>
-        </button>
-
-        <AnimatePresence initial={false}>
-          {mobileOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.22, 0.61, 0.36, 1] }}
-              className="overflow-visible"
-            >
-              <form onSubmit={submit} className="mt-2.5 grid gap-px rounded-2xl border border-forest/15 bg-forest/15 p-px shadow-soft" aria-label="Search G’Host stays mobile">
-                <div className="rounded-t-2xl bg-white px-4 py-3">
-                  <span className="block text-xs font-semibold text-forest/55">Stay type</span>
-                  <CustomSelect
-                    ariaLabel="Stay type"
-                    value={building}
-                    onChange={setBuilding}
-                    options={[
-                      { value: 'all', label: 'Any G’Host space' },
-                      ...availableBuildings.map((b) => ({ value: b.id, label: b.name })),
-                    ]}
-                    triggerClassName="mt-1 text-sm font-semibold text-forest"
-                  />
-                </div>
-                <div className="grid grid-cols-1 gap-px bg-forest/15 min-[380px]:grid-cols-2">
-                  <label className="min-w-0 bg-white px-4 py-3">
-                    <span className="block text-xs font-semibold text-forest/55">Check in</span>
-                    <input aria-label="Check in" type="date" min={todayISO()} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className="mt-1 w-full min-w-0 bg-transparent text-xs font-semibold text-forest outline-none" />
-                  </label>
-                  <label className="min-w-0 bg-white px-4 py-3">
-                    <span className="block text-xs font-semibold text-forest/55">Check out</span>
-                    <input aria-label="Check out" type="date" min={checkIn || todayISO()} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className="mt-1 w-full min-w-0 bg-transparent text-xs font-semibold text-forest outline-none" />
-                  </label>
-                </div>
-                <div className="rounded-b-2xl bg-white px-4 py-4">
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <span className="text-sm font-semibold text-forest">Guest types</span>
-                    <button type="button" onClick={() => setGuestTypes(null)} className="min-h-11 text-xs font-semibold text-forest/65 underline underline-offset-4">Any guests</button>
-                  </div>
-                  <GuestTypeFields value={guestTypes} onChange={setGuestTypes} maxGuests={maxGuests} />
-                </div>
-              </form>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Desktop horizontal bar */}
-      <form onSubmit={submit} className={`relative mx-auto hidden ${isCompact ? 'max-w-[1120px]' : 'max-w-[1440px]'} px-5 transition-all duration-300 sm:px-8 lg:px-12 lg:grid lg:grid-cols-[1.25fr_1fr_1fr_0.75fr] lg:divide-x lg:divide-forest/10`} aria-label="Search G’Host stays">
-        <div className={`pr-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
-          <span className={`block text-xs font-semibold text-forest/55 ${isCompact ? 'hidden' : ''}`}>Stay type</span>
-          <CustomSelect
-            ariaLabel="Stay type"
-            value={building}
-            onChange={setBuilding}
-            options={[
-              { value: 'all', label: 'Any G’Host space' },
-              ...availableBuildings.map((b) => ({ value: b.id, label: b.name })),
-            ]}
-            triggerClassName={`${isCompact ? '' : 'mt-1'} font-semibold text-forest`}
-          />
-        </div>
-        <label className={`px-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
-          <span className={`block text-xs font-semibold text-forest/55 ${isCompact ? 'hidden' : ''}`}>Check in</span>
-          <input aria-label="Check in" type="date" min={todayISO()} value={checkIn} onChange={(e) => setCheckIn(e.target.value)} className={`${isCompact ? '' : 'mt-1'} w-full bg-transparent font-semibold text-forest outline-none`} />
-        </label>
-        <label className={`px-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
-          <span className={`block text-xs font-semibold text-forest/55 ${isCompact ? 'hidden' : ''}`}>Check out</span>
-          <input aria-label="Check out" type="date" min={checkIn || todayISO()} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className={`${isCompact ? '' : 'mt-1'} w-full bg-transparent font-semibold text-forest outline-none`} />
-        </label>
-        <div className={`px-5 transition-all duration-300 ${isCompact ? 'py-2.5' : 'py-3.5'}`}>
-          <span className={`block text-xs font-semibold text-forest/55 ${isCompact ? 'hidden' : ''}`}>Guests</span>
-          <GuestTypeSelect value={guestTypes} onChange={setGuestTypes} maxGuests={maxGuests} allowAny />
-        </div>
-      </form>
-    </div>
-  )
-}
 
 export default function Rooms() {
   const backend = useBackendData()
@@ -272,7 +121,6 @@ export default function Rooms() {
   const [sort, setSort] = useState('best')
   const [checkIn, setCheckIn] = useState('')
   const [checkOut, setCheckOut] = useState('')
-  const [filtersOpen, setFiltersOpen] = useState(false)
   const [moreFiltersOpen, setMoreFiltersOpen] = useState(false)
 
   // Pick up what the guest entered in the homepage booking bar (?guests=&in=&out=)
@@ -312,214 +160,142 @@ export default function Rooms() {
 
   const clearFilters = () => { setBuilding('all'); setGuests(null); setPlan('BB'); setView('any'); setPriceMin(0); setPriceMax(PRICE_MAX); setSort('best'); setCheckIn(''); setCheckOut('') }
   const activeCount = [building !== 'all', guests != null, plan !== 'BB', view !== 'any', priceActive, checkIn || checkOut].filter(Boolean).length
+  const nights = nightsBetween(checkIn, checkOut)
+  // Where the pile of cards starts and how far apart two cards are, to know which one is being covered.
+  const pile = useRef(null)
+  const planner = useRef(null)
+  const [measure, setMeasure] = useState({ top: 0, step: 0 })
+  const [away, setAway] = useState(false) // the planner has scrolled out of sight
+  useEffect(() => {
+    const read = () => {
+      const card = pile.current?.firstElementChild
+      if (!card) return
+      const gap = parseFloat(getComputedStyle(pile.current).rowGap) || 0
+      const stick = parseFloat(getComputedStyle(card).top) || 0
+      setMeasure({ top: pile.current.getBoundingClientRect().top + window.scrollY - stick, step: card.offsetHeight + gap })
+    }
+    read()
+    const resize = new ResizeObserver(read)
+    resize.observe(document.body)
+    const seen = new IntersectionObserver(([entry]) => setAway(!entry.isIntersecting && entry.boundingClientRect.top < 0))
+    seen.observe(planner.current)
+    return () => { resize.disconnect(); seen.disconnect() }
+  }, [visible])
+  const goTo = (y) => window.scrollTo({ top: y, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  const showStay = (index) => (event) => {
+    event.preventDefault()
+    const card = pile.current.children[index]
+    goTo(getComputedStyle(card).position === 'sticky' ? measure.top + index * measure.step : card.getBoundingClientRect().top + window.scrollY - 16)
+  }
   const hiddenAsk = priceActive && visible.some((room) => room.whatsappOnly)
   const guestNumberLabel = guests >= maxGuests ? `${maxGuests}+` : `${guests}`
   const guestLabel = guests == null ? 'Any size' : `${guestNumberLabel} ${guests === 1 ? 'guest' : 'guests'}`
-  const dateInput = 'mt-1.5 w-full border border-forest/20 bg-white px-3 py-2 text-sm font-semibold normal-case tracking-normal text-forest outline-none focus:border-forest'
+  const field = 'mt-1 block h-11 w-full min-w-0 rounded-xl border border-forest/20 bg-white px-3 text-base text-forest'
+  const choice = 'min-h-11 flex-1 whitespace-nowrap rounded-full border border-forest/20 px-3 min-[380px]:px-5 text-[.95rem] leading-tight text-forest transition-colors hover:border-forest aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-white'
+
+  const toggles = moreFiltersOpen ? 'flex' : 'hidden md:flex'
 
   return (
-    <section id="rooms" className="bg-white pb-12 pt-[4.5rem] md:pb-16">
-      <BookingBar
-        availableBuildings={currentBuildings}
-        maxGuests={maxGuests}
-        building={building}
-        setBuilding={setBuilding}
-        checkIn={checkIn}
-        setCheckIn={setCheckIn}
-        checkOut={checkOut}
-        setCheckOut={setCheckOut}
-        guests={guests}
-        guestTypes={guestTypes}
-        setGuestTypes={setGuestTypes}
-      />
-      <div className="mx-auto w-full max-w-[1440px] px-4 pt-4 sm:px-8 lg:px-12">
-        <Reveal className="flex flex-col gap-3 border-b border-forest/10 pb-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-4">
-          <div>
-            <h1 className="font-display font-semibold text-forest type-page">{staysData?.roomDetailSettings?.catalogTitle || 'Rooms & Stays'}</h1>
-          </div>
-          <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
-            <p className="text-xs font-semibold text-forest/65 sm:text-sm">{visible.length} {visible.length === 1 ? 'stay' : 'stays'}{guests != null ? ` for ${guestNumberLabel} ${guests === 1 ? 'guest' : 'guests'}` : ''}{hiddenAsk ? ' · includes WhatsApp rates' : ''}</p>
-            <CustomSelect
-              ariaLabel="Sort stays"
-              value={sort}
-              onChange={setSort}
-              options={currentSorts.map((item) => ({ value: item.id, label: item.label }))}
-              prefixIcon={<ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-forest/55" aria-hidden="true" />}
-              triggerClassName="rounded-full border border-forest/15 bg-white px-3.5 py-2 text-xs font-semibold text-forest hover:border-forest/35"
-              menuAlign="right"
-            />
-          </div>
-        </Reveal>
+    <section id="rooms" className="bg-white pb-16 md:pb-24">
+      <div className="wrap page-top">
+        <h1 className="font-display type-air text-center text-forest">{staysData?.roomDetailSettings?.catalogTitle || 'Rooms & Stays'}</h1>
+        <p className="mx-auto mt-4 max-w-[52ch] text-center text-lg text-forest/75">Two houses on the Sarangkot ridge. Every stay has breakfast, hot water and Wi-Fi.</p>
 
-        <div className="mt-4 grid gap-5 sm:mt-5 sm:gap-6 lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start xl:grid-cols-[310px_minmax(0,1fr)] xl:gap-8">
-          {/* Filters live on the left in the same boxed style as the mini menu */}
-          <div className="lg:sticky lg:top-24">
-            <div className="flex items-center gap-2 lg:hidden">
-              <button type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen}
-                className="flex flex-1 items-center justify-between rounded-2xl border border-forest/20 bg-white px-4 py-3 text-sm font-bold text-forest shadow-soft">
-                <span className="inline-flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                  <span>Filters</span>
-                  {activeCount > 0 && (
-                    <span className="rounded-full bg-sun px-2 py-0.5 text-[0.68rem] font-bold text-forest-dark">
-                      {activeCount}
-                    </span>
-                  )}
-                </span>
-                {filtersOpen ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-              </button>
-              {activeCount > 0 && (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="inline-flex min-h-[46px] shrink-0 items-center gap-1.5 rounded-2xl border border-forest/15 bg-white px-3.5 text-xs font-semibold text-forest shadow-soft transition hover:bg-sun"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Reset</span>
-                </button>
-              )}
+        <aside ref={planner} aria-label="Filter stays" className="mt-10 rounded-[1.75rem] border border-forest/15 p-5 sm:p-7">
+          <div className="grid gap-4 md:grid-cols-[1.15fr_1fr_1fr] md:gap-5">
+            <div className="min-w-0 text-[.95rem] text-forest/75">How many are coming
+              <div className="mt-1 flex h-11 items-center rounded-xl border border-forest/20 px-3 [&>div]:w-full"><GuestTypeSelect value={guestTypes} onChange={setGuestTypes} maxGuests={maxGuests} allowAny /></div>
             </div>
-            <aside aria-label="Filter stays" className={`${filtersOpen ? 'block' : 'hidden'} no-scrollbar mt-3 overflow-hidden rounded-2xl border border-forest/15 bg-forest/10 p-px shadow-soft lg:mt-0 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto`}>
-              <div className="space-y-px">
-                <div className="flex items-center justify-between bg-white px-5 py-3.5">
-                  <h2 className="font-display text-lg font-semibold text-forest">{filterBox.heading || 'Filter by'}</h2>
-                  {activeCount > 0 && (
-                    <button type="button" onClick={clearFilters} className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-forest transition hover:bg-sun">
-                      <RotateCcw className="h-3 w-3" aria-hidden="true" />Reset
-                    </button>
-                  )}
-                </div>
+            <div className="grid grid-cols-2 gap-3 md:contents">
+              <label className="min-w-0 text-[.95rem] text-forest/75">Check in
+                <input type="date" min={todayISO()} value={checkIn} onChange={(e) => { setCheckIn(e.target.value); if (checkOut && checkOut <= e.target.value) setCheckOut('') }} className={field} />
+              </label>
+              <label className="min-w-0 text-[.95rem] text-forest/75">Check out
+                <input type="date" min={checkIn || todayISO()} value={checkOut} onChange={(e) => setCheckOut(e.target.value)} className={field} />
+              </label>
+            </div>
+          </div>
+          {activeHintText && <p className="mt-3 text-base leading-snug text-forest/75">{activeHintText}</p>}
 
-                <div className="bg-white px-5 py-4">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <label className="text-xs font-semibold text-forest/55">{filterBox.guestsLabel || 'Guests'}</label>
-                    <span className="text-xs font-semibold text-forest">{guestLabel}</span>
-                  </div>
-                  <div className="mt-3">
-                    <RangeSlider min={0} max={maxGuests} step={1} value={guests ?? 0} onChange={(n) => setGuests(n === 0 ? null : n)} labels={['Number of guests']} />
-                  </div>
-                  <div className="mt-1.5 flex justify-between text-[0.7rem] text-forest/50"><span>Any</span><span>{maxGuests}</span></div>
-                  {activeHintText && (
-                    <div className="mt-3 flex items-start gap-2 rounded-xl border border-forest/12 bg-forest/[0.03] p-2.5 text-[0.72rem] leading-relaxed text-forest/80">
-                      <span>{activeHintText}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="bg-white px-5 py-4">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <label className="text-xs font-semibold text-forest/55">{filterBox.priceLabel || 'Price / night'}</label>
-                    <span className="text-xs font-semibold text-forest">NPR {priceText(priceMin)} – {priceText(priceMax)}</span>
-                  </div>
-                  <div className="mt-3">
-                    <RangeSlider min={0} max={PRICE_MAX} step={PRICE_STEP} value={[priceMin, priceMax]} onChange={([a, b]) => { setPriceMin(a); setPriceMax(b) }} labels={['Minimum price per night', 'Maximum price per night']} />
-                  </div>
-                  <div className="mt-1.5 flex justify-between text-[0.7rem] text-forest/50"><span>NPR 0</span><span>{priceText(PRICE_MAX)}</span></div>
-                </div>
-
-                <div role="group" aria-labelledby="filter-building" className="bg-white px-5 py-4">
-                  <p id="filter-building" className="text-xs font-semibold text-forest/55">{filterBox.buildingLabel || 'Building'}</p>
-                  <div className="mt-2 space-y-1">
-                    {[{ id: 'all', name: filterBox.bothBuildingsLabel || 'Both buildings' }, ...currentBuildings].map((item) => (
-                      <Option key={item.id} name="building" checked={building === item.id} onChange={() => setBuilding(item.id)}>{item.name}</Option>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="bg-white px-5 py-3">
-                  <button
-                    type="button"
-                    onClick={() => setMoreFiltersOpen((v) => !v)}
-                    aria-expanded={moreFiltersOpen}
-                    className="flex w-full items-center justify-between py-1 text-xs font-semibold text-forest/75 hover:text-forest"
-                  >
-                    <span>{filterBox.moreLabel || 'More filters'}</span>
-                    <ChevronDown className={`h-4 w-4 transition ${moreFiltersOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
-                  </button>
-                </div>
-
-                <AnimatePresence initial={false}>
-                  {moreFiltersOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.24, ease: [0.22, 0.61, 0.36, 1] }}
-                      className="space-y-px overflow-hidden"
-                    >
-                      <div role="group" aria-labelledby="filter-view" className="bg-white px-5 py-4">
-                        <p id="filter-view" className="text-xs font-semibold text-forest/55">{filterBox.viewLabel || 'View'}</p>
-                        <div className="mt-2 space-y-1">
-                          {currentViewOptions.map((item) => <Option key={item.id} name="view" checked={view === item.id} onChange={() => setView(item.id)}>{item.label}</Option>)}
-                        </div>
-                      </div>
-
-                      <div role="group" aria-labelledby="filter-plan" className="bg-white px-5 py-4">
-                        <p id="filter-plan" className="text-xs font-semibold text-forest/55">{filterBox.planLabel || 'Meal plan'}</p>
-                        <div className="mt-2 space-y-1">
-                          {currentPlans.map((item) => <Option key={item.id} name="plan" checked={plan === item.id} onChange={() => setPlan(item.id)} hint={item.note}>{item.label} ({item.short})</Option>)}
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <div className="bg-white p-3 lg:hidden">
-                  <button
-                    type="button"
-                    onClick={() => setFiltersOpen(false)}
-                    className="min-h-10 w-full rounded-full bg-forest px-5 text-xs font-semibold text-cream transition hover:bg-forest-dark"
-                  >
-                    Show {visible.length} {visible.length === 1 ? 'stay' : 'stays'}
-                  </button>
-                </div>
+          <div className="mt-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div role="group" aria-label={filterBox.planLabel || 'Meal plan'} className={`${toggles} gap-2`}>
+              {currentPlans.map((item) => <button key={item.id} type="button" title={item.note} aria-pressed={plan === item.id} onClick={() => setPlan(item.id)} className={choice}>{shortPlan[item.id] ?? item.label}</button>)}
+            </div>
+            <div role="group" aria-label={filterBox.buildingLabel || 'Building'} className={`${toggles} gap-2`}>
+              {[{ id: 'all', name: filterBox.bothBuildingsLabel || 'Both houses' }, ...currentBuildings].map((item) => (
+                <button key={item.id} type="button" aria-pressed={building === item.id} onClick={() => setBuilding(item.id)} className={choice}>{item.name.replace(/ Building$/, '')}</button>
+              ))}
+            </div>
+            <button type="button" onClick={() => setMoreFiltersOpen((v) => !v)} aria-expanded={moreFiltersOpen} className="flex min-h-11 items-center justify-between gap-2 text-base text-forest">
+              <span className="md:hidden">Meals, house, view and price</span>
+              <span className="hidden md:inline">{filterBox.moreLabel || 'View and price'}</span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${moreFiltersOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+          </div>
+          {moreFiltersOpen && (
+            <div className="mt-4 grid gap-5 border-t border-forest/15 pt-4 md:grid-cols-2 md:items-center md:gap-10">
+              <div role="group" aria-label={filterBox.viewLabel || 'View'} className="flex gap-2">
+                {currentViewOptions.map((item) => <button key={item.id} type="button" aria-pressed={view === item.id} onClick={() => setView(item.id)} className={choice}>{item.label.replace(/\s*\(.*\)$/, '')}</button>)}
               </div>
-            </aside>
-          </div>
-
-          <div id="stay-results">
-            <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
-              {visible.map((room, index) => {
-                const isComboStay = !room.catalog || room.kind === 'combo' || (room.includes?.length ?? 0) > 1
-                const badgeText = isComboStay
-                  ? (room.catalogBadge || room.badge || 'Recommended Combo')
-                  : (guests != null && index === 0 ? 'Best match' : undefined)
-                return (
-                  <motion.div
-                    key={room.id}
-                    layout
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.25), ease: [0.22, 0.61, 0.36, 1] }}
-                    className="h-full"
-                  >
-                    <RoomCard
-                      room={room}
-                      href={`/rooms/${room.id}${stayQuery({ guests, guestTypes, plan, checkIn, checkOut })}`}
-                      showIcons
-                      plan={plan}
-                      badgeText={badgeText}
-                    />
-                  </motion.div>
-                )
-              })}
-              {visible.length === 0 && (
-                <div className="col-span-full rounded-2xl border border-forest/15 bg-white/50 p-8 text-center text-forest/75 sm:p-10">
-                  <p className="font-medium">No stays match your current filters.</p>
-                  <button type="button" onClick={clearFilters} className="mt-4 inline-flex items-center gap-2 rounded-full bg-sun px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-sun-dark">Reset filters</button>
-                </div>
-              )}
+              <div className="px-2">
+                <p className="mb-3 text-[.95rem] text-forest/75">NPR {priceText(priceMin)} to {priceText(priceMax)} a night</p>
+                <RangeSlider min={0} max={PRICE_MAX} step={PRICE_STEP} value={[priceMin, priceMax]} onChange={([a, b]) => { setPriceMin(a); setPriceMax(b) }} labels={['Minimum price per night', 'Maximum price per night']} />
+              </div>
             </div>
-          </div>
+          )}
+        </aside>
+
+        <div id="stay-results" className="mt-8 flex flex-wrap items-center justify-between gap-3">
+          <p aria-live="polite" className="text-base text-forest/75">
+            {visible.length} {visible.length === 1 ? 'stay' : 'stays'}{guests != null ? ` for ${guestNumberLabel} ${guests === 1 ? 'guest' : 'guests'}` : ''}{hiddenAsk ? ', including WhatsApp rates' : ''}
+            {activeCount > 0 && <button type="button" onClick={clearFilters} className="ml-4 min-h-11 text-forest underline underline-offset-4">Start again</button>}
+          </p>
+          <CustomSelect
+            ariaLabel="Sort stays"
+            value={sort}
+            onChange={setSort}
+            options={currentSorts.map((item) => ({ value: item.id, label: item.label }))}
+            prefixIcon={<ArrowUpDown className="h-3.5 w-3.5 shrink-0 text-forest/55" aria-hidden="true" />}
+            triggerClassName="min-h-11 rounded-full border border-forest/20 bg-white px-4 text-[.95rem] text-forest hover:border-forest"
+            menuAlign="right"
+          />
         </div>
 
-        <Reveal className="mt-8 grid gap-5 rounded-2xl bg-forest p-5 text-cream sm:mt-10 sm:gap-6 sm:p-7 md:grid-cols-[1fr_auto] md:items-center md:p-8">
-          <div>
-            <h2 className="font-display font-semibold type-sub">{groupBanner.title || 'Coming as a group? Tell us how many and we’ll suggest rooms.'}</h2>
+        {/* Every stay and its price at a glance. Choosing one brings its picture up. */}
+        <nav aria-label="Stays on this page" className="mt-3 grid border-t border-forest/15 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-3">
+          {visible.map((room, index) => (
+            <a key={room.id} href={`#stay-${room.id}`} onClickCapture={showStay(index)} className="group flex min-h-12 items-baseline justify-between gap-3 border-b border-forest/15 py-3 text-forest">
+              <span className="text-lg underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-sun">{shortName(room)}</span>
+              <span className="shrink-0 text-base tabular-nums text-forest/75">{room.whatsappOnly ? 'Ask us' : priceLines(room, guests, plan, nights, mapAdd)[0]}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div ref={pile} className="stack mt-8">
+          {visible.map((room, index) => (
+            <Stay key={room.id} room={room} index={index} top={measure.top} step={measure.step}
+              best={guests != null && index === 0 && sort === 'best'} lines={priceLines(room, guests, plan, nights, mapAdd)}
+              href={`/rooms/${room.id}${stayQuery({ guests, guestTypes, plan, checkIn, checkOut })}`} />
+          ))}
+        </div>
+        {visible.length === 0 && (
+          <div className="py-16 text-center text-forest">
+            <p className="text-xl">No stay fits all of these.</p>
+            <button type="button" onClick={clearFilters} className="mt-4 min-h-11 rounded-full bg-sun px-6 font-semibold text-forest-dark">Start again</button>
           </div>
+        )}
+
+        <div className="mt-10 grid gap-5 rounded-[1.75rem] bg-forest p-7 text-white md:grid-cols-[1fr_auto] md:items-center md:p-10">
+          <h2 className="font-display type-sub">{groupBanner.title || 'Coming as a group? Tell us how many and we’ll suggest rooms.'}</h2>
           <Button href={currentWhatsApp(groupBanner.whatsappText || "Hello G'Host Villa! I would like help planning a custom stay, group booking or full villa buyout.")} variant="light" className="w-full sm:w-auto">{groupBanner.ctaLabel || 'Ask on WhatsApp'}</Button>
-        </Reveal>
+        </div>
       </div>
+
+      {away && (
+        <button type="button" onClick={() => goTo(planner.current.getBoundingClientRect().top + window.scrollY - 16)} className="fixed right-7 top-7 z-30 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-base font-semibold text-forest shadow-warm md:right-10 md:top-8">
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Guests and dates
+        </button>
+      )}
     </section>
   )
 }

@@ -169,8 +169,11 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 .view-stage { position: relative; display: flex; align-items: flex-end; height: clamp(34rem, 100svh, 62rem); overflow: hidden; background: rgb(var(--c-forest-dark)); }
 .view-layer { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity 0s .9s; }
 .view-layer[data-active] { z-index: 1; opacity: 1; transition: opacity .9s ease; }
-.view-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(transparent 38%, rgb(var(--c-forest-dark) / .55) 68%, rgb(var(--c-forest-dark) / .82)); }
-.view-name { min-height: 2.75rem; font-family: 'Crimson Text', Georgia, serif; font-size: clamp(1.35rem, 1.1rem + .8vw, 1.85rem); line-height: 1.1; background: linear-gradient(currentColor, currentColor) 0 calc(50% + .72em) / 0 1.5px no-repeat; opacity: .78; transition: background-size .6s cubic-bezier(.22, .61, .36, 1), opacity .3s; }
+.view-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(transparent 42%, rgb(10 14 12 / .32) 66%, rgb(10 14 12 / .6)); }
+/* A neutral shade, the same in every season, so the photos keep their own colours. The words carry a soft shadow of their own. */
+.view-stage h2, .view-name { text-shadow: 0 1px 18px rgb(0 0 0 / .45), 0 1px 2px rgb(0 0 0 / .35); }
+@media (max-width: 767px) { .view-shade { background: linear-gradient(transparent 24%, rgb(10 14 12 / .38) 48%, rgb(10 14 12 / .62)); } }
+.view-name { min-height: 2.75rem; font-family: 'Crimson Text', Georgia, serif; font-size: clamp(1.35rem, 1.1rem + .8vw, 1.85rem); line-height: 1.1; background: linear-gradient(currentColor, currentColor) 0 calc(50% + .72em) / 0 1.5px no-repeat; opacity: .92; transition: background-size .6s cubic-bezier(.22, .61, .36, 1), opacity .3s; }
 .view-name:hover, .view-name[aria-pressed="true"] { opacity: 1; background-size: 100% 1.5px; }
 @media (prefers-reduced-motion: reduce) { .view-layer, .view-layer[data-active], .view-name { transition: none; } }
 
@@ -201,44 +204,14 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 .room-photo { scale: 1.05; }
 .room-photo[data-active] { scale: 1; transition: opacity .7s ease, scale 1.4s cubic-bezier(.22, .61, .36, 1); }
 
-/* The little details: an icon that opens to its name. On touch and narrower screens the names are always open. */
-.amenity { display: inline-flex; min-height: 2.9rem; align-items: center; padding-inline: .8rem; color: rgb(var(--c-forest)); border: 1px solid rgb(var(--c-forest) / .2); border-radius: 99px; transition: background-color .3s, border-color .3s; }
-.amenity-name { margin-left: .6rem; white-space: nowrap; font-size: .95rem; font-weight: 600; }
-@media (hover: hover) and (min-width: 1200px) {
-  .amenities { flex-wrap: nowrap; }
-  .amenity { padding-inline: .7rem; }
-  .amenity-name { max-width: 0; margin-left: 0; overflow: hidden; opacity: 0; transition: max-width .45s cubic-bezier(.22, .61, .36, 1), margin .45s, opacity .3s; }
-  .amenity:hover, .amenity:focus-visible { background: rgb(var(--c-sun)); border-color: rgb(var(--c-sun)); }
-  .amenity:hover .amenity-name, .amenity:focus-visible .amenity-name { max-width: 12rem; margin-left: .6rem; opacity: 1; }
-}
+/* The amenities, in two columns; the icons swell towards the pointer (IconDock.jsx). */
+.dock { display: grid; width: fit-content; grid-template-columns: auto auto; column-gap: clamp(1.25rem, 4vw, 3.5rem); color: rgb(var(--c-forest)); }
+.dock-item { display: flex; align-items: center; gap: .8rem; padding-block: .5rem; font-size: 1.0625rem; line-height: 1.3; }
+@media (max-width: 639px) { .dock { column-gap: 1rem; } .dock-item { gap: .6rem; font-size: .9375rem; } }
+.dock-glyph { display: grid; flex: none; place-items: center; transition: transform .42s cubic-bezier(.24, 1.34, .38, 1); }
+@media (prefers-reduced-motion: reduce) { .dock-glyph { transition: none; transform: none !important; } }
 
-/* Plan your stay: the chosen words are underlined in gold, the plate turns as it changes. */
-.meal-choice { display: inline; padding-block: .35rem; text-align: left; opacity: .6; background: linear-gradient(rgb(var(--c-sun)), rgb(var(--c-sun))) 0 88% / 0 2px no-repeat; transition: opacity .3s, background-size .6s cubic-bezier(.22, .61, .36, 1); }
-.meal-choice:hover, .meal-choice[aria-pressed="true"] { opacity: 1; }
-.meal-choice[aria-pressed="true"] { background-size: 100% 2px; }
-.plate-frame { mix-blend-mode: multiply; overflow: hidden; border-radius: 50%; -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 98%); mask-image: radial-gradient(closest-side, #000 78%, transparent 98%); }
-.plate { rotate: -40deg; scale: 1.12; }
-.plate[data-meal="MAP"] { scale: 1.3; filter: brightness(1.07); }
-.plate[data-active] { rotate: 0deg; transition: opacity .6s ease, rotate 1.2s cubic-bezier(.22, .61, .36, 1); }
-
-/* Things to do: tall pictures, the open one takes the room of two and a half. */
-.doors { display: grid; gap: 1.25rem; }
-.door { position: relative; height: 24rem; overflow: hidden; border-radius: 1.75rem; }
-.door-button { position: absolute; inset: 0; width: 100%; color: #fff; text-align: left; border-radius: inherit; }
-.door-button:focus-visible { outline: 3px solid rgb(var(--c-sun)); outline-offset: -5px; }
-.door-shade { position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgb(var(--c-forest-dark) / .8)); }
-.door-words { position: absolute; inset: auto 0 0; padding: 1.75rem; }
-.door-text { display: block; margin-top: .75rem; max-width: 24rem; font-size: 1rem; line-height: 1.55; }
-@media (min-width: 1024px) {
-  .doors { display: flex; }
-  .door { flex: 1 1 0; height: 36rem; transition: flex-grow .9s cubic-bezier(.22, .61, .36, 1); }
-  .door[data-open] { flex-grow: 2.5; }
-  .door-words { width: 21rem; max-width: 100%; }
-  .door-text { height: 0; margin-top: 0; opacity: 0; transition: opacity .2s; }
-  .door[data-open] .door-text { height: 4.7rem; margin-top: .75rem; opacity: 1; transition: opacity .5s .35s; }
-}
-
-@media (prefers-reduced-motion: reduce) { .room-photo, .plate, .room-arrow, .meal-choice, .door, .door .door-text { transition: none !important; rotate: none; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { .room-photo, .room-arrow { transition: none !important; rotate: none; scale: 1; } }
 
 /* Hero. --w is the photo's width: always wide enough to cover, with the pyramid's tip 43% of the way down.
    --f is the headline's size; its last word always reaches just below that tip, so the roof covers a little of it. */
@@ -278,31 +251,42 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 @keyframes develop { from { opacity: 0; } to { opacity: 1; } }
 @keyframes word { from { opacity: 0; filter: blur(12px); transform: translateY(.12em); } to { opacity: 1; filter: blur(0); transform: none; } }
 
-/* Below the hero: the pencil drawing of the valley, then the second half of the sentence. */
-.valley { position: relative; z-index: 10; margin-top: -2px; background: rgb(var(--c-ground)); padding-top: clamp(1rem, 3vw, 3rem); padding-bottom: clamp(3rem, 6vw, 6rem); }
-.valley-sheet { flex: none; mix-blend-mode: multiply; width: max(100vw, 56rem); }
-.valley-paper { position: absolute; inset: 0; background: linear-gradient(100deg, transparent, rgb(var(--c-ground)) 18%); }
+/* Below the hero: the villa in one line, drawn by scrolling. The drawing and the second half of the sentence
+   (.line-words) share one screen that holds still until the line is finished, then both scroll away. */
+.line-scene { position: relative; z-index: 10; margin-top: -2px; background: rgb(var(--c-ground)); }
+.line-stage { position: relative; display: flex; justify-content: center; overflow: hidden; padding-block: 5rem 1rem; }
+.line-sheet { flex: none; width: max(54rem, min(100vw, 134svh)); }
+.line-words { padding-block: 1.5rem 3rem; }
+@media (min-height: 620px) {
+  .line-scene:not([data-still]) { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .line-scene:not([data-still]) > * { grid-area: 1 / 1; }
+  .line-scene:not([data-still]) .line-stage { position: sticky; top: 0; align-self: start; align-items: flex-start; height: 100svh; padding-block: clamp(3.5rem, 11svh, 6.5rem) 0; }
+  .line-scene:not([data-still]) .line-runway { position: relative; height: 210svh; }
+  .line-scene:not([data-still]) .line-words { position: sticky; top: 0; display: flex; height: 100svh; flex-direction: column; justify-content: flex-end; padding-block: 0 clamp(2rem, 7svh, 4.5rem); }
+}
+@media (max-width: 767px) { .line-sheet { width: 46rem; } }
+/* Tall tablets: the drawing stands just above the words */
+@media (min-width: 768px) and (max-aspect-ratio: 1/1) { .line-scene:not([data-still]) .line-stage { padding-top: max(5rem, calc(100svh - 41rem)); } }
+@media (min-height: 620px) and (max-width: 767px) {
+  .line-scene:not([data-still]) .line-stage { padding-top: 4rem; }
+  /* what the words leave free, times the shape of the drawing */
+  .line-scene:not([data-still]) .line-sheet { width: clamp(24rem, calc((100svh - 30.5rem) * 2.78), 46rem); }
+  .line-scene:not([data-still]) .line-words { padding-bottom: 5.5rem; }
+}
+
 .valley-title { font-size: clamp(2.6rem, 1.4rem + 5.2vw, 6.25rem); line-height: .95; letter-spacing: -.04em; }
 .valley-title em { white-space: nowrap; }
 .valley-title .script { display: inline-block; padding-inline: .08em .16em; font-style: italic; line-height: .95; letter-spacing: -.02em; }
 
-/* The road up. On wide screens the drawing slides in beside the text; on phones it follows the pen. */
-.road { position: relative; display: flex; justify-content: center; padding-bottom: 3rem; margin-top: 3rem; }
-.road-sheet { position: relative; flex: none; width: max(100vw, 58rem); }
-@media (min-width: 1024px) { .road { margin-top: -15vw; } }
 
 /* The colours of the site. Without a season it is forest green and gold; each season has its own set. */
 :root { --c-strong: 0 0 0; --c-ground: 255 255 255; --c-forest: 31 61 43; --c-forest-dark: 20 41 29; --c-sage: 143 166 138; --c-sage-dark: 74 99 76; --c-sage-light: 210 221 211; --c-sun: 229 169 36; --c-sun-dark: 201 143 18; --c-sun-text: 138 93 0; --c-mist: 90 122 111; --c-ink: 24 41 30; --c-muted: 77 97 83; --c-leaf: 46 111 64; }
-:root[data-season="spring"] { --c-strong: var(--c-forest-dark); --c-ground: 255 250 250; --c-forest: 116 37 63; --c-forest-dark: 76 22 41; --c-sage: 194 138 153; --c-sage-dark: 127 71 87; --c-sage-light: 242 219 225; --c-sun: 238 143 162; --c-sun-dark: 214 110 133; --c-sun-text: 160 47 79; --c-mist: 138 90 103; --c-ink: 51 19 30; --c-muted: 116 80 91; --c-leaf: 75 122 53; }
+:root[data-season="spring"] { --c-strong: var(--c-forest-dark); --c-ground: 250 253 245; --c-forest: 47 88 28; --c-forest-dark: 29 58 17; --c-sage: 156 184 128; --c-sage-dark: 84 114 62; --c-sage-light: 222 235 205; --c-sun: 168 207 79; --c-sun-dark: 132 172 47; --c-sun-text: 74 110 14; --c-mist: 92 120 76; --c-ink: 24 43 15; --c-muted: 78 98 66; --c-leaf: 78 135 35; }
 :root[data-season="monsoon"] { --c-strong: var(--c-forest-dark); --c-ground: 245 249 248; --c-forest: 14 74 76; --c-forest-dark: 8 47 49; --c-sage: 127 169 166; --c-sage-dark: 60 106 105; --c-sage-light: 207 226 223; --c-sun: 92 192 164; --c-sun-dark: 59 163 137; --c-sun-text: 12 105 90; --c-mist: 75 124 123; --c-ink: 11 42 44; --c-muted: 68 100 100; --c-leaf: 30 114 80; }
 :root[data-season="autumn"] { --c-strong: var(--c-forest-dark); --c-ground: 255 251 244; --c-forest: 106 52 20; --c-forest-dark: 67 32 11; --c-sage: 191 154 120; --c-sage-dark: 123 86 56; --c-sage-light: 240 223 203; --c-sun: 236 143 34; --c-sun-dark: 207 118 15; --c-sun-text: 151 80 6; --c-mist: 139 106 76; --c-ink: 47 25 11; --c-muted: 111 86 66; --c-leaf: 106 106 28; }
 :root[data-season="winter"] { --c-strong: var(--c-forest-dark); --c-ground: 247 249 252; --c-forest: 31 55 89; --c-forest-dark: 19 35 60; --c-sage: 141 159 184; --c-sage-dark: 76 96 126; --c-sage-light: 213 222 234; --c-sun: 242 169 124; --c-sun-dark: 219 138 88; --c-sun-text: 156 77 32; --c-mist: 91 111 140; --c-ink: 20 35 56; --c-muted: 79 95 119; --c-leaf: 47 106 114; }
 
 /* Photos of the season. The file named in the page stays the same; only what is shown changes. */
-:root[data-season="spring"] img[src*="/images/hero/villa-dusk.webp"] { content: url('/images/seasons/hero-spring.webp'); }
-:root[data-season="spring"] img[src*="/images/hero/villa-front.webp"] { content: url('/images/seasons/front-spring.webp'); }
-:root[data-season="spring"] img[src*="/images/hero-ridge.jpg"] { content: url('/images/seasons/spring.webp'); }
-:root[data-season="spring"] img[src*="/images/room-couple.webp"] { content: url('/images/seasons/room-spring.webp'); }
 :root[data-season="monsoon"] img[src*="/images/hero/villa-dusk.webp"] { content: url('/images/seasons/hero-monsoon.webp'); }
 :root[data-season="monsoon"] img[src*="/images/hero/villa-front.webp"] { content: url('/images/seasons/front-monsoon.webp'); }
 :root[data-season="monsoon"] img[src*="/images/hero-ridge.jpg"] { content: url('/images/seasons/monsoon.webp'); }
@@ -316,9 +300,38 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 :root[data-season="winter"] img[src*="/images/hero-ridge.jpg"] { content: url('/images/seasons/winter.webp'); }
 :root[data-season="winter"] img[src*="/images/room-couple.webp"] { content: url('/images/seasons/room-winter.webp'); }
 .season-view { display: none; }
-:root[data-season] .season-view { display: block; }
-:root[data-season] .season-hide { display: none; }
+/* Spring shows our real photos and video: no recoloured pictures. */
+:root[data-season]:not([data-season="spring"]) .season-view { display: block; }
+:root[data-season]:not([data-season="spring"]) .season-hide { display: none; }
 
 /* Changing the season fades the whole page from one to the next. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .9s; animation-timing-function: ease-in-out; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+
+/* Rooms page: each stay is a picture that the next one slides over */
+.stack { display: grid; row-gap: 1.25rem; }
+.stack-card { position: sticky; top: 1rem; height: calc(100svh - 6rem); min-height: 30rem; max-height: 54rem; transform-origin: 50% 0; }
+@media (min-width: 768px) { .stack-card { height: calc(100svh - 2rem); } }
+@media (max-height: 560px), (prefers-reduced-motion: reduce) { .stack-card { position: relative; top: 0; } }
+.stack-shade { background: linear-gradient(transparent 30%, rgb(8 12 10 / .55) 60%, rgb(8 12 10 / .88)); }
+
+/* Guest reviews: one slow strip. It waits while being read. */
+.marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.marquee-track { display: flex; width: max-content; animation: marquee 70s linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track, .marquee[data-paused] .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { translate: -50% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { -webkit-mask-image: none; mask-image: none; overflow-x: auto; }
+  .marquee-track { animation: none; }
+  .marquee-copy, .marquee-toggle { display: none; }
+}
+
+
+/* Icons in links and buttons rise and swell under the pointer, on the spring of the Bencho dock (see IconDock.jsx). */
+:is(a, button, label, summary) svg[stroke="currentColor"] { transform-origin: center; transition: scale .42s cubic-bezier(.24, 1.34, .38, 1), translate .42s cubic-bezier(.24, 1.34, .38, 1), transform .3s, opacity .3s, color .3s; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, button, label, summary):hover svg[stroke="currentColor"] { scale: 1.24; translate: 0 -2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button, summary):focus-visible svg[stroke="currentColor"] { scale: 1.24; translate: 0 -2px; }
+}

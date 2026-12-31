@@ -15,8 +15,8 @@ export const site = {
   locationNote: '20 minutes from Lakeside & central Pokhara',
   hours: 'Open daily · 7:00 AM – 10:00 PM',
 
-  // Google Maps location query
-  mapsQuery: "The G'Host villa restro and bar pokhara",
+  // The exact name of the listing on Google Maps; any other spelling finds no pin
+  mapsQuery: 'The G_Host villa pokhara',
 
   // Menu PDF in /public
   menuPdf: '/ghost-villa-menu.pdf',
@@ -35,7 +35,7 @@ export const telLink = `tel:${site.phoneTel}`
 export const waLink = (text = "Hello G'Host Villa! I'd like to ask about a stay / table.") =>
   `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`
 export const directionsLink = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.mapsQuery)}`
-export const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(site.mapsQuery)}&output=embed`
+export const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(site.mapsQuery)}&z=13&hl=en&output=embed`
 
 // Main navigation: each item is its own page
 export const navLinks = [
