@@ -1,21 +1,19 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import { faqs } from '../data/faq.js'
 import { gallery } from '../data/gallery.js'
 import { reviews } from '../data/reviews.js'
-import { rooms } from '../data/rooms.js'
-import { directionsLink, mapEmbed, site, stats, waLink } from '../data/site.js'
+import { directionsLink, mapEmbed, mapsLink, site, stats, waLink } from '../data/site.js'
 import { backendMediaUrl, backendWhatsAppLink, useBackendData } from '../lib/backend.jsx'
-import { Answers, PhotoViewer, RiseHeading, ViewTabs } from './HomeMotion.jsx'
+import { Answers, PhotoViewer, RiseHeading } from './HomeMotion.jsx'
 import KineticNumber from './KineticNumber.jsx'
 import { VillaScene } from './LineScenes.jsx'
 import Experiences from './Experiences.jsx'
 import ReviewMarquee from './ReviewMarquee.jsx'
-import RoomIndex from './RoomIndex.jsx'
 import VillaDetails from './VillaDetails.jsx'
 import ViewStage from './ViewStage.jsx'
 import { Button } from './ui.jsx'
@@ -29,13 +27,6 @@ const trustBadges = [
   { name: 'Google', detail: 'Read the reviews', href: site.social.tripadvisor },
   { name: 'eSewa Hotels', detail: 'See our listing', href: site.social.esewa },
   { name: 'MakeMyTrip', detail: 'See our listing', href: site.social.makemytrip },
-]
-
-const stayIds = ['mountain-view-room', 'city-view-room', 'suite', 'pyramid-dome-house', 'villa-top-floor', 'whole-villa']
-const stayFilters = [
-  { id: 'all', label: 'All stays' },
-  { id: 'couples', label: 'For 2 to 4', roomIds: ['mountain-view-room', 'city-view-room', 'suite'] },
-  { id: 'groups', label: 'Groups and whole villa', roomIds: ['pyramid-dome-house', 'villa-top-floor', 'whole-villa'] },
 ]
 
 // To show a clip in a view, add  video: '...'  with the path of a file in public/videos. The image stays as its cover.
@@ -75,25 +66,12 @@ export default function HomeEditorial() {
   const currentReviews = home?.reviews?.length ? home.reviews : reviews
   const currentFaqs = backend?.faq?.faqs?.length ? backend.faq.faqs : faqs
   const currentGallery = home?.gallery?.length ? home.gallery : gallery
-  const currentFilters = home?.stayFilters?.length ? home.stayFilters : stayFilters
   const times = {
     lakeside: editorial?.locationSection?.lakesideTime || 'About 20 minutes',
     airport: editorial?.locationSection?.airportTime || '30 minutes',
   }
   const whatsApp = (message) => backendWhatsAppLink(currentSite, message) ?? waLink(message)
   const faqHref = (editorial?.locationSection?.faqCtaHref || '/about#faq').replace(/^\/faq\/?(#.*)?$/, (_, hash) => `/about${hash || '#faq'}`)
-
-  // Rooms
-  const [stayTab, setStayTab] = useState('all')
-  const backendRooms = backend?.stays?.rooms
-  const allRooms = backendRooms?.length ? backendRooms : rooms
-  const featuredIds = editorial?.stays?.featuredStayIds?.length ? editorial.stays.featuredStayIds : stayIds
-  const stays = useMemo(() => {
-    const ids = currentFilters.find((item) => item.id === stayTab)?.roomIds
-      ?? stayFilters.find((item) => item.id === stayTab)?.roomIds
-      ?? featuredIds
-    return ids.map((id) => allRooms.find((room) => room.id === id)).filter(Boolean)
-  }, [allRooms, currentFilters, featuredIds, stayTab])
 
   // Photos: the four views first, then the rest of the gallery
   const photos = [
@@ -176,19 +154,6 @@ export default function HomeEditorial() {
 
       <VillaDetails home={home} />
 
-      {/* Rooms */}
-      <section id="stays" className="air">
-        <div className="wrap">
-          <SectionHead
-            title={editorial?.stays?.title || 'Rooms and prices'}
-            text="Breakfast is included with every stay."
-            action={<MoreLink href={editorial?.stays?.viewAllHref || '/rooms'}>{editorial?.stays?.viewAllLabel || 'View all rooms'}</MoreLink>}
-          />
-          <ViewTabs label="Filter stays by group size" options={currentFilters} value={stayTab} onChange={setStayTab} />
-          <div className="mt-10"><RoomIndex key={stayTab} stays={stays} /></div>
-        </div>
-      </section>
-
       {/* Experiences */}
       <section id="experiences" className="air">
         <div className="wrap">
@@ -222,8 +187,15 @@ export default function HomeEditorial() {
       <section id="location" className="air">
         <div className="wrap mb-10 md:mb-14"><RiseHeading className="font-display type-air text-forest">{editorial?.locationSection?.title || 'Getting here'}</RiseHeading></div>
         <div className="wrap relative">
-          <iframe title="G'Host Villa location map" src={currentSite.mapEmbed ?? mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-[24rem] w-full rounded-[1.75rem] border-0 bg-forest/5 lg:h-[44rem] shadow-soft" />
-          <div className="relative -mt-16 rounded-[1.75rem] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,.35)] sm:mx-8 sm:p-10 lg:absolute lg:bottom-8 lg:left-[4.5rem] lg:m-0 lg:w-[27rem]">
+          <iframe title="G'Host Villa location map" src={currentSite.mapEmbed ?? mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-[30rem] w-full rounded-[32px] border-0 bg-forest/5 lg:h-[44rem] shadow-soft" />
+          {/* Lies over Google's own square card, which can't be styled. A smaller card, or rounder corners than 32px, would let it show. */}
+          <div className="map-card">
+            <p className="text-xl font-semibold leading-tight">{currentSite.name ?? site.name}</p>
+            <p className="mt-1 text-base leading-snug text-forest/75">Sarangkot, Pokhara, Nepal</p>
+            <p className="mt-1.5 text-base"><span className="font-semibold">4.5</span> <span aria-hidden="true" className="text-sun">★</span> <span className="text-forest/75">379+ Google reviews</span></p>
+            <a href={currentSite.mapsLink ?? mapsLink} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center rounded-full bg-forest px-5 text-base font-semibold text-white transition-colors hover:bg-forest-dark">Open in Maps</a>
+          </div>
+          <div className="relative -mt-16 rounded-[32px] bg-white p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,.35)] sm:mx-8 sm:p-10 lg:absolute lg:bottom-8 lg:left-[4.5rem] lg:m-0 lg:w-[27rem]">
             <dl className="text-base text-forest sm:text-lg">
               {[['Lakeside', times.lakeside], ['Pokhara Airport', times.airport]].map(([place, time]) => (
                 <div key={place} className="flex items-baseline justify-between gap-3 border-t border-forest/15 py-3.5 first:border-t-0 first:pt-0">

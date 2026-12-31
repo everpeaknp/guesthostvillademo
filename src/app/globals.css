@@ -72,6 +72,7 @@
 
 @layer components {
   .wrap { @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-10; }
+  .wrap-wide { @apply mx-auto w-full max-w-[1720px] px-2.5 sm:px-4 lg:px-[calc(1.5rem+3cm)]; }
   /* Apple-style generous vertical rhythm */
   .section { padding-block: clamp(3rem, 2rem + 4.5vw, 6rem); }
   /* Fluid vertical rhythm: scales smoothly from phone to desktop */
@@ -198,12 +199,7 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 @keyframes redraw { 0% { background-position: 100% 100%; background-size: 100% 2px; } 40% { background-position: 100% 100%; background-size: 0 2px; } 41% { background-position: 0 100%; background-size: 0 2px; } 100% { background-position: 0 100%; background-size: 100% 2px; } }
 
 /* Rooms: the list on the right turns the picture on the left. */
-.room-list:has(.room-row:hover) .room-row:not(:hover) { opacity: .55; }
-.room-row { transition: opacity .3s; }
-.room-arrow { opacity: 0; translate: -.6rem 0; transition: opacity .3s, translate .5s cubic-bezier(.22, .61, .36, 1); }
-.room-row[data-active] .room-arrow { opacity: 1; translate: 0 0; }
-.room-photo { scale: 1.05; }
-.room-photo[data-active] { scale: 1; transition: opacity .7s ease, scale 1.4s cubic-bezier(.22, .61, .36, 1); }
+
 
 /* The amenities, in two columns; the icons swell towards the pointer (IconDock.jsx). */
 .dock { display: grid; width: fit-content; grid-template-columns: auto auto; column-gap: clamp(1.25rem, 4vw, 3.5rem); color: rgb(var(--c-forest)); }
@@ -212,7 +208,7 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 .dock-glyph { display: grid; flex: none; place-items: center; transition: transform .42s cubic-bezier(.24, 1.34, .38, 1); }
 @media (prefers-reduced-motion: reduce) { .dock-glyph { transition: none; transform: none !important; } }
 
-@media (prefers-reduced-motion: reduce) { .room-photo, .room-arrow { transition: none !important; rotate: none; scale: 1; } }
+
 
 /* Hero. --w is the photo's width: always wide enough to cover, with the pyramid's tip 43% of the way down.
    --f is the headline's size; its last word always reaches just below that tip, so the roof covers a little of it. */
@@ -286,13 +282,17 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 .hero-big { right: 0; top: .82em; font-size: 1.5em; font-style: italic; line-height: 1; letter-spacing: -.06em; }
 .hero-book { bottom: 6.5rem; }
 @media (min-width: 1024px) { .hero-book { bottom: max(6.25rem, calc(16.7vw - 108px)); } }
+.hero-more { display: none; }
+/* Upright screens: the photo is as wide as both houses need. Its own mirror image, stretched, carries the sky up and the forest down. */
 @media (max-aspect-ratio: 1/1) {
-  .hero { --f: min(12.5vw, calc(var(--h) * .12)); }
-  .hero-plate { left: calc(50vw - var(--w) * .722); }
-  .hero-title { left: 72.2%; right: auto; width: 100vw; margin-left: -50vw; }
+  .hero { background: #0c1713; --w: 166vw; --f: min(12.5vw, calc(var(--h) * .12)); }
+  .hero-plate { left: calc(50vw - var(--w) * .56); top: calc(var(--h) * .5 - var(--w) * .3257); }
+  .hero-title { top: calc(48.85% - var(--f) * 2.6); left: 56%; right: auto; width: 100vw; margin-left: -50vw; }
+  .hero-more { display: block; position: absolute; left: 0; width: 100%; max-width: none; transform: scaleY(-1); }
+  .hero-more-sky { bottom: calc(100% - 1px); height: 300%; }
+  /* fades into the shade of the forest before the mirrored houses begin */
+  .hero-more-ground { top: calc(100% - 1px); height: 170%; -webkit-mask-image: linear-gradient(to top, #000 2%, transparent 17%); mask-image: linear-gradient(to top, #000 2%, transparent 17%); }
 }
-/* Upright tablets: smaller and higher, so the tree on the right does not cover the last letters. */
-@media (max-aspect-ratio: 1/1) and (min-width: 600px) { .hero { --f: min(10.5vw, calc(var(--h) * .1)); } .hero-title { top: calc(48.85% - var(--f) * 2.75); } }
 
 /* The opening of the home page (Intro.jsx): a misty sky, the logo in one pen line, clouds that part to both sides. The hero's own entrance waits for it. */
 :root:not([data-intro]) { --intro: 1.75s; }
@@ -335,21 +335,22 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 .line-stage { position: relative; display: flex; justify-content: center; overflow: hidden; padding-block: 5rem 1rem; }
 .line-sheet { flex: none; width: max(54rem, min(100vw, 134svh)); }
 .line-words { padding-block: 1.5rem 3rem; }
-@media (min-height: 620px) {
+@media (min-height: 620px) and (min-width: 768px) {
   .line-scene:not([data-still]) { display: grid; grid-template-columns: minmax(0, 1fr); }
   .line-scene:not([data-still]) > * { grid-area: 1 / 1; }
   .line-scene:not([data-still]) .line-stage { position: sticky; top: 0; align-self: start; align-items: flex-start; height: 100svh; padding-block: clamp(3.5rem, 11svh, 6.5rem) 0; }
   .line-scene:not([data-still]) .line-runway { position: relative; height: 210svh; }
   .line-scene:not([data-still]) .line-words { position: sticky; top: 0; display: flex; height: 100svh; flex-direction: column; justify-content: flex-end; padding-block: 0 clamp(2rem, 7svh, 4.5rem); }
 }
-@media (max-width: 767px) { .line-sheet { width: 46rem; } }
 /* Tall tablets: the drawing stands just above the words */
 @media (min-width: 768px) and (max-aspect-ratio: 1/1) { .line-scene:not([data-still]) .line-stage { padding-top: max(5rem, calc(100svh - 41rem)); } }
-@media (min-height: 620px) and (max-width: 767px) {
-  .line-scene:not([data-still]) .line-stage { padding-top: 4rem; }
-  /* what the words leave free, times the shape of the drawing */
-  .line-scene:not([data-still]) .line-sheet { width: clamp(24rem, calc((100svh - 30.5rem) * 2.78), 46rem); }
-  .line-scene:not([data-still]) .line-words { padding-bottom: 5.5rem; }
+/* Phones: no pinned stage. The whole drawing, both houses and their trees, stands in the middle and draws itself once. */
+@media (max-width: 767px) {
+  .line-sheet { width: 136vw; }
+  .line-sheet path { stroke-width: 3.6; }
+  .line-sheet circle { r: 11px; }
+  .line-scene .line-stage { padding-block: 5.5rem 0; }
+  .line-scene .line-words { padding-block: 1rem 4rem; }
 }
 
 .valley-title { font-size: clamp(2.6rem, 1.4rem + 5.2vw, 6.25rem); line-height: .95; letter-spacing: -.04em; }
@@ -403,10 +404,23 @@ h1, h2, h3, h1.font-display, h2.font-display, h3.font-display, blockquote.font-d
 
 /* Rooms page: each stay is a picture that the next one slides over */
 .stack { display: grid; row-gap: 1.25rem; }
-.stack-card { box-shadow: var(--card-shadow); position: sticky; top: 1rem; height: calc(100svh - 6rem); min-height: 30rem; max-height: 54rem; transform-origin: 50% 0; }
-@media (min-width: 768px) { .stack-card { height: calc(100svh - 2rem); } }
-@media (max-height: 560px), (prefers-reduced-motion: reduce) { .stack-card { position: relative; top: 0; } }
-.stack-shade { background: linear-gradient(transparent 30%, rgb(8 12 10 / .55) 60%, rgb(8 12 10 / .88)); }
+.stack-card { box-shadow: var(--card-shadow); position: sticky; top: 5.75rem; height: calc(100svh - 7rem); min-height: 30rem; max-height: 54rem; transform-origin: 50% 0; }
+@media (max-height: 610px), (prefers-reduced-motion: reduce) { .stack-card { position: relative; top: 0; } }
+/* One big and two small pictures or videos: side by side, or the big one on top on phones. */
+.bento { display: grid; gap: .5rem; grid-template: minmax(0, 1.75fr) minmax(0, 1fr) / 1fr 1fr; overflow: hidden; border-radius: 1.25rem; }
+.bento-tile { position: relative; overflow: hidden; border-radius: .5rem; background: rgb(var(--c-forest) / .08); }
+.bento-tile:first-child { grid-column: 1 / -1; }
+@media (min-width: 640px) { .bento { grid-template: minmax(0, 1fr) minmax(0, 1fr) / 1.9fr 1fr; } .bento-tile:first-child { grid-area: 1 / 1 / 3 / 2; } }
+@media (max-aspect-ratio: 1/1) { .stack-card .bento { grid-template: minmax(0, 1.75fr) minmax(0, 1fr) / 1fr 1fr; } .stack-card .bento-tile:first-child { grid-area: 1 / 1 / 2 / 3; } }
+/* The villa's card on the homepage map */
+.map-card { position: absolute; top: 0; left: var(--map-x); width: 19.75rem; max-width: calc(100% - 2 * var(--map-x) - 1rem); min-height: 10.75rem; border-radius: 32px; background: #fff; padding: 1.15rem 1.4rem 1.25rem; color: rgb(var(--c-forest)); box-shadow: var(--card-shadow); --map-x: 1.25rem; }
+@media (min-width: 640px) { .map-card { --map-x: 2rem; } }
+@media (min-width: 1024px) { .map-card { --map-x: 2.5rem; } }
+/* The rooms page filter: a pill that stays at the top, with a panel that drops from it. */
+.filter-bar { position: sticky; top: .75rem; z-index: 30; margin: 2.5rem auto 0; max-width: 60rem; color: rgb(var(--c-forest)); }
+.filter-pill { border-radius: 99px; background: #fff; padding: .5rem; box-shadow: var(--card-shadow); }
+.filter-panel { position: absolute; inset: calc(100% + .5rem) 0 auto; display: grid; gap: 1.5rem; max-height: calc(100svh - 6.5rem); overflow-y: auto; overscroll-behavior: contain; border-radius: 1.75rem; background: #fff; padding: 1.25rem; box-shadow: var(--card-shadow); }
+@media (min-width: 768px) { .filter-panel { padding: 1.75rem; } }
 
 /* Guest reviews: one slow strip. It waits while being read. */
 .marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); padding-block: 1rem 5rem; margin-block: -1rem -5rem; }

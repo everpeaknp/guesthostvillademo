@@ -22,6 +22,7 @@ import {
 } from '../data/rooms.js'
 import { reviews } from '../data/reviews.js'
 import { gallery as siteGallery } from '../data/gallery.js'
+import RoomBento, { isVideo, mediaOf } from '../components/RoomBento.jsx'
 import { site, waLink } from '../data/site.js'
 import { normalizeRoomDetails, roomFeatureList, roomInclusions, isCancellationClaim } from '../lib/roomDetails.js'
 import { blockedSetFor, fmtDate, nightsBetween, parseISO, rangeBlocked, recordBookingInBackend, stayQuery, stayQuote, todayISO } from '../lib/booking.js'
@@ -97,28 +98,21 @@ function Lightbox({ photos, index, setIndex, alt }) {
         <button ref={closeRef} type="button" aria-label="Close photos" onClick={() => setIndex(null)} className={btn}><X className="h-5 w-5" /></button>
       </div>
       <div className="relative flex min-h-0 flex-1 items-center justify-center py-4" onClick={(e) => e.stopPropagation()}>
-        <img src={backendMediaUrl(photos[index])} alt={`${alt} (photo ${index + 1})`} className="max-h-full max-w-full object-contain" />
+        {isVideo(photos[index])
+          ? <video key={photos[index]} src={backendMediaUrl(photos[index])} controls autoPlay muted loop playsInline aria-label={`${alt} (video)`} className="max-h-full max-w-full object-contain" />
+          : <img src={backendMediaUrl(photos[index])} alt={`${alt} (photo ${index + 1})`} className="max-h-full max-w-full object-contain" />}
         <button type="button" aria-label="Previous photo" onClick={() => setIndex((index - 1 + photos.length) % photos.length)} className={`${btn} absolute left-0 top-1/2 -translate-y-1/2`}><ChevronLeft className="h-5 w-5" /></button>
         <button type="button" aria-label="Next photo" onClick={() => setIndex((index + 1) % photos.length)} className={`${btn} absolute right-0 top-1/2 -translate-y-1/2`}><ChevronRight className="h-5 w-5" /></button>
       </div>
       <div className="no-scrollbar flex justify-center gap-2 overflow-x-auto" onClick={(e) => e.stopPropagation()}>
         {photos.map((src, i) => (
           <button key={src} type="button" aria-label={`Show photo ${i + 1}`} onClick={() => setIndex(i)} className={`h-14 w-20 shrink-0 overflow-hidden border-2 transition ${i === index ? 'border-sun' : 'border-transparent opacity-60 hover:opacity-100'}`}>
-            <img src={backendMediaUrl(src)} alt="" className="h-full w-full object-cover" />
+            {isVideo(src) ? <video src={backendMediaUrl(src)} muted playsInline preload="metadata" className="h-full w-full object-cover" /> : <img src={backendMediaUrl(src)} alt="" className="h-full w-full object-cover" />}
           </button>
         ))}
       </div>
     </div>
   )
-}
-
-/** Renders a mosaic slot as video or image depending on its type / file extension. */
-const isVideoSlot = (slot) => !!slot?.src && (slot.type === 'video' || (slot.type !== 'image' && /\.(mp4|webm|mov)(\?|$)/i.test(slot.src)))
-function SlotMedia({ slot, poster, alt = '', className }) {
-  if (isVideoSlot(slot)) {
-    return <video src={backendMediaUrl(slot.src)} poster={backendMediaUrl(slot.poster || poster)} autoPlay loop muted playsInline className={className} />
-  }
-  return <img src={backendMediaUrl(slot.src)} alt={slot.alt || alt} loading="lazy" className={className} />
 }
 
 export default function RoomDetailPage({ room: initialRoom }) {
@@ -216,21 +210,12 @@ export default function RoomDetailPage({ room: initialRoom }) {
     requestAnimationFrame(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
 
-  // Room photos first, topped up with villa photos so the mosaic always has five tiles
+  // The three from the grid first, in the same order, then the room's other photos and the villa's
   const photos = useMemo(() => {
-    const notVideo = (s) => s && !/\.(mp4|webm|mov)(\?|$)/i.test(s)
-    const own = [...new Set([room.image, ...(room.gallery ?? [])].filter(notVideo))]
-    const list = [...new Set([...own, ...currentGallery.map((g) => g.src).filter(notVideo)])]
+    const own = [...new Set([...mediaOf(room).map((item) => item.src), room.image, ...(room.gallery ?? [])].filter(Boolean))]
+    const list = [...new Set([...own, ...currentGallery.map((g) => g.src).filter((src) => src && !isVideo(src))])]
     return list.slice(0, Math.max(5, own.length))
   }, [room, currentGallery])
-
-  // 4-slot mosaic: admin-set slots win, otherwise fall back to room photos
-  const slots = {
-    left: room.grid?.left ?? { type: 'video', src: room.video || '/videos/stock-hero.mp4' },
-    top: room.grid?.top ?? { type: 'image', src: photos[0] },
-    bottom: room.grid?.bottom ?? { type: 'image', src: photos[1] || photos[0] },
-    right: room.grid?.right ?? { type: 'auto', src: room.sideVideo || photos[2] || photos[0] },
-  }
 
   // "Show all N photos": always the real count, even if the saved label has a fixed number in it
   const photosLabelRaw = cfg.showAllPhotosLabel || 'Show all {count} photos'
@@ -340,91 +325,16 @@ export default function RoomDetailPage({ room: initialRoom }) {
         </div>
       </header>
 
-      {/* 2 · Media mosaic: 1 large video on left + 2 stacked images in middle + 1 tall vertical video/image on right */}
+      {/* 2 · One big and two small photos or videos: src/data/roomMedia.js */}
       <section aria-label="Room photos and video" className="wrap mt-4 sm:mt-5">
-        <div className="relative grid h-[15rem] grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-2xl shadow-soft sm:h-[22rem] lg:h-[26rem]">
-          {/* Left: Wide primary video slot (col-span-2 row-span-2) */}
-          <button
-            type="button"
-            onClick={() => setPhoto(0)}
-            aria-label={`Open ${room.name} gallery`}
-            className="group relative col-span-4 row-span-2 overflow-hidden bg-forest-dark md:col-span-2"
-          >
-            <SlotMedia
-              slot={slots.left}
-              poster={photos[0]}
-              alt={room.alt || room.name}
-              className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
-            />
-            <span className="absolute inset-0 bg-forest-dark/0 transition group-hover:bg-forest-dark/15" />
-          </button>
-
-          {/* Middle Top: Image 1 */}
-          <button
-            type="button"
-            onClick={() => setPhoto(0)}
-            aria-label={`Open photo 1 of ${photos.length}`}
-            className="group relative hidden overflow-hidden bg-white md:col-start-3 md:row-start-1 md:block"
-          >
-            <SlotMedia
-              slot={slots.top}
-              alt={room.alt || room.name}
-              className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-            />
-            <span className="absolute inset-0 bg-forest-dark/0 transition group-hover:bg-forest-dark/15" />
-          </button>
-
-          {/* Middle Bottom: Image 2 */}
-          <button
-            type="button"
-            onClick={() => setPhoto(1 % photos.length)}
-            aria-label={`Open photo 2 of ${photos.length}`}
-            className="group relative hidden overflow-hidden bg-white md:col-start-3 md:row-start-2 md:block"
-          >
-            <SlotMedia
-              slot={slots.bottom}
-              className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-            />
-            <span className="absolute inset-0 bg-forest-dark/0 transition group-hover:bg-forest-dark/15" />
-          </button>
-
-          {/* Right: Tall vertical video / image slot (col-start-4 row-span-2) */}
-          <button
-            type="button"
-            onClick={() => setPhoto(2 % photos.length)}
-            aria-label={`Open photo 3 of ${photos.length}`}
-            className="group relative hidden overflow-hidden bg-forest-dark md:col-start-4 md:row-span-2 md:row-start-1 md:block"
-          >
-            <SlotMedia
-              slot={slots.right}
-              poster={photos[0]}
-              className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-            />
-            <span className="absolute inset-0 bg-forest-dark/0 transition group-hover:bg-forest-dark/15" />
-          </button>
+        <div className="relative">
+          <RoomBento room={room} eager onOpen={(i) => setPhoto(Math.max(0, photos.indexOf(mediaOf(room)[i].src)))} className="h-[26rem] shadow-soft sm:h-[24rem] lg:h-[32rem]" />
 
           {room.badge && <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-forest">{room.badge}</span>}
           <button type="button" onClick={() => setPhoto(0)} className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-white px-3.5 py-1.5 text-xs font-semibold text-forest shadow-soft transition hover:bg-white sm:gap-2 sm:px-4 sm:py-2 sm:text-sm">
             <Images className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />{photosLabel}
           </button>
         </div>
-
-        {/* Mobile photo thumbnail strip so mobile users can tap through photos easily */}
-        {photos.length > 1 && (
-          <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto md:hidden">
-            {photos.map((src, i) => (
-              <button
-                key={src}
-                type="button"
-                onClick={() => setPhoto(i)}
-                aria-label={`Open photo ${i + 1} of ${photos.length}`}
-                className="relative h-14 w-20 shrink-0 overflow-hidden rounded-xl border border-forest/15 bg-forest-dark"
-              >
-                <img src={backendMediaUrl(src)} alt="" loading="lazy" className="h-full w-full object-cover" />
-              </button>
-            ))}
-          </div>
-        )}
 
         <div className="mt-3 flex items-center justify-end gap-2 text-xs font-semibold text-forest sm:text-sm">
           <button type="button" onClick={share} className="inline-flex items-center gap-2 rounded-full border border-forest/15 bg-white px-3.5 py-1.5 shadow-sm transition hover:border-forest/35 sm:px-4"><Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />{copied ? 'Link copied' : 'Share'}</button>

@@ -35,6 +35,7 @@ export const telLink = `tel:${site.phoneTel}`
 export const waLink = (text = "Hello G'Host Villa! I'd like to ask about a stay / table.") =>
   `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`
 export const directionsLink = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.mapsQuery)}`
+export const mapsLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.mapsQuery)}`
 export const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(site.mapsQuery)}&z=13&hl=en&output=embed`
 
 // Main navigation: each item is its own page

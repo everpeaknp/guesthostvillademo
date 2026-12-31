@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion'
 import { villaLine } from '../data/villaLine.js'
 import { PEN, useStill } from './Parallax.jsx'
 
@@ -23,6 +23,7 @@ function useFollow(sheet) {
 /**
  * What stands above Pokhara: the villa in one unbroken pen line, traced from /images/about-aerial.jpg.
  * Scrolling moves the pen; the finished drawing then holds still for a while and scrolls away with the page.
+ * On phones the whole drawing fits the screen, and the pen draws it once, in one go, when it comes into view.
  */
 export function VillaScene({ children }) {
   const runway = useRef(null)
@@ -34,8 +35,13 @@ export function VillaScene({ children }) {
   const { scrollYProgress } = useScroll({ target: runway, offset: ['start 0.75', 'end end'] })
   const p = useSpring(scrollYProgress, PEN)
   // 0 to 0.7 drawing, then nothing moves
-  const drawn = useTransform(p, [0, 0.7], [START, 1])
-  const pen = useTransform(p, [0, 0.02, 0.67, 0.7], [0, 1, 1, 0])
+  const [phone, setPhone] = useState(false)
+  const onPhone = useRef(false)
+  const once = useMotionValue(0) // phones: the same 0 to 0.7, run by time
+  const seen = useInView(sheet, { once: true, amount: 0.5 })
+  const at = useTransform(() => { const scrolled = p.get(), timed = once.get(); return onPhone.current ? timed : scrolled })
+  const drawn = useTransform(at, [0, 0.7], [START, 1])
+  const pen = useTransform(at, [0, 0.02, 0.67, 0.7], [0, 1, 1, 0])
   const [x, look] = useFollow(sheet)
 
   const follow = (share, now) => {
@@ -43,11 +49,24 @@ export function VillaScene({ children }) {
     length.current ||= path.current.getTotalLength()
     const point = path.current.getPointAtLength(length.current * Math.min(1, Math.max(0, share)))
     dot.current.setAttribute('transform', `translate(${point.x.toFixed(1)} ${point.y.toFixed(1)})`)
+    if (onPhone.current) return look(0.5, true)
     // Once the line runs out to the right, come back to rest on the pyramid house
     look(share > 0.93 || still ? 0.56 : (point.x + 260) / 1560, now)
   }
   useMotionValueEvent(drawn, 'change', (share) => follow(share))
-  useEffect(() => { follow(drawn.get(), true) }, [still])
+  useEffect(() => {
+    const small = window.matchMedia('(max-width: 767px)')
+    const update = () => { onPhone.current = small.matches; setPhone(small.matches) }
+    update()
+    small.addEventListener('change', update)
+    return () => small.removeEventListener('change', update)
+  }, [])
+  useEffect(() => { follow(drawn.get(), true) }, [still, phone])
+  useEffect(() => {
+    if (!phone || !seen || still) return
+    const run = animate(once, 0.7, { duration: 3.2, ease: [0.45, 0.05, 0.35, 1] })
+    return () => run.stop()
+  }, [phone, seen, still])
 
   return (
     <div className="line-scene" data-still={still || undefined}>

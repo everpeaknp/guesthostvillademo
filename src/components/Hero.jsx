@@ -27,6 +27,8 @@ export default function Hero() {
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <motion.div style={still ? undefined : { scale: lean }} className="hero-plate">
           <img src="/images/hero/villa-dusk.webp" alt="G’Host Villa and its pyramid building above a valley filled with morning cloud" fetchPriority="high" className="absolute inset-0 h-full w-full" />
+          <img src="/images/hero/villa-dusk.webp" alt="" className="hero-more hero-more-sky" />
+          <img src="/images/hero/villa-dusk.webp" alt="" className="hero-more hero-more-ground" />
           <div aria-hidden="true" className="hero-clouds">
             <span className="hero-cloud hero-cloud-high" />
             <span className="hero-cloud hero-cloud-far" />
